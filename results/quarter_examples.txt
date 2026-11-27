@@ -1,0 +1,109 @@
+=== EARLY CATCHES (warned while the air was still clean) ===
+
+Tulkarem Municipality, quarter 15 Nov 18:00-00:00 (worst real hour: 98)
+  18:00  last hour    20        guesses: 18h 21, 19h 26, 20h 29, 21h 31, 22h 29, 23h 31
+  19:00  last hour    24  WARN  guesses: 19h 29, 20h 31, 21h 35, 22h 36, 23h 34
+  20:00  last hour    28  WARN  guesses: 20h 31, 21h 35, 22h 37, 23h 37
+  21:00  last hour    54  WARN  guesses: 21h 54, 22h 56, 23h 60
+  22:00  last hour    78  WARN  guesses: 22h 73, 23h 78
+  23:00  last hour    98  WARN  guesses: 23h 95
+  really: 18h 24, 19h 28, 20h 54, 21h 78, 22h 98, 23h 52
+
+Beit Iba, quarter 04 Nov 18:00-00:00 (worst real hour: 83)
+  18:00  last hour    35  WARN  guesses: 18h 34, 19h 37, 20h 38, 21h 40, 22h 31, 23h 38
+  19:00  last hour    27  WARN  guesses: 19h 28, 20h 33, 21h 35, 22h 37, 23h 32
+  20:00  last hour    44  WARN  guesses: 20h 41, 21h 43, 22h 43, 23h 47
+  21:00  last hour    83  WARN  guesses: 21h 77, 22h 80, 23h 74
+  22:00  last hour    55  WARN  guesses: 22h 54, 23h 53
+  23:00  last hour    40  WARN  guesses: 23h 37
+  really: 18h 27, 19h 44, 20h 83, 21h 55, 22h 40, 23h 29
+
+ANNU Hijjawi, quarter 15 Nov 06:00-12:00 (worst real hour: 68)
+  06:00  last hour    31  WARN  guesses: 06h 35, 07h 40, 08h 33, 09h 26, 10h 24, 11h 23
+  07:00  last hour    40  WARN  guesses: 07h 44, 08h 38, 09h 29, 10h 26, 11h 23
+  08:00  last hour    68  WARN  guesses: 08h 56, 09h 36, 10h 34, 11h 31
+  09:00  last hour    51  WARN  guesses: 09h 39, 10h 36, 11h 34
+  10:00  last hour    18        guesses: 10h 17, 11h 17
+  11:00  last hour    14        guesses: 11h 14
+  really: 06h 40, 07h 68, 08h 51, 09h 18, 10h 14, 11h 10
+
+ANNU Hijjawi, quarter 13 Nov 18:00-00:00 (worst real hour: 62)
+  18:00  last hour    18        guesses: 18h 22, 19h 25, 20h 28, 21h 28, 22h 28, 23h 32
+  19:00  last hour    24  WARN  guesses: 19h 29, 20h 31, 21h 34, 22h 33, 23h 36
+  20:00  last hour    51  WARN  guesses: 20h 49, 21h 54, 22h 52, 23h 59
+  21:00  last hour    34  WARN  guesses: 21h 35, 22h 39, 23h 40
+  22:00  last hour    28        guesses: 22h 31, 23h 34
+  23:00  last hour    62  WARN  guesses: 23h 54
+  really: 18h 24, 19h 51, 20h 34, 21h 28, 22h 62, 23h 40
+
+=== MISSES (unhealthy, never warned) ===
+
+ANNU Hijjawi, quarter 20 Nov 12:00-18:00 (worst real hour: 48)
+  12:00  last hour     8        guesses: 12h 9, 13h 9, 14h 9, 15h 9, 16h 9, 17h 12
+  13:00  last hour    10        guesses: 13h 11, 14h 10, 15h 10, 16h 10, 17h 15
+  14:00  last hour     7        guesses: 14h 8, 15h 7, 16h 8, 17h 9
+  15:00  last hour     7        guesses: 15h 7, 16h 7, 17h 8
+  16:00  last hour     9        guesses: 16h 9, 17h 11
+  17:00  last hour    19        guesses: 17h 20
+  really: 12h 10, 13h 7, 14h 7, 15h 9, 16h 19, 17h 48
+
+Beit Iba, quarter 06 Nov 12:00-18:00 (worst real hour: 43)
+  12:00  last hour     6        guesses: 12h 7, 13h 7, 14h 7, 15h 7, 16h 8, 17h 7
+  13:00  last hour     6        guesses: 13h 6, 14h 6, 15h 6, 16h 6, 17h 7
+  14:00  last hour     5        guesses: 14h 6, 15h 6, 16h 6, 17h 6
+  15:00  last hour     6        guesses: 15h 7, 16h 7, 17h 7
+  16:00  last hour     5        guesses: 16h 6, 17h 7
+  17:00  last hour    17        guesses: 17h 16
+  really: 12h 6, 13h 5, 14h 6, 15h 5, 16h 17, 17h 43
+
+Anabta Municipality, quarter 04 Nov 12:00-18:00 (worst real hour: 40)
+  12:00  last hour    10        guesses: 12h 10, 13h 9, 14h 9, 15h 9, 16h 10, 17h 11
+  13:00  last hour    14        guesses: 13h 13, 14h 12, 15h 12, 16h 12, 17h 14
+  14:00  last hour    22        guesses: 14h 18, 15h 18, 16h 19, 17h 21
+  15:00  last hour    20        guesses: 15h 18, 16h 19, 17h 21
+  16:00  last hour    13        guesses: 16h 13, 17h 16
+  17:00  last hour    25        guesses: 17h 25
+  really: 12h 14, 13h 22, 14h 20, 15h 13, 16h 25, 17h 40
+
+ANNU Hijjawi, quarter 16 Nov 06:00-12:00 (worst real hour: 38)
+  06:00  last hour    24        guesses: 06h 26, 07h 27, 08h 24, 09h 19, 10h 17, 11h 17
+  07:00  last hour    24        guesses: 07h 27, 08h 23, 09h 19, 10h 17, 11h 16
+  08:00  last hour    38        guesses: 08h 34, 09h 26, 10h 22, 11h 21
+  09:00  last hour    25        guesses: 09h 21, 10h 19, 11h 18
+  10:00  last hour    19        guesses: 10h 17, 11h 17
+  11:00  last hour    14        guesses: 11h 14
+  really: 06h 24, 07h 38, 08h 25, 09h 19, 10h 14, 11h 14
+
+=== FALSE ALARMS (warned, stayed clean) ===
+
+Tulkarem Municipality, quarter 04 Nov 06:00-12:00 (worst real hour: 31)
+  06:00  last hour    30  WARN  guesses: 06h 33, 07h 34, 08h 35, 09h 26, 10h 22, 11h 21
+  07:00  last hour    30        guesses: 07h 32, 08h 33, 09h 25, 10h 22, 11h 20
+  08:00  last hour    31        guesses: 08h 32, 09h 24, 10h 21, 11h 20
+  09:00  last hour    29        guesses: 09h 21, 10h 20, 11h 17
+  10:00  last hour    15        guesses: 10h 13, 11h 13
+  11:00  last hour    13        guesses: 11h 12
+  really: 06h 30, 07h 31, 08h 29, 09h 15, 10h 13, 11h 12
+
+Tulkarem Municipality, quarter 13 Nov 18:00-00:00 (worst real hour: 31)
+  18:00  last hour    17        guesses: 18h 17, 19h 21, 20h 26, 21h 30, 22h 26, 23h 29
+  19:00  last hour    31  WARN  guesses: 19h 37, 20h 40, 21h 42, 22h 45, 23h 37
+  20:00  last hour    23        guesses: 20h 26, 21h 29, 22h 30, 23h 33
+  21:00  last hour    16        guesses: 21h 17, 22h 19, 23h 20
+  22:00  last hour     8        guesses: 22h 10, 23h 10
+  23:00  last hour     9        guesses: 23h 10
+  really: 18h 31, 19h 23, 20h 16, 21h 8, 22h 9, 23h 7
+
+Tulkarem Municipality, quarter 15 Nov 00:00-06:00 (worst real hour: 25)
+  00:00  last hour    41  WARN  guesses: 00h 40, 01h 36
+  01:00  last hour    25        guesses: 01h 22
+  really: 00h 25, 01h 22
+
+Tulkarem Municipality, quarter 20 Nov 18:00-00:00 (worst real hour: 34)
+  18:00  last hour     9        guesses: 18h 10, 19h 13, 20h 14, 21h 16, 22h 16, 23h 18
+  19:00  last hour    25  WARN  guesses: 19h 30, 20h 34, 21h 35, 22h 40, 23h 34
+  20:00  last hour    34  WARN  guesses: 20h 35, 21h 38, 22h 40, 23h 43
+  21:00  last hour    26        guesses: 21h 28, 22h 32, 23h 34
+  22:00  last hour    25        guesses: 22h 27, 23h 29
+  23:00  last hour    19        guesses: 23h 21
+  really: 18h 25, 19h 34, 20h 26, 21h 25, 22h 19, 23h 19

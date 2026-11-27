@@ -43,11 +43,14 @@ import pandas as pd
 import config
 
 
-def build(hourly: pd.DataFrame, pushes: pd.DataFrame, stations: pd.DataFrame = None) -> pd.DataFrame:
+def build(hourly: pd.DataFrame, pushes: pd.DataFrame, stations: pd.DataFrame = None,
+          ahead: int = None) -> pd.DataFrame:
     """hourly: the pattern finder's hourly table (core/factors.py).
     pushes: the pattern finder's pushes for the same hours (model/pattern_finder.weigh).
-    stations: sensor positions (sensor_id, latitude, longitude) — needed for the upwind clue."""
-    ahead = config.PREDICT_HOURS_AHEAD
+    stations: sensor positions (sensor_id, latitude, longitude) — needed for the upwind clue.
+    ahead: how many hours ahead the answer is (default: config.PREDICT_HOURS_AHEAD = 3).
+           The quarter forecaster builds one table for each of 1..6 hours ahead."""
+    ahead = ahead or config.PREDICT_HOURS_AHEAD
     data = hourly.join(pushes)
     clocks = {sid: full_clock(g) for sid, g in data.groupby("sensor_id")}
     others_pm, others_ratio = others_now(clocks)
@@ -73,6 +76,10 @@ def build(hourly: pd.DataFrame, pushes: pd.DataFrame, stations: pd.DataFrame = N
         r["change_1h"] = pm / r["pm_1h_ago"].clip(lower=1)
         r["change_3h"] = pm / r["pm_3h_ago"].clip(lower=1)
         r["others_vs_usual"] = others_ratio[sensor_id].reindex(g.index)
+        # Has the evening build-up started? PM2.5 now / the average of the last 8 hours.
+        # (27 Nov 2026, from the "dirty afternoon" check: at the same reading, a dirtier day did
+        # NOT make the evening dirtier, but a reading ABOVE the day's own level did.)
+        r["now_vs_day"] = pm / pm.rolling(8, min_periods=5).mean().clip(lower=1)
 
         # Mixing height: how high the air can rise and spread (m). At night it falls to
         # ~50-100 m and pollution is trapped near the ground. The target hour's value is

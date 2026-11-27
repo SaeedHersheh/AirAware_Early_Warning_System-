@@ -54,16 +54,17 @@ HOLD_BACK = [0.0, 0.25, 0.5, 0.75, 1.0]   # how much of the learned correction t
 
 class Corrector:
     def __init__(self, unbiased: bool = False, near_line: bool = False, bags: int = 1, mixing: bool = False,
-                 cams: bool = False, physics: bool = False):
+                 cams: bool = False, physics: bool = False, extra: list = None):
         """mixing: also read the mixing height of the target hour and whether it is dropping
         (how high the air can rise and spread; low = pollution trapped near the ground).
         cams: also read CAMS — is the whole area getting dirtier by then, and is desert dust coming.
         physics: also read the night-lid clues (calm hours, ventilation, temperature drop,
-        inversion) and the upwind neighbours (core/predictor_table.py)."""
+        inversion) and the upwind neighbours (core/predictor_table.py).
+        extra: any other columns of the table to read (e.g. ["now_vs_day"])."""
         self.unbiased, self.near_line, self.bags = unbiased, near_line, bags
         self.inputs = (INPUTS + (["mixing_later", "mixing_change"] if mixing else [])
                        + (["cams_change", "cams_dust"] if cams else [])
-                       + (PHYSICS if physics else []))
+                       + (PHYSICS if physics else []) + (extra or []))
         self.usual = None          # each sensor's usual PM2.5 at each hour of the day
         self.models = []
         self.hold_back = 1.0       # chosen on the learning days

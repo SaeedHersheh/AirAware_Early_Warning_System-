@@ -39,9 +39,10 @@ REASONS = {   # card factor -> (when it pushes UP: English, Arabic)
 
 
 class WarningSystem:
-    def __init__(self, physics: bool = True):
-        """physics: the corrector also reads the night-lid clues and the upwind neighbours."""
-        self.corrector = Corrector(**CORRECTOR_SETTINGS, physics=physics)
+    def __init__(self, physics: bool = True, extra: list = None):
+        """physics: the corrector also reads the night-lid clues and the upwind neighbours.
+        extra: more table columns for the corrector (the quarter forecaster adds "now_vs_day")."""
+        self.corrector = Corrector(**CORRECTOR_SETTINGS, physics=physics, extra=extra)
         self.analog = AnalogModel()
 
     def fit(self, table: pd.DataFrame, main_sensors: list) -> "WarningSystem":

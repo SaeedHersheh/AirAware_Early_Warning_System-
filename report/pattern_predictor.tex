@@ -17,7 +17,7 @@
 \titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
 \titlespacing*{\section}{0pt}{18pt}{10pt}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\itshape The pattern finder and the predictor}
+\fancyhead[L]{\small\itshape The pattern finder and the warning system}
 \fancyhead[R]{\small AirAware}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -32,7 +32,7 @@
 \thispagestyle{first}
 \begin{center}
 {\small\textsc{Technical Report}}\\[10pt]
-{\LARGE\bfseries From Patterns to Warnings\\[2pt] The AirAware Pattern Finder and Predictor}\\[8pt]
+{\LARGE\bfseries From Patterns to Warnings\\[2pt] The AirAware Pattern Finder and Warning System}\\[8pt]
 {\itshape What drives \pmtf{} at each sensor, how much, and whether it can be warned about 3 hours ahead}
 \end{center}
 \vspace{4pt}\hrule height 0.8pt\vspace{2pt}\hrule height 0.4pt\vspace{8pt}
@@ -42,14 +42,16 @@ Prepared by  & Saeed Hersheh, System \& Architecture Director, AirAware \\
 Date         & 27 November 2026 \\
 Sensors      & ANNU Hijjawi, Beit Iba (Nablus); Tulkarem Municipality, Anabta (Tulkarem); Ya'bad (Jenin) \\
 Data used    & AirAware readings every 15 minutes (\pmtf, wind), outdoor humidity and temperature from Open-Meteo's history at each sensor, July -- 26 November 2026 \\
-Status       & Pattern finder: finished and tested. Predictor: built and tested, not yet better than a simple rule. 15/30-minute version: tested (helps the simple rule a little, not the predictor).
+Status       & Pattern finder: finished and tested. First predictor: tested, not better than a simple rule. Final warning system (corrector + analog): tested, beats the simple rule. Quarter-of-day forecaster: tested (Section~\ref{sec:quarters}).
 \end{tabularx}
 \vspace{6pt}\hrule\vspace{12pt}
 
 \begin{panel}{Bottom line}
 \textbf{The pattern finder works.} One model for the five sensors learns how \pmtf{} depends on the time of day, the season, the wind direction, the wind speed, humidity and temperature. On days it never saw, it guesses \pmtf{} \textbf{18--24\,\% better} than ``the usual level for that hour''. It then splits every hour into ``how much each factor pushed it up or down'' and writes one \textbf{pattern card per sensor}. Proven at the sensors: \textbf{still air} (Hijjawi $+24\,\%$, Beit Iba $+23\,\%$), \textbf{southern winds at Hijjawi} ($+14$ to $+23\,\%$), the \textbf{sea wind cleaning Tulkarem} (north-west $-12\,\%$, east-south-east $+16\,\%$), and \textbf{damp air} ($+21$ to $+38\,\%$ at most sensors).
 
-\textbf{The predictor is useful but not yet the best.} It reads each sensor's card and warns when the air will be \textbf{unhealthy for sensitive groups (35\ugm{} or more)} 3 hours ahead. In the test that copies real use (retrained every week), it scores F1 \textbf{0.42}; the simple rule ``\pmtf{} now, adjusted by the usual daily rhythm'' scores \textbf{0.48} and is the recommended warning for now. Both catch about half of the unhealthy hours and are right about half the time --- about ten times better than guessing --- and warnings issued while the air is still clean are right about 3 times in 10.
+\textbf{The final warning system beats the simple rule.} It warns when the air will be \textbf{unhealthy for sensitive groups (35\ugm{} or more)}. Two models think about it in different ways --- a \emph{corrector} (the simple rule's guess, corrected by what it learned) and an \emph{analog} model (``what happened on the most similar past evenings?'') --- and their answers are averaged. On the last 20\,\% of the days, retrained every week like real use, it scores F1 \textbf{0.50} for ``this exact hour, 3 hours from now'', against 0.45 for the simple rule and 0.42 for ``stays as now''; its \pmtf{} guess misses by \textbf{5.3\ugm} on average. Early warnings (sent while the air was still clean) were right about 4 times in 10.
+
+\textbf{Asking a fairer question helps more than a bigger model.} ``This exact hour'' punishes a warning that is one hour off. The quarter forecaster (Section~\ref{sec:quarters}) answers ``will any hour left in this quarter of the day turn unhealthy?'' and updates every hour.
 \end{panel}
 
 \begin{panel}{How to read the numbers in this report}
@@ -60,6 +62,8 @@ Status       & Pattern finder: finished and tested. Predictor: built and tested,
 \item \textbf{Caught}: of the times it really turned orange, how many were warned about. \textbf{Right}: of the warnings sent, how many really turned orange.
 \item \textbf{F1}: one score for both, 0 (useless) to 1 (perfect). It is only high when a system catches a lot \emph{and} is usually right: warning all the time, or almost never, both score low. Rough guide: under 0.3 poor, 0.3--0.5 okay, 0.5--0.7 good, over 0.7 very good.
 \item \textbf{Early warning}: a warning sent while the air was still not orange.
+\item \textbf{TSS}: caught share minus the share of clean moments that were wrongly warned. 0 = no skill, 1 = perfect. Unlike F1 it does not get easier when dirty moments are common, so it is fair across quarters and months.
+\item \textbf{Stays as now} and \textbf{always yes}: two do-nothing rules (copy the current reading; warn every time). A model is only worth something if it clearly beats both.
 \end{itemize}
 \end{panel}
 
@@ -218,13 +222,105 @@ every 15 min & 0.43 & 0.44 & \textbf{0.50} & \textbf{31\,\%} \\\bottomrule
 \end{tabularx}\end{table}
 Finer steps do not help the predictor: 15-minute readings are noisier and do not add new dirty nights to learn from. They help the simple rule a little when it is updated every 15 minutes (F1 0.48 $\rightarrow$ 0.50, early warnings right 27 $\rightarrow$ 31\,\%), most at Anabta (0.47 $\rightarrow$ 0.53) and Tulkarem Municipality (0.34 $\rightarrow$ 0.40).
 
+\section{The final warning system}
+The first predictor lost to the simple rule. So the final system turns the problem around: \textbf{the simple rule guesses first, and a model only corrects it}. A second, completely different model is added, and the two are averaged.
+
+\subsection{Part 1 --- the corrector}
+\textbf{The formula} (the simple rule): \pmtf{} now $\times$ (this sensor's usual \pmtf{} at the target hour $\div$ its usual \pmtf{} at this hour). Example: Hijjawi is 20 at 18:00; it is usually 14 at 18:00 and 21 at 21:00; so the formula says $20\times21/14 = 30$ at 21:00.
+
+\textbf{The correction} is learned by gradient-boosted trees~[1]: ``when is the formula too low or too high?'' --- for example ``calm air and a south wind tonight: the formula is about 25\,\% too low''. Final guess $=$ formula $\times$ correction. What it reads:
+\begin{itemize}[leftmargin=*]
+\item the sensor's \textbf{card} for the target hour (wind direction, wind speed, humidity pushes);
+\item whether \pmtf{} is \textbf{climbing} now, whether it is a \textbf{dirty week}, whether the \textbf{other sensors} are above their usual;
+\item the \textbf{mixing height} at the target hour and whether it is falling: how high the air can rise and spread. At night it drops to 50--100\,m and acts as a lid;
+\item \textbf{CAMS}, the European air-quality model (about 40\,km squares): is the whole area getting dirtier, is desert dust coming;
+\item \textbf{physics clues} from the research: calm hours in the last 6 hours, ventilation (wind speed $\times$ mixing height), how far the temperature dropped since the afternoon, the inversion (temperature about 750\,m up minus at the ground), and whether the sensors the wind blows \emph{from} are dirtier than usual.
+\end{itemize}
+\textbf{Made careful on purpose}, because there are few dirty nights to learn from: every rule needs at least 100 hours behind it; dirty hours count 3 times while learning (and hours whose formula guess is near 35 a little more); five models are learned on resampled days and averaged (``bagging''); how much of the correction to trust is chosen on the learning days only, from guesses made by models that did not see those days; and the small downward bias of answers learned on a log scale is removed (Duan's smearing~[9]).
+
+\subsection{Part 2 --- the analog model}
+No rules at all, only memory~[10,11]: for the same sensor, find the 25 past moments (within 1 hour of the same time of day) that looked most like now, and see how \pmtf{} grew over the next 3 hours on each. ``Looked like now'' is judged \textbf{through the card}: two evenings are similar when the weather pushes \emph{this} sensor the same way, and each factor counts as much as the card says it matters there (wind speed a lot at Hijjawi, humidity at Ya'bad). Also compared: the mixing height, climbing now, dirty week, the other sensors.
+
+\subsection{Together}
+The two think differently (rules versus memory), so their mistakes differ. The final guess is the middle of the two (the geometric mean: 30 and 48 give 38). \textbf{Warning} (orange) when the guess is 35 or more; \textbf{watch} (yellow) at 28--35. If it is unhealthy now but the guess is under 35: ``unhealthy now, should ease by 21:00''. Early warnings (``may become unhealthy'') only at Hijjawi and Ya'bad, where they proved useful. If outdoor humidity will be 95\,\% or more, the message adds ``very damp: the reading may be high''. Reasons come from the card (``calm air, wind from a polluted side''), in English and Arabic.
+
+\subsection{The honest test}
+The first 80\,\% of the days (19 July -- 29 October) are for learning, the last 20\,\% (30 October -- 26 November) for testing. \textbf{A}: learn once before the test, never update. \textbf{B}: before every test week, learn everything before it (real use). The question is the strict one: ``will \emph{this exact hour}, 3 hours from now, average 35 or more?''
+\begin{table}[H]\centering\small
+\caption{Five sensors together, test B (weekly, real use). \basis{Measured on unseen weeks}}
+\begin{tabularx}{\linewidth}{@{}X c c c c c c@{}}\toprule
+Method & Caught & Right & F1 & False al./wk & Early right & Avg miss \\\midrule
+\textbf{Final system} & 51\,\% & 50\,\% & \textbf{0.50} & 5.4 & 39\,\% & \textbf{5.3\ugm} \\
+Corrector alone & 47\,\% & 49\,\% & 0.48 & 5.1 & 37\,\% & 5.2\ugm \\
+Analog alone & 54\,\% & 43\,\% & 0.48 & 7.7 & 29\,\% & --- \\
+Formula alone (simple rule) & 51\,\% & 41\,\% & 0.45 & 7.9 & 23\,\% & 6.3\ugm \\
+Stays as now & 42\,\% & 42\,\% & 0.42 & 6.0 & --- & 6.8\ugm \\\bottomrule
+\end{tabularx}\end{table}
+Test A (learned once, harder): final 0.48, formula 0.44, stays as now 0.43. Per sensor (test B): Hijjawi \textbf{0.58}, Anabta 0.52, Beit Iba 0.46, Tulkarem Municipality 0.36, Ya'bad 0.27 (only 8 orange hours in its test weeks, so very uncertain). The physics clues changed little (F1 0.50 either way) but made early warnings a bit more often right (37 $\rightarrow$ 39\,\%) and the average miss a bit smaller (5.45 $\rightarrow$ 5.32).
+
+\textbf{Other ways to read the same test.} Plain accuracy (yes/no right) is 94\,\%, but this is misleading: always saying ``no'' already scores about 93\,\%, because orange is rare. The EPA colour of the guessed hour was right 73\,\% of the time; the \pmtf{} guess was within $\pm10$\ugm{} 87\,\% of the time and within $\pm5$\ugm{} 64\,\%.
+
+\textbf{Real examples.} Tulkarem Municipality, 15 November 19:00: \pmtf{} 28 (clean), guess for 22:00 was 37 $\Rightarrow$ early warning; really 98. Hijjawi, 13 November 21:00: 28 now, guess 36; really 68. The biggest miss: Tulkarem Municipality, 4 November 18:00: 7 now, guess 14, really 159. That was smoke from a fire at a waste transfer station about 6\,km east that started at about 19:30 --- after the warning was made. No model can see a fire that has not started yet.
+
+\textbf{Is 0.50 good?} Published exceedance warnings score CSI 0.3--0.5 (F1 about 0.45--0.67, F1 $=2\,$CSI$/(1+$CSI$)$), most for 24 hours ahead with years of data; at short horizons, the best machine-learning models beat ``stays as now'' by only a few per cent~[12]. With four months of data, one dirty season and low-cost sensors, 0.50 is a normal result, and it looks like the ceiling for this question with this data.
+
+\section{The quarter forecaster}\label{sec:quarters}
+\textbf{The question, changed.} ``Will this exact hour, 3 hours from now, be 35+?'' counts a warning that is one hour off as a miss \emph{and} a false alarm. Weather services score warnings over a time window instead, with early and late hits~[13]. So the day is cut into four quarters --- 00--06, 06--12, 12--18, 18--24 (local time) --- and the question becomes \textbf{``will any hour left in this quarter reach 35?''}
+
+\textbf{How it runs, like a job every hour.} At the start of a quarter it guesses every hour of it. Every hour after that it reads the hour that has just ended and guesses the hours that are left again. The models do not change during the quarter --- only the guesses, because the newest reading goes in. Six versions of the final system do the guessing, one for each distance (1 to 6 hours ahead). One extra input came from a data check: at the same 17:00 reading, a dirtier \emph{day} did not make the evening dirtier, but a reading \emph{above the day's own level} did (the build-up has started), so ``\pmtf{} now $\div$ the last 8 hours'' is read too.
+
+\textbf{The ``how wrong was I last hour'' nudge.} Also correcting the remaining guesses by how wrong the last hour's guess was was tried on the 2 weeks \emph{before} the test (16--29 October): it did not help (F1 0.65 without, 0.62--0.65 with), so it is off. The newest reading already carries that information.
+
+\textbf{The test.} Learn once on the days before 30 October (no retraining during the test --- harder than real use), then replay 30 October -- 26 November hour by hour, exactly as the hourly job would have run. \textbf{Every hourly answer is scored}: 3{,}172 answers from the five sensors, 342 of them about a quarter that did turn unhealthy.
+
+\begin{table}[H]\centering\small
+\caption{Quarter forecaster, five sensors, 30 October -- 26 November. \basis{Measured on unseen days}}
+\begin{tabularx}{\linewidth}{@{}X l c c c c@{}}\toprule
+Which answers & Method & Caught & Right & F1 & TSS \\\midrule
+\textbf{All hourly answers} & \textbf{Model} & 54\,\% & 70\,\% & \textbf{0.61} & \textbf{0.51} \\
+ & Stays as now & 42\,\% & 70\,\% & 0.52 & 0.40 \\
+ & Always yes & 100\,\% & 11\,\% & 0.19 & 0 \\\midrule
+Answers at the start of a quarter & \textbf{Model} & 39\,\% & 70\,\% & \textbf{0.50} & \textbf{0.35} \\
+ & Stays as now & 27\,\% & 65\,\% & 0.38 & 0.24 \\\midrule
+Answers while the air was still clean & \textbf{Model} & 23\,\% & 62\,\% & \textbf{0.34} & \textbf{0.22} \\
+(early warnings) & Stays as now & 0\,\% & --- & 0 & 0 \\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{In plain words.} Over all hourly answers the model catches about half of the unhealthy quarter-ends and is right 7 times in 10 when it warns (F1 \textbf{0.61}, against 0.52 for copying the reading). The real value is in the early answers: while the air is still clean, copying the reading can never warn; the model warns in about 1 in 4 of those answers, and is right about 6 times in 10 when it does. Counted per quarter, about 1 in 3 dirty quarters got a warning before their first unhealthy hour.
+
+\begin{table}[H]\centering\small
+\caption{By quarter and by sensor (all hourly answers, F1). \basis{Measured on unseen days}}
+\begin{tabularx}{\linewidth}{@{}l c c c >{\raggedright\arraybackslash}X@{}}\toprule
+Quarter & Unhealthy & Model & Stays as now & Note \\\midrule
+00--06 & 83 & 0.77 & 0.76 & mostly a dirty evening carrying on --- easy for both \\
+06--12 & 23 & \textbf{0.58} & 0.44 & the morning peak (06:00--08:00) \\
+12--18 & 35 & 0.05 & 0.05 & missed: the evening build-up starting at 17:00 \\
+18--24 & 201 & \textbf{0.60} & 0.47 & the main one: the night lid forming \\\bottomrule
+\end{tabularx}\\[4pt]
+{\small By sensor: Hijjawi \textbf{0.67}, Beit Iba 0.64, Anabta 0.53, Tulkarem Municipality 0.52, Ya'bad 0.41.}
+\end{table}
+
+\textbf{Per dirty quarter} (84 quarters that turned unhealthy): \textbf{90\,\%} were warned at some point during the quarter; \textbf{32\,\%} were warned while still clean and no later than the start of their first unhealthy hour (most of those right at its start, i.e.\ about an hour before that hour's reading is complete). False alarms: 21 quarters warned that stayed clean, about \textbf{1.1 per sensor per week}. Weak point: 39 quarters \textbf{flip-flopped} (the warning went on, off and on again), because the guess sits near 35 on borderline evenings; a message would need to wait for two hours in a row before switching off.
+
+\textbf{How skill fades with distance} (single hours inside the quarters, F1, model vs stays as now): 1 hour ahead 0.65 vs 0.64; 2 hours 0.54 vs 0.51; 3 hours 0.51 vs 0.42; 4 hours 0.47 vs 0.32; 5 hours 0.38 vs 0.29; 6 hours 0.32 vs 0.18. One hour ahead, copying the reading is almost as good; the further ahead, the more the model adds --- the usual pattern in the research~[12].
+
+\textbf{Real examples} (from \texttt{results/quarter\_examples.txt}):
+\begin{itemize}[leftmargin=*]
+\item \textbf{Early catch} --- Tulkarem Municipality, 15 November, 18--24. At 19:00 the last hour was 24; the model raised its guesses to 35--36 for 21:00--22:00 and warned. Really: 54 at 20:00, 78 at 21:00, 98 at 22:00.
+\item \textbf{Early catch} --- Hijjawi, 13 November, 18--24. At 19:00 the last hour was 24; the model warned (guesses up to 36). Really 51 at 19:00 and 62 at 22:00.
+\item \textbf{Miss} --- Hijjawi, 20 November, 12--18. Clean all afternoon (7--10); the jump to 48 came in the last hour, 17:00. The build-up that starts just before 18:00 is the hardest thing to see from the afternoon.
+\item \textbf{False alarm} --- Tulkarem Municipality, 13 November, 18--24. At 19:00 the last hour was 31 and the model warned (guesses 37--45); the air cleared instead (8 by 21:00).
+\end{itemize}
+
+\textbf{Honest limits of this test.} Four weeks, one month (November), 84 dirty quarters: scores can move by about $\pm0.1$. The weather of the coming hours is the weather that happened (a real forecast would be a little worse). Answers inside one quarter are not independent (an hourly answer is often like the one before it), so the per-quarter numbers are the safer summary.
+
 \section{Recommendation}
 \begin{enumerate}[leftmargin=*]
-\item \textbf{Notify with the simple rule now} (``\pmtf{} now, adjusted by the usual daily rhythm''), at 35\ugm{} and above, three hours ahead --- it won every test.
-\item \textbf{Explain with the cards}: the reason in each message comes from the sensor's card (for example ``calm air, south-west wind'').
-\item \textbf{Two kinds of message}: ``unhealthy air now, expected to continue'' (usually right) and ``air \emph{may} become unhealthy around 22:00'' for early warnings (about 3--4 in 10 right). Early warnings are worth sending at Hijjawi and Ya'bad; at Tulkarem Municipality and Anabta only the first kind for now. Few, rounded numbers in the message (chance and rise to the nearest 10\,\%, at most two reasons), in English and Arabic.
-\item \textbf{Keep the predictor learning in the background}, retrained weekly; it takes over once it beats the simple rule in the weekly test.
-\item \textbf{Update the rule every 15 minutes} with the latest reading (the answer stays ``the hourly average 3 hours ahead''): a small but consistent gain, at no cost.
+\item \textbf{Warn with the quarter forecaster}, run every hour: ``this quarter may turn unhealthy'' when any guess for the hours left reaches 35. It beat copying the reading in every summary, and warned about 1 in 3 dirty quarters before their first unhealthy hour; early warnings were right about 6 times in 10.
+\item \textbf{Calm the messages}: switch a warning off only after two clean answers in a row, to avoid the flip-flops seen on borderline evenings.
+\item \textbf{Explain with the cards}: the reason in each message comes from the sensor's card (for example ``calm air, south-west wind''), in English and Arabic, with few rounded numbers.
+\item \textbf{Retrain every week}: the test learned only once, so real use should do at least as well.
+\item \textbf{Next}: test with archived weather \emph{forecasts} instead of the weather that happened; add the winter data as it comes; the 12--18 quarter (the build-up starting at 17:00) is the clearest gap.
 \end{enumerate}
 
 \section{Limitations}
@@ -233,6 +329,8 @@ Finer steps do not help the predictor: 15-minute readings are noisier and do not
 \item \textbf{Modelled weather}: wind, humidity and temperature come from Open-Meteo, not from the sensors; the tests used the weather that happened as a stand-in for the forecast (a little kinder than a real forecast).
 \item \textbf{Humidity}: part of the damp-air effect may be water swelling particles inside the sensor; a correction needs the sensor model.
 \item \textbf{Hour by hour}: scores count hours; a real notification covers a whole spell, so people would see fewer false alarms than the per-hour counts suggest.
+\item \textbf{Sudden local sources}: a fire or burning that starts after the warning is made (Tulkarem, 4 November) cannot be predicted hours ahead by any model.
+\item \textbf{Low-cost sensors}: the published systems compared with here are mostly scored on official monitors, which dry the air before measuring; ours read inside a box and humid air can push them up. Comparisons are a guide, not a ranking.
 \end{itemize}
 
 \section{How to run it}
@@ -241,9 +339,11 @@ From \texttt{Documents\textbackslash AirAware\_Wind\_Warning}:
 \item \texttt{python run.py pattern-finder} --- steps 1--5, the cards (\texttt{results/pattern\_*}, \texttt{results/pattern\_cards/})
 \item \texttt{python run.py predictor-test} --- the predictor's three tests (\texttt{results/predictor\_test.csv})
 \item \texttt{python run.py fine-test} --- the 60/30/15-minute weekly test (\texttt{results/fine\_test.csv})
+\item \texttt{python run.py final-test} --- the final system, learn 80\,\% / test 20\,\% (\texttt{results/final\_test.csv}, \texttt{results/final\_messages.csv})
+\item \texttt{python run.py quarter-test} --- the quarter forecaster replayed hour by hour (\texttt{results/quarter\_test.csv}, \texttt{quarter\_updates.csv}, \texttt{quarter\_examples.txt})
 \item \texttt{checks/*.py} --- the plain data checks (wind, humidity, speed, levels), each writing an Excel file
 \end{itemize}
-Code: \texttt{core/factors.py} (the hourly table), \texttt{model/pattern\_finder.py} (learning and weighing), \texttt{model/pattern\_cards.py} (the cards), \texttt{core/predictor\_table.py} and \texttt{model/predictor.py} (the predictor), \texttt{core/fine\_table.py} (the 15/30-minute version), settings in \texttt{config.py}.
+Code: \texttt{core/factors.py} (the hourly table), \texttt{model/pattern\_finder.py} (learning and weighing), \texttt{model/pattern\_cards.py} (the cards), \texttt{core/predictor\_table.py} (what every model reads), \texttt{model/predictor.py} (the first predictor), \texttt{model/corrector.py}, \texttt{model/analog.py} and \texttt{model/warning\_system.py} (the final system), \texttt{model/quarter\_forecaster.py} (quarters), \texttt{core/fine\_table.py} (the 15/30-minute version), settings in \texttt{config.py}.
 
 \section*{References}
 \begin{enumerate}[label={[\arabic*]},leftmargin=*,itemsep=3pt]\small
@@ -255,5 +355,11 @@ Code: \texttt{core/factors.py} (the hourly table), \texttt{model/pattern\_finder
 \item U.S. Environmental Protection Agency, \textit{Technical Assistance Document for the Reporting of Daily Air Quality --- the Air Quality Index (AQI)}, 2024.
 \item K. K. Barkjohn, B. Gantt and A. L. Clements, ``Development and application of a United States-wide correction for PM2.5 data collected with the PurpleAir sensor,'' \textit{Atmospheric Measurement Techniques}, vol.~14, pp.~4617--4637, 2021.
 \item L. R. Crilley et al., ``Evaluation of a low-cost optical particle counter (Alphasense OPC-N2) for ambient air monitoring,'' \textit{Atmospheric Measurement Techniques}, vol.~11, pp.~709--720, 2018.
+\item N. Duan, ``Smearing estimate: a nonparametric retransformation method,'' \textit{Journal of the American Statistical Association}, vol.~78, no.~383, pp.~605--610, 1983.
+\item L. Delle Monache, F. A. Eckel, D. L. Rife, B. Nagarajan and K. Searight, ``Probabilistic weather prediction with an analog ensemble,'' \textit{Monthly Weather Review}, vol.~141, pp.~3498--3516, 2013.
+\item I. Djalalova, L. Delle Monache and J. Wilczak, ``PM2.5 analog forecast and Kalman filter post-processing for the Community Multiscale Air Quality (CMAQ) model,'' \textit{Atmospheric Environment}, vol.~119, pp.~431--442, 2015.
+\item Same-hour estimation and multi-horizon forecasting of PM2.5 in Beijing, arXiv:2607.07279, 2026 (preprint).
+\item M. Berlinghieri et al., ``Are hourly PM2.5 forecasts sufficiently accurate to plan your day?'' \textit{Bulletin of the American Meteorological Society}, vol.~107, no.~3, 2026 (arXiv:2409.05866).
+\item WMO/WWRP Joint Working Group on Forecast Verification Research, \textit{Forecast verification: methods}, jwgfvr.github.io/forecastverification.
 \end{enumerate}
 \end{document}
