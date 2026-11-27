@@ -26,6 +26,7 @@ OPEN_METEO_FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 OPEN_METEO_SINGLE_RUNS_URL = "https://single-runs-api.open-meteo.com/v1/forecast"
 OPEN_METEO_PREVIOUS_RUNS_URL = "https://previous-runs-api.open-meteo.com/v1/forecast"
 OPEN_METEO_AIR_QUALITY_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"   # CAMS
+OPEN_METEO_HISTORICAL_FORECAST_URL = "https://historical-forecast-api.open-meteo.com/v1/forecast"
 FORECAST_MODELS = ["gfs_seamless", "ecmwf_ifs025", "icon_global"]
 RUN_EVERY_HOURS = 6                   # model runs at 00/06/12/18 UTC
 RUN_DELAY_HOURS = 4                   # a run is assumed usable 4 h after it starts
@@ -88,6 +89,7 @@ PREDICT_START = None                  # None = each sensor from its first day
 LEARN_SHARE = 0.80                    # test: learn on the first 80 % of the days, test the last 20 %
 WATCH_LINE = 28                       # ug/m3: expected 28-35 -> "watch" (yellow); 35+ -> "warning" (orange)
 CARRY_OVER_HOURS = 48                 # recent error: how the last 48 h of guesses turned out ...
-CARRY_OVER_STRENGTH = 0.5             # ... and how much of it to carry forward (0 = none, 1 = all)
+CARRY_OVER_STRENGTH = 0.0             # ... and how much of it to carry forward (0 = none, 1 = all)
+                                      # switched off 27 Nov: it added nothing in the 80/20 test (0.49 both ways)
 FOG_HUMIDITY = 95                     # % outdoor humidity: the reading may be inflated by fog
 EARLY_WARNING_SENSORS = [5, 11]       # Hijjawi, Ya'bad: early "may become unhealthy" warnings proven useful

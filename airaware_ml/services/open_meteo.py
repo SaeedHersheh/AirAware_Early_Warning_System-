@@ -9,6 +9,7 @@ Concerns living here:
   3. previous_day()    The forecast made one day earlier (Previous Runs API).
   4. cams_history()    CAMS air-quality data (PM2.5 and desert dust) for past days,
                        from Open-Meteo's Air Quality API (Copernicus CAMS model).
+  5. upper_air_history()  temperature ~750 m up (925 hPa), for the night "lid".
 
 Everything is in m/s to match what AirAware stores. Archived answers never
 change, so they are cached on disk (data/forecast_cache) and fetched only once.
@@ -73,6 +74,20 @@ class OpenMeteoService:
             return pd.DataFrame(columns=["hour_utc", "cams_pm25", "cams_dust"])
         return pd.DataFrame({"hour_utc": pd.to_datetime(hourly["time"], utc=True),
                              "cams_pm25": hourly.get("pm2_5"), "cams_dust": hourly.get("dust")}).dropna()
+
+    # 5 ── temperature up high (for the night "lid") ────────────────────────────
+    def upper_air_history(self, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
+        """Hourly temperature at the 925 hPa level (~750 m above sea level, a few hundred
+        metres above our cities) between two dates. Warmer up there than at the ground =
+        an inversion: a lid that traps pollution. Cached: past days never change."""
+        hourly = self._get(config.OPEN_METEO_HISTORICAL_FORECAST_URL,
+                           {"hourly": "temperature_925hPa", "timezone": "UTC",
+                            "start_date": f"{start:%Y-%m-%d}", "end_date": f"{end:%Y-%m-%d}"},
+                           cache=f"t925_{self.lat:.4f}_{self.lon:.4f}_{start:%Y%m%d}_{end:%Y%m%d}.json")
+        if not hourly.get("time"):
+            return pd.DataFrame(columns=["hour_utc", "temp_925"])
+        return pd.DataFrame({"hour_utc": pd.to_datetime(hourly["time"], utc=True),
+                             "temp_925": hourly.get("temperature_925hPa")}).dropna()
 
     # ── helpers ───────────────────────────────────────────────────────────────
     def _get(self, url: str, params: dict, cache: str | None = None) -> dict:

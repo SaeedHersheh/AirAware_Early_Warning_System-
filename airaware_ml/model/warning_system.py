@@ -39,8 +39,9 @@ REASONS = {   # card factor -> (when it pushes UP: English, Arabic)
 
 
 class WarningSystem:
-    def __init__(self):
-        self.corrector = Corrector(**CORRECTOR_SETTINGS)
+    def __init__(self, physics: bool = True):
+        """physics: the corrector also reads the night-lid clues and the upwind neighbours."""
+        self.corrector = Corrector(**CORRECTOR_SETTINGS, physics=physics)
         self.analog = AnalogModel()
 
     def fit(self, table: pd.DataFrame, main_sensors: list) -> "WarningSystem":
@@ -104,8 +105,10 @@ def message(row: pd.Series, sensor_name: str) -> dict:
     """The warning as short text (English + Arabic), with few rounded numbers."""
     expected, now = row["expected"], row["pm_now"]
     level = level_of(expected)
+    if level == "none" and now < config.ORANGE_LINE:
+        return {}                            # clean now, clean in 3 hours: say nothing
     if level == "none":
-        return {}
+        level = "watch"                      # bad now but easing: still tell people (yellow)
     at = (row["issued"] + pd.Timedelta(hours=config.PREDICT_HOURS_AHEAD)).strftime("%H:00")
     rise = int(round(100 * (expected / max(now, 1) - 1), -1))
     why_en, why_ar = reasons(row)
@@ -114,9 +117,12 @@ def message(row: pd.Series, sensor_name: str) -> dict:
     if not already and not early_ok and level == "warning":
         level = "watch"                     # early warnings only where they proved useful
     icon = "🟠" if level == "warning" else "🟡"
-    if already:
+    if already and level == "warning":           # bad now, and the guess says it stays bad
         en = f"{icon} {sensor_name}: unhealthy air now, expected to continue to {at}"
         ar = f"{icon} {sensor_name}: الهواء غير صحي الآن ومتوقع أن يستمر حتى {at}"
+    elif already:                                # bad now, but the guess says it eases
+        en = f"{icon} {sensor_name}: unhealthy air now, should ease by {at}"
+        ar = f"{icon} {sensor_name}: الهواء غير صحي الآن، ومتوقع أن يتحسن بحلول {at}"
     else:
         word_en = "likely" if level == "warning" else "may become"
         en = f"{icon} {sensor_name}: air {word_en} unhealthy around {at}"

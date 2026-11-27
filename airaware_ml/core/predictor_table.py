@@ -43,13 +43,15 @@ import pandas as pd
 import config
 
 
-def build(hourly: pd.DataFrame, pushes: pd.DataFrame) -> pd.DataFrame:
+def build(hourly: pd.DataFrame, pushes: pd.DataFrame, stations: pd.DataFrame = None) -> pd.DataFrame:
     """hourly: the pattern finder's hourly table (core/factors.py).
-    pushes: the pattern finder's pushes for the same hours (model/pattern_finder.weigh)."""
+    pushes: the pattern finder's pushes for the same hours (model/pattern_finder.weigh).
+    stations: sensor positions (sensor_id, latitude, longitude) — needed for the upwind clue."""
     ahead = config.PREDICT_HOURS_AHEAD
     data = hourly.join(pushes)
     clocks = {sid: full_clock(g) for sid, g in data.groupby("sensor_id")}
     others_pm, others_ratio = others_now(clocks)
+    upwind = upwind_dirty(clocks, stations, ahead) if stations is not None else {}
 
     rows = []
     for sensor_id, g in clocks.items():
@@ -85,6 +87,25 @@ def build(hourly: pd.DataFrame, pushes: pd.DataFrame) -> pd.DataFrame:
         if "cams_pm25" in g:
             r["cams_change"] = later["cams_pm25"] / g["cams_pm25"].clip(lower=1)
             r["cams_dust"] = later["cams_dust"]
+
+        # PHYSICS CLUES (from the research, 27 Nov 2026) — signs of a night "lid" trapping air:
+        #   calm_hours_6h  hours of calm (< 1.5 m/s) in the last 6 hours: pollution piles up
+        #                  over TIME, not just in the current hour
+        #   ventilation    wind speed x mixing height at the target hour (log): how fast the
+        #                  air gets flushed out; small = stagnant
+        #   temp_drop      how far the temperature fell from its peak of the last 12 hours:
+        #                  a big, fast drop = a clear night and a strong lid forming
+        #   inversion      temperature ~750 m up (925 hPa) minus at the ground, target hour:
+        #                  positive = warm air on top of cold air = the lid itself
+        r["calm_hours_6h"] = (g["speed"] < 1.5).astype(float).where(g["speed"].notna()).rolling(6, min_periods=3).sum()
+        if "mixing_height" in g:
+            r["ventilation"] = np.log(later["speed"].clip(lower=0.2) * later["mixing_height"].clip(lower=10))
+        if "temperature" in g:
+            r["temp_drop"] = g["temperature"].rolling(12, min_periods=6).max() - g["temperature"]
+        if "temp_925" in g:
+            r["inversion"] = later["temp_925"] - later["temperature"]
+        if sensor_id in upwind:
+            r["upwind_dirty"] = upwind[sensor_id]
 
         # Fog check: very damp air at the target hour can inflate the reading.
         if "humidity" in g:
@@ -129,3 +150,40 @@ def others_now(clocks: dict):
         others_pm[sid] = pm.drop(columns=sid).median(axis=1)
         others_ratio[sid] = ratio.drop(columns=sid).median(axis=1)
     return others_pm, others_ratio
+
+
+def upwind_dirty(clocks: dict, stations: pd.DataFrame, ahead: int, max_km: float = 25.0) -> dict:
+    """UPWIND NEIGHBOURS: for every sensor and hour — are the sensors the wind will blow FROM
+    (at the target hour) dirtier than their usual right now? If the wind blows from Anabta
+    towards Tulkarem and Anabta is getting dirty, Tulkarem may be next.
+
+    For each neighbour within 25 km:
+      weight = how directly the wind comes from it (1 = straight from it, 0 = sideways or
+               from the other side) / its distance in km
+      value  = log(its PM2.5 now / its 3-day average)   (above its usual = positive)
+    The clue is the weighted average (0 when no neighbour is upwind)."""
+    pos = stations.set_index("sensor_id")[["latitude", "longitude"]]
+    ratio = {sid: np.log(g["pm"].clip(lower=1) / average_3d(g["pm"]).clip(lower=1)) for sid, g in clocks.items()}
+    out = {}
+    for sid, g in clocks.items():
+        if sid not in pos.index:
+            continue
+        wind_later = g["wind_from"].shift(-ahead)                 # the forecast wind at the target hour
+        total, weights = pd.Series(0.0, index=g.index), pd.Series(0.0, index=g.index)
+        for other in clocks:
+            if other == sid or other not in pos.index:
+                continue
+            lat1, lon1 = np.radians(pos.loc[sid])
+            lat2, lon2 = np.radians(pos.loc[other])
+            km = 6371 * np.hypot(lat2 - lat1, (lon2 - lon1) * np.cos((lat1 + lat2) / 2))
+            if km > max_km or km < 0.1:
+                continue
+            bearing = np.degrees(np.arctan2((lon2 - lon1) * np.cos((lat1 + lat2) / 2), lat2 - lat1)) % 360
+            facing = np.cos(np.radians(wind_later - bearing)).clip(lower=0)   # wind comes from it?
+            w = (facing / km).fillna(0)
+            value = ratio[other].reindex(g.index)
+            has = value.notna()
+            total += (w * value.fillna(0)).where(has, 0)
+            weights += w.where(has, 0)
+        out[sid] = (total / weights.where(weights > 0)).fillna(0.0)
+    return out

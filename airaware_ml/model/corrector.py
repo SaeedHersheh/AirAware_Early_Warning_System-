@@ -44,6 +44,7 @@ INPUTS = [
     "now_vs_3d",              # PM2.5 now / its 3-day average: is this a dirty week?
     "others_vs_usual",        # the other sensors vs their usual: is the whole area getting dirty?
 ]
+PHYSICS = ["calm_hours_6h", "ventilation", "temp_drop", "inversion", "upwind_dirty"]
 CAREFUL_TREES = dict(max_iter=200, learning_rate=0.03, max_leaf_nodes=15, min_samples_leaf=100,
                      l2_regularization=5.0)
 DIRTY_WEIGHT = 3.0            # a dirty (35+) hour counts like 3 clean ones while learning
@@ -53,13 +54,16 @@ HOLD_BACK = [0.0, 0.25, 0.5, 0.75, 1.0]   # how much of the learned correction t
 
 class Corrector:
     def __init__(self, unbiased: bool = False, near_line: bool = False, bags: int = 1, mixing: bool = False,
-                 cams: bool = False):
+                 cams: bool = False, physics: bool = False):
         """mixing: also read the mixing height of the target hour and whether it is dropping
         (how high the air can rise and spread; low = pollution trapped near the ground).
-        cams: also read CAMS — is the whole area getting dirtier by then, and is desert dust coming."""
+        cams: also read CAMS — is the whole area getting dirtier by then, and is desert dust coming.
+        physics: also read the night-lid clues (calm hours, ventilation, temperature drop,
+        inversion) and the upwind neighbours (core/predictor_table.py)."""
         self.unbiased, self.near_line, self.bags = unbiased, near_line, bags
         self.inputs = (INPUTS + (["mixing_later", "mixing_change"] if mixing else [])
-                       + (["cams_change", "cams_dust"] if cams else []))
+                       + (["cams_change", "cams_dust"] if cams else [])
+                       + (PHYSICS if physics else []))
         self.usual = None          # each sensor's usual PM2.5 at each hour of the day
         self.models = []
         self.hold_back = 1.0       # chosen on the learning days
