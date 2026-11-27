@@ -1,0 +1,225 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[sc]{mathpazo}
+\linespread{1.08}
+\usepackage[a4paper,margin=2.6cm,top=2.4cm,bottom=2.6cm]{geometry}
+\usepackage{booktabs,tabularx,array,graphicx,float,microtype,xcolor,enumitem}
+\usepackage[labelfont=bf,labelsep=period,font=small]{caption}
+\usepackage{fancyhdr,titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{fig/}}
+
+% ── House style (same as report.tex) ───────────
+\newcommand{\pmtf}{PM\textsubscript{2.5}}
+\newcommand{\ugm}{\,\textmu g/m\textsuperscript{3}}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{1em}{}[\vspace{2pt}\titlerule]
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape One model for the whole AirAware network}
+\fancyhead[R]{\small AirAware}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+\newtcolorbox{panel}[1]{enhanced,colback=white,colframe=black,boxrule=0.5pt,sharp corners,
+  attach boxed title to top left={xshift=4mm,yshift=-2.4mm},boxed title style={colback=white,colframe=black,
+  boxrule=0.5pt,sharp corners},coltitle=black,fonttitle=\bfseries\small,title=#1,top=3mm}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\basis}[1]{(\textit{#1}.)}
+
+\begin{document}
+\thispagestyle{first}
+\begin{center}
+{\small\textsc{Technical Report}}\\[10pt]
+{\LARGE\bfseries One Model for the Whole Network\\[2pt] Wind Patterns and Local Pollution Warnings}\\[8pt]
+{\itshape Part 1 finds where dirty air comes from at every AirAware sensor; Part 2 warns ahead of it}
+\end{center}
+\vspace{4pt}\hrule height 0.8pt\vspace{2pt}\hrule height 0.4pt\vspace{8pt}
+
+\noindent\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{2.9cm}X@{}}
+Prepared by  & Saeed Hersheh, System \& Architecture Director, AirAware \\
+Date         & 26 November 2026 \\
+Data used    & 98,165 AirAware readings, 19 July -- 26 November 2026, from 13 sensors in Tulkarem, Nablus and Jenin (\pmtf{} every 15 minutes, wind from Open-Meteo at each sensor); locations and types of pollution sources from the Environment Quality Authority (EQA) \\
+Question     & At every sensor, which winds bring air that is dirtier than the rest of its city, what lies in that direction, and can one model warn about it hours ahead at any sensor?
+\end{tabularx}
+\vspace{6pt}\hrule\vspace{12pt}
+
+\begin{panel}{Bottom line}
+\textbf{Part 1} tested every sensor for wind directions that bring clearly dirtier air than its own city, with a statistical test that rules out luck. Five sensors have one: \textbf{Hijjawi} (south-east to south-west, 87--92\% of slow-wind hours, industrial zone 0.5--1\,km), \textbf{Beit Iba} (south-east, 75\%, factories 1.9\,km), \textbf{Attil} (west-south-west, 67\%, a dump 0.8\,km), \textbf{Ya'bad} (south-east, 38\%, an olive mill 1.2\,km) and \textbf{Anza} (west-north-west, weak, no listed site). The other eight follow their city.
+
+\textbf{Part 2} is one model for all sensors. Three hours ahead, on four weeks it had never seen, it did as well at Hijjawi as Hijjawi's own model (F1 0.76 against 0.77), better at Beit Iba (0.52 against 0.49 for its own model and 0.40 for ``stays as now'') and helped at Attil (0.19 against 0.03). Where a sensor has no wind pattern, ``stays as now'' is still better. On sensors it had never seen, using only the EQA map, it did not beat ``stays as now'': a new sensor needs its own history first.
+\end{panel}
+
+\begin{panel}{How to read the numbers in this report}
+\textbf{Dirtier} always means dirtier than the other sensors in the same city at the same hour: \emph{raised} at least 1.3 times and 3\ugm{} more, \emph{high} at least 2 times and 8\ugm{} more. City-wide dust or weather therefore never counts. Wind speed is in m/s; \emph{slow wind} is 2\,m/s or less. Claims are tagged \textbf{measured}, \textbf{estimated} or \textbf{modelled}, as in the Hijjawi report. Model results are always measured on weeks, or sensors, not used to build the model. \textbf{F1} combines how many high hours were caught and how many red warnings were right (1 is perfect, 0 is useless).
+\end{panel}
+
+\newpage
+\section{Executive summary}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{One model, two parts.} Part 1 describes the pattern at each sensor; Part 2 uses it to warn. The warning model never sees the raw wind direction, because south is dangerous at one sensor and harmless at another. \basis{Method}
+\item \textbf{Five sensors have a wind direction that is clearly worse}, after a luck test that keeps day and night lined up and corrects for testing 16 directions. Three of them point at EQA-recorded sites less than 2\,km away. \basis{Measured}
+\item \textbf{Hijjawi is still the strongest case}: from south-east, south-south-west and south-west, it was dirtier than Nablus in 87--92\% of slow-wind hours (usual 63\%), up to 33\ugm{} above the city. \basis{Measured}
+\item \textbf{Beit Iba is the second case}: from south-east and south-south-east, dirtier in 75\% of slow-wind hours (usual 53\%), with factories 1.9\,km away in that direction. \basis{Measured}
+\item \textbf{The network model works where there is a pattern}: Hijjawi F1 0.76, Beit Iba 0.52, Attil 0.19, each better than ``stays as now''. Over all sensors together: 0.55 against 0.43. \basis{Measured on unseen weeks}
+\item \textbf{It does not help where pollution is not wind-driven} (Nassaryeh, Anabta, Tulkarem Municipality). There, warnings should fall back to ``stays as now''. \basis{Measured on unseen weeks}
+\item \textbf{The map alone is not enough for a new sensor.} Trained on the other sensors and given only the EQA sites, it did not beat ``stays as now'' at any sensor except, slightly, Attil. A new sensor needs a few weeks of its own data before Part 1 and Part 2 can be trusted. \basis{Measured on unseen sensors}
+\end{enumerate}
+
+\section{Why one model, and the problem it has to solve}
+The Hijjawi report showed that wind carries pollution from the eastern industrial zone to the Hijjawi sensor, and built a model for that one sensor. A network has 13 sensors with different surroundings. Building and maintaining 13 models does not scale, and most sensors have too few polluted hours to train their own. The aim here is \textbf{one model} that is given any sensor's data and returns that sensor's warning.
+
+The obstacle is that the dangerous wind is different at every sensor: south at Hijjawi, south-east at Beit Iba, west-south-west at Attil. A model fed ``wind from 180°'' would have to learn a different meaning for each sensor. The solution is to describe the wind \emph{relative to the sensor}: how dirty this sensor has been with this wind before (Part 1), and which recorded sites this wind blows from (the EQA map). The model can then learn one general rule: slow wind, at night, from a direction that has been dirty before or that has sites close upwind, means trouble.
+
+\section{Data}
+\begin{itemize}[leftmargin=*]
+\item \textbf{AirAware readings}: 98,165 readings every 15 minutes from 19 July to 26 November 2026, \pmtf, humidity, temperature, and the wind that AirAware's backend adds from Open-Meteo at each sensor's position. Averaged to hours (at least 2 of 4 readings); wind averaged as a vector. \basis{Measured; wind modelled}
+\item \textbf{Each sensor against its own city}: the median of the other sensors in the same city at the same hour (6 others in Nablus, 4 in Tulkarem, 1 in Jenin). Jenin's comparison is one-to-one and therefore weaker; Anza stopped reporting on 29 October. \basis{Estimated}
+\item \textbf{EQA sites}: 575 recorded sources in the West Bank; for every sensor, each site within 10\,km with its distance and the wind direction that would carry its air to the sensor. Only types and locations are used; the records themselves are not public. \basis{Measured}
+\item \textbf{Corrections from the Hijjawi work} apply here too: Hijjawi's exact position, wind in m/s, sensor 15 excluded (labelled Tulkarem, located near Ramallah).
+\end{itemize}
+
+\section{Part 1: where the dirty air comes from}
+\subsection{Method}
+The method is the \textbf{Conditional Probability Function} (CPF), a standard tool for locating pollution sources from wind data~[1,2]:
+\begin{enumerate}[leftmargin=*]
+\item The wind is split into 16 directions. Only \textbf{slow-wind hours} (2\,m/s or less) are used, because a nearby source shows up when the air is still; in strong wind the plume is diluted and every sensor reads about the same.
+\item For each direction, the CPF is the share of hours the sensor was raised or high. It is compared with the sensor's \emph{usual} share over all slow-wind hours.
+\item \textbf{Is it luck?} Hourly pollution is not a series of coin flips: a dirty hour is usually followed by another, and night brings both slow wind and dirty air. A plain statistical test would therefore find ``significant'' directions everywhere. Instead, the wind record is \textbf{slid against the pollution record by whole days}, 500 times, and the CPF is recomputed each time. Sliding by whole days keeps night lined up with night, and keeps each record's own rhythm. The p-value is how often a shifted record did as well as the real one.
+\item Testing 16 directions at once raises the chance of a lucky hit, so p-values are corrected with the Benjamini--Hochberg false discovery rate~[3] (q-values).
+\item A direction is called \textbf{clearly dirtier} if q < 0.05, it is at least 1.3 times the usual share, \emph{and} at least 10 percentage points above it (so ``four times almost nothing'' does not count), with at least 20 slow-wind hours.
+\item For each clearly dirtier direction, the EQA sites within 3\,km that lie in it are listed as \textbf{possible sources}. Possible, because a pattern shows where dirty air arrives from, not who produced it.
+\end{enumerate}
+
+\subsection{Results}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{network_roses.png}
+\caption{Pollution roses, slow wind. Each slice is a wind direction; its length is the share of hours the sensor was dirtier than its city with that wind (outer ring = 100\%). Red: clearly dirtier and passed the luck test. Dashed ring: the sensor's usual share. Blue dots: EQA sites within 3\,km, placed in the wind direction that would carry their air to the sensor (closer to the middle = closer to the sensor).}
+\label{fig:roses}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Clearly dirtier wind directions (slow wind) and the possible sources in them. \basis{Measured}}
+\begin{tabularx}{\linewidth}{@{}l l r r r >{\raggedright\arraybackslash}X@{}}\toprule
+Sensor & Wind & Dirtier & Usual & Above city & Possible sources (EQA, within 3\,km) \\\midrule
+ANNU Hijjawi & SE  & 92\% & 63\% & +33\ugm & stone \& marble workshop 0.7\,km; factory 0.9\,km; quarry 1.0\,km \\
+             & SSW & 92\% & 63\% & +22\ugm & quarry 0.5\,km; 8 factories 0.7--1.0\,km; oil factory 0.8\,km \\
+             & SW  & 87\% & 63\% & +13\ugm & factory 0.7\,km; oil factory 0.8\,km \\
+Beit Iba     & SSE & 75\% & 53\% & +10\ugm & 2 factories 1.9\,km \\
+             & SE  & 75\% & 53\% & +9\ugm  & 3 factories 1.9--3.0\,km \\
+Attil        & WSW & 67\% & 28\% & +8\ugm  & dump 0.8\,km; factory 1.1\,km \\
+Ya'bad       & SE, SSE & 36--38\% & 16\% & +3--4\ugm & olive mill 1.2\,km \\
+Anza         & WNW & 31\% & 9\%  & +1\ugm  & none listed \\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Hijjawi}: three neighbouring directions, all pointing at the eastern industrial zone 0.5--1\,km away, the densest cluster of recorded sites near any AirAware sensor. The SE and SSW samples are small (36 and 24 slow-wind hours); SW is large (119 hours) and the most common dirty wind.
+\item \textbf{Beit Iba}: the clearest new finding. The two dirty directions (125 and 213 hours, large samples) point at factories 1.9\,km away. A second explanation is possible: at night, cool air drains west down the Nablus valley and Beit Iba lies down-valley from the city.
+\item \textbf{Attil}: a dump 0.8\,km and a factory 1.1\,km away in the dirty direction, but only 21 slow-wind hours from it. A plausible lead, not yet a firm result.
+\item \textbf{Ya'bad}: the olive mill fits the direction, but the effect is small (+3--4\ugm), and earlier checks found it already before the olive harvest. Not confirmed.
+\item \textbf{Anza}: weak (+1\ugm), no recorded site, and only one neighbour to compare with. Most likely noise in a one-to-one comparison.
+\item \textbf{No pattern}: Tulkarem Municipality, PTUK, Kufr Soor, Anabta, New Campus, Old Campus, Nassaryeh and Al-Najah hospital. Anabta is dirtier than its city often, but from every direction and even in strong wind, so it is not a wind-carried source.
+\end{itemize}
+
+\section{Part 2: one warning model for every sensor}
+\subsection{Inputs}
+For a warning issued at hour $t$ about hour $t+H$, one row per sensor and hour, all sensors stacked into one table:
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}\toprule
+Group & Inputs \\\midrule
+The air now & ratio to the city now, level now, level one hour before, humidity, temperature \\
+The target hour & forecast wind speed; time of day (as sine and cosine, so 23:00 and 00:00 are neighbours) \\
+\textbf{From Part 1} & \emph{pattern}: how often this sensor was dirtier in slow wind from the forecast direction (thin directions pulled toward the usual share); \emph{usual}: how often it is dirtier at all \\
+\textbf{From the EQA map} & number of emitting sites within 3\,km that the forecast wind blows from ($\pm$30°); distance to the nearest of them; their closeness (sum of 1/km) \\\bottomrule
+\end{tabularx}\end{table}
+
+The raw wind direction is deliberately left out. The model is the same as for Hijjawi: two random forests~[4] of 400 trees each, one for ``high'' and one for ``raised or high'', with cut-offs learned on the training data in time order. Part 1's pattern is learned from the training hours only, so the test weeks stay unseen.
+
+\subsection{Two honest tests}
+\textbf{Test 1, unseen weeks.} Train on every sensor's hours before 24 October 2026; test on 24 October -- 26 November (7,496 sensor-hours). \textbf{Test 2, unseen sensors.} For each sensor, train on all the other sensors and test on this one, with only the EQA map (no pattern: a new sensor has no history). Both are compared with ``stays as now''.
+
+\section{Results}
+\subsection{Test 1: unseen weeks}
+\begin{table}[H]\centering\small
+\caption{All sensors together, three hours ahead. \basis{Measured on unseen weeks}}
+\begin{tabularx}{\linewidth}{@{}X r r r r@{}}\toprule
+Method & High caught & Red right & Spells warned & F1 \\\midrule
+\textbf{Network model} & \textbf{53\%} & \textbf{56\%} & \textbf{256 / 796} & \textbf{0.55} \\
+``Stays as now'' & 43\% & 43\% & 0 / 796 & 0.43 \\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.86\linewidth]{network_test.png}
+\caption{F1 per sensor (sensors with at least 10 high test hours). \basis{Measured on unseen weeks}}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Per sensor, three hours ahead, compared with each sensor's own model from the earlier work.}
+\begin{tabularx}{\linewidth}{@{}X r r r r r r@{}}\toprule
+Sensor & High hours & Caught & Red right & F1 network & F1 own model & F1 as now \\\midrule
+ANNU Hijjawi & 250 & 80\% & 72\% & \textbf{0.76} & 0.77 & 0.65 \\
+Beit Iba & 138 & 67\% & 42\% & \textbf{0.52} & 0.49 & 0.40 \\
+Attil & 40 & 12\% & 38\% & \textbf{0.19} & 0.27 & 0.03 \\
+ANNU Nassaryeh & 76 & 9\% & 39\% & 0.15 & 0.32 & \textbf{0.26} \\
+Anabta & 47 & 6\% & 17\% & 0.09 & -- & \textbf{0.26} \\
+Tulkarem Municipality & 19 & 0\% & 0\% & 0.00 & 0.00 & 0.05 \\
+Other six sensors & 0--4 & -- & -- & -- & -- & -- \\\bottomrule
+\end{tabularx}\end{table}
+
+The single network model matches Hijjawi's dedicated model and beats Beit Iba's. At Nassaryeh and Anabta, where Part 1 found no wind pattern, it rarely warns, which is consistent with Part 1, but their dirty hours come in long spells that ``stays as now'' catches better. \basis{Measured}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\linewidth]{network_importance.png}
+\caption{What the network model relies on (3 hours ahead, trained on all data). Red: from Part 1; blue: from the EQA map; grey: the air now and the weather.}
+\end{figure}
+After the air now, the most used input is \textbf{Part 1's pattern}: the two parts genuinely work together. The EQA map inputs are used little (about 5\% together). \basis{Modelled}
+
+\subsection{Test 2: sensors the model never saw}
+\begin{figure}[H]\centering
+\includegraphics[width=0.86\linewidth]{network_unseen.png}
+\caption{F1 when the sensor was left out of training and only the EQA map was available. \basis{Measured on unseen sensors}}
+\end{figure}
+Without its own history, the model did not beat ``stays as now'' anywhere except, marginally, Attil (0.06 against 0.03). At Hijjawi it still warned correctly 81\% of the time when it gave a red warning, but caught only 32\% of high hours (F1 0.46 against 0.65). The EQA map alone does not carry enough: the list is incomplete, and what matters (terrain, how a site operates, its chimney) is not in it.
+
+\section{What this means}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Use the network model where Part 1 found a pattern}: Hijjawi, Beit Iba, and with caution Attil. For the other sensors, show ``stays as now'' or the city level.
+\item \textbf{A new sensor needs history.} After a few weeks of data, rerun Part 1; once a clear direction appears, the network model can warn for it without being rebuilt.
+\item \textbf{Part 1 is useful on its own}: it tells the team and the EQA where to look. Beit Iba's south-east (factories at 1.9\,km) and Attil's west-south-west (a dump at 0.8\,km) are worth a visit.
+\end{itemize}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Modelled wind}, not measured at the sensors; for sites 0.5--1\,km away, an error of 15--20° matters.
+\item \textbf{Four months, one season} (July--November). Winter may differ.
+\item \textbf{Small samples} in some directions (21--36 slow-wind hours for Attil WSW and Hijjawi SE/SSW).
+\item \textbf{Jenin} has two sensors only, and Anza stopped on 29 October; its comparisons are weak.
+\item \textbf{The EQA list is incomplete}, and a possible source is not a proven one.
+\item \textbf{One cut-off for all sensors}: sensors without a pattern are under-warned (see Results).
+\end{itemize}
+
+\section{How to run it}
+From \texttt{Documents\textbackslash AirAware\_Wind\_Warning}:
+\begin{itemize}[leftmargin=*]\small
+\item \texttt{python run.py fetch} --- download all AirAware history
+\item \texttt{python run.py network-patterns} --- Part 1 $\rightarrow$ \texttt{results/network\_patterns.csv}, \texttt{network\_findings.csv}
+\item \texttt{python run.py network-evaluate} --- Part 2, both tests $\rightarrow$ \texttt{results/network\_evaluation.csv}, \texttt{network\_unseen\_sensors.csv}
+\item \texttt{python run.py network-train} --- train on all history $\rightarrow$ \texttt{models/network\_1h} \ldots\ \texttt{6h}
+\item \texttt{python run.py network-warn} --- live warnings for every sensor $\rightarrow$ \texttt{results/network.html}
+\item \texttt{python report/network\_figures.py}, then \texttt{pdflatex network.tex} --- this report
+\end{itemize}
+Code: \texttt{airaware\_ml/core/patterns.py} (Part 1 method), \texttt{core/network.py} (the network table and its inputs), \texttt{model/warning\_model.py} (the same model as Hijjawi's, given a list of inputs), and the four \texttt{network\_*} pipelines.
+
+\section*{References}
+\begin{enumerate}[label={[\arabic*]},leftmargin=*,itemsep=3pt]\small
+\item L. L. Ashbaugh, W. C. Malm and W. Z. Sadeh, ``A residence time probability analysis of sulfur concentrations at Grand Canyon National Park,'' \textit{Atmospheric Environment}, vol.~19, no.~8, pp.~1263--1270, 1985.
+\item D. C. Carslaw and K. Ropkins, ``openair --- An R package for air quality data analysis,'' \textit{Environmental Modelling \& Software}, vol.~27--28, pp.~52--61, 2012.
+\item Y. Benjamini and Y. Hochberg, ``Controlling the false discovery rate: a practical and powerful approach to multiple testing,'' \textit{Journal of the Royal Statistical Society B}, vol.~57, no.~1, pp.~289--300, 1995.
+\item L. Breiman, ``Random Forests,'' \textit{Machine Learning}, vol.~45, pp.~5--32, 2001.
+\item Environment Quality Authority, GIS records of industrial facilities, quarries, stone crushers and dumping sites (not public).
+\item S. R. Hersheh, \textit{Early Warning of Local Air Pollution at the Hijjawi Station, Nablus}, AirAware technical report, November 2026.
+\end{enumerate}
+\end{document}

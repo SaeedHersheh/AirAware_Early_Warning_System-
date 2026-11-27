@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hijjawi Air Warning</title>
+<style>
+:root{--bg:#faf9f5;--card:#fff;--ink:#1f1e1d;--muted:#6b6a64;--line:#e1e0d9;--hij:#eb6834;--city:#2a78d6;
+--ok:#1baf7a;--okbg:rgba(27,175,122,.12);--warn:#b87800;--warnbg:rgba(237,161,0,.18);--bad:#d63b3a;--badbg:rgba(227,73,72,.14);--zone:rgba(235,104,52,.18)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1a19;--card:#232321;--ink:#ecebe6;--muted:#a3a29b;--line:#34342f;
+--hij:#e0743f;--city:#5b9de8;--ok:#2cc48c;--okbg:rgba(44,196,140,.15);--warn:#e2a52a;--warnbg:rgba(226,165,42,.18);--bad:#ef6b6a;--badbg:rgba(239,107,106,.16);--zone:rgba(224,116,63,.25)}}
+:root[data-theme="dark"]{--bg:#1a1a19;--card:#232321;--ink:#ecebe6;--muted:#a3a29b;--line:#34342f;
+--hij:#e0743f;--city:#5b9de8;--ok:#2cc48c;--okbg:rgba(44,196,140,.15);--warn:#e2a52a;--warnbg:rgba(226,165,42,.18);--bad:#ef6b6a;--badbg:rgba(239,107,106,.16);--zone:rgba(224,116,63,.25)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;font-weight:600;margin:0}
+h2{font-size:18px;font-weight:600;margin:28px 0 10px}
+.muted{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:center}
+.big{font-size:34px;font-weight:600;line-height:1.1}
+.badge{display:inline-block;font-weight:600;padding:4px 12px;border-radius:999px;font-size:15px}
+.l0{background:var(--okbg);color:var(--ok)}.l1{background:var(--warnbg);color:var(--warn)}.l2{background:var(--badbg);color:var(--bad)}
+.hours{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.hour{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;border-top:6px solid var(--line)}
+.hour.l0b{border-top-color:var(--ok)}.hour.l1b{border-top-color:var(--warn)}.hour.l2b{border-top-color:var(--bad)}
+.hour .t{font-weight:600}.hour .ahead{font-size:13px;color:var(--muted)}
+.hour .say{font-size:13px;color:var(--muted);min-height:38px;margin-top:6px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 2px}
+.bar div{height:100%;background:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--muted);margin-top:8px}
+.sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+canvas{width:100%;display:block}
+.how li{margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Hijjawi air: the next 6 hours</h1>
+<div class="muted" id="made"></div>
+
+<h2>Right now</h2>
+<div class="card now">
+  <div><div class="muted">Hijjawi PM2.5</div><div class="big" id="hij" style="color:var(--hij)"></div></div>
+  <div><div class="muted">Rest of Nablus</div><div class="big" id="city" style="color:var(--city)"></div></div>
+  <div><div class="muted">Hijjawi compared with the city</div><div class="big" id="ratio"></div></div>
+  <div><div class="muted">Level</div><div style="margin-top:6px"><span class="badge" id="lvl"></span></div><div class="muted" id="lvlsay" style="margin-top:6px"></div></div>
+</div>
+
+<h2>Warnings for the next hours</h2>
+<div class="hours" id="hours"></div>
+<div class="legend">
+  <span>Compass: the shaded slice is the side where the factories are (south); the arrow shows where the wind comes from.</span>
+</div>
+
+<h2>The last 24 hours</h2>
+<div class="card">
+  <canvas id="chart" height="220"></canvas>
+  <div class="legend"><span><span class="sw" style="background:var(--hij)"></span>Hijjawi</span>
+  <span><span class="sw" style="background:var(--city)"></span>Rest of Nablus (median of the other sensors)</span></div>
+</div>
+
+<h2>How to read this</h2>
+<div class="card how">
+<ul>
+<li><b>What it is.</b> A model that learned from four months of AirAware data when the Hijjawi sensor gets dirtier than the rest of Nablus. Nine factories sit 0.5–1 km south of the sensor.</li>
+<li><b>The colours</b> compare Hijjawi with the rest of the city:
+  <span class="badge l0">Normal</span> about the same as the city,
+  <span class="badge l1">Raised</span> a bit dirtier (at least 1.3 times),
+  <span class="badge l2">High</span> much dirtier (at least 2 times).</li>
+<li><b>What makes it high:</b> slow wind (around 2 m/s or less), at night, coming from the south or south-west, from the factory side.</li>
+<li><b>The chance bar</b> is how sure the model is that the hour will be High.</li>
+<li><b>How good it is:</b> tested on four weeks it never saw, it warned three hours ahead for about 8 of every 10 highly polluted hours, and about 7 of every 10 red warnings were right.</li>
+<li><b>Where the wind comes from:</b> Open-Meteo's forecast, so it can be a little off.</li>
+</ul>
+</div>
+</main>
+<script>
+const NOW={"time":"Thu 26 Nov, 05:00","hij":41.0,"city":7.1,"ratio":5.8,"level":2,"made":"26 Nov 2026, 05:30"}, HOURS=[{"time":"Thu 26 Nov, 06:00","ahead":1,"wind_from":106,"speed":0.7,"p_high":97,"p_any":99,"warning":2},{"time":"Thu 26 Nov, 07:00","ahead":2,"wind_from":108,"speed":0.9,"p_high":94,"p_any":97,"warning":2},{"time":"Thu 26 Nov, 08:00","ahead":3,"wind_from":95,"speed":1.2,"p_high":89,"p_any":92,"warning":2},{"time":"Thu 26 Nov, 09:00","ahead":4,"wind_from":92,"speed":2.4,"p_high":26,"p_any":49,"warning":0},{"time":"Thu 26 Nov, 10:00","ahead":5,"wind_from":98,"speed":2.8,"p_high":11,"p_any":32,"warning":0},{"time":"Thu 26 Nov, 11:00","ahead":6,"wind_from":99,"speed":3.9,"p_high":9,"p_any":24,"warning":0}], HISTORY=[["06:00",11.4,6.0],["07:00",21.6,7.2],["08:00",21.3,8.0],["09:00",16.4,7.8],["10:00",8.9,8.1],["11:00",7.9,7.6],["12:00",9.1,9.6],["13:00",11.3,10.9],["14:00",11.0,9.9],["15:00",10.0,9.2],["16:00",10.7,9.2],["17:00",8.3,10.7],["18:00",8.4,11.3],["19:00",15.9,10.0],["20:00",19.0,11.4],["21:00",20.8,8.8],["22:00",29.3,9.7],["23:00",34.6,9.7],["00:00",30.6,7.5],["01:00",27.6,7.8],["02:00",19.4,6.5],["03:00",18.7,6.2],["04:00",52.4,6.9],["05:00",41.0,7.1]];
+const LV=["Normal","Raised","High"];
+const SAY=["About the same as the rest of the city","A bit dirtier than the rest of the city","Much dirtier than the rest of the city"];
+const $=id=>document.getElementById(id), css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const DIRS=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+const dirName=d=>DIRS[Math.round(d/22.5)%16];
+
+$("made").textContent=`Latest reading ${NOW.time} · page made ${NOW.made}`;
+$("hij").textContent=NOW.hij.toFixed(1); $("city").textContent=NOW.city.toFixed(1);
+$("ratio").textContent=NOW.ratio.toFixed(1)+"×";
+$("lvl").textContent=LV[NOW.level]; $("lvl").className="badge l"+NOW.level; $("lvlsay").textContent=SAY[NOW.level];
+
+function compass(from){
+  const p=(d,r)=>{const a=(d-90)*Math.PI/180;return[50+r*Math.cos(a),50+r*Math.sin(a)]};
+  const [x0,y0]=p(80,40),[x1,y1]=p(244,40);
+  const [ax,ay]=p(from,38),[bx,by]=p(from,14);
+  // arrow head: a small triangle at the inner end, pointing toward the centre
+  const [hx,hy]=p(from,6),[lx,ly]=p(from-24,17),[rx,ry]=p(from+24,17);
+  return `<svg viewBox="0 0 100 100" width="90" height="90" role="img" aria-label="wind from ${dirName(from)}" style="color:var(--ink)">
+    <circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="2"/>
+    <path d="M50 50 L${x0} ${y0} A40 40 0 0 1 ${x1} ${y1} Z" fill="var(--zone)"/>
+    <text x="50" y="8" text-anchor="middle" font-size="9" fill="var(--muted)">N</text>
+    <text x="50" y="99" text-anchor="middle" font-size="9" fill="var(--muted)">S</text>
+    <line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    <path d="M${hx} ${hy} L${lx} ${ly} L${rx} ${ry} Z" fill="currentColor"/></svg>`;
+}
+$("hours").innerHTML=HOURS.map(h=>`<div class="hour l${h.warning}b">
+  <div class="t">${h.time.split(", ")[1]}</div><div class="ahead">in ${h.ahead} h · ${h.time.split(", ")[0]}</div>
+  <div style="margin:8px 0"><span class="badge l${h.warning}">${LV[h.warning]}</span></div>
+  ${compass(h.wind_from)}
+  <div class="muted">wind from ${dirName(h.wind_from)}, ${h.speed} m/s</div>
+  <div class="bar"><div style="width:${h.p_high}%"></div></div><div class="muted">chance of High: ${h.p_high}%</div>
+  <div class="say">${SAY[h.warning]}</div></div>`).join("");
+
+function chart(){
+  const cv=$("chart"),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=220;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext("2d");g.scale(dpr,dpr);const L=34,T=10,B=26,PH=H-T-B,step=(W-L-8)/Math.max(HISTORY.length-1,1);
+  const ymax=Math.max(20,...HISTORY.map(r=>Math.max(r[1],r[2])))*1.1,y=v=>T+PH-v/ymax*PH;
+  g.strokeStyle=css("--line");g.fillStyle=css("--muted");g.font="12px system-ui";
+  [0,ymax/2,ymax].forEach(v=>{g.beginPath();g.moveTo(L,y(v));g.lineTo(W-8,y(v));g.stroke();g.fillText(Math.round(v),4,y(v)+4)});
+  const line=(i,c)=>{g.strokeStyle=c;g.lineWidth=2.5;g.beginPath();HISTORY.forEach((r,k)=>{const x=L+k*step;k?g.lineTo(x,y(r[i])):g.moveTo(x,y(r[i]))});g.stroke()};
+  line(2,css("--city"));line(1,css("--hij"));
+  g.fillStyle=css("--muted");HISTORY.forEach((r,k)=>{if(k%3===0)g.fillText(r[0],L+k*step-14,H-6)});
+}
+chart();window.addEventListener("resize",chart);
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+Sensor 11 - Ya'bad Municipality (Jenin)
+  data: 1551 hours, 22 Sep 2026 to 26 Nov 2026; average PM2.5 14.3 ug/m3, ordinary level 13.3 ug/m3
+  heaviest on:   season, humidity, wind speed
+  dirty winds:   SE +7%, ESE +5%, SSE +4%
+  clean winds:   NW -6%, NNW -5%, WNW -3%
+  still air:     +6%      strong wind (5+ m/s): -13%
+  very damp:     +35%      dry (under 40 %):     -30%
+  dirtiest hours: 07:00 +9%, 08:00 +9%, 06:00 +5%
+  cleanest hours: 04:00 -6%, 05:00 -5%, 03:00 -5%
+  how much each factor moves PM2.5 here (average push, share of all pushing):
+    time of day       3.9% ( 7% share)   day   2.5%   night   4.8%   [not proven]
+    season           22.7% (40% share)   day  21.4%   night  23.5%   [not proven]
+    wind direction    3.5% ( 6% share)   day   3.5%   night   3.5%   [not shown, 0.7x chance; overlaps with others]
+    wind speed        7.1% (13% share)   day   7.6%   night   6.8%   [real, 3.5x chance; overlaps with others]
+    humidity         13.3% (24% share)   day  14.0%   night  12.9%   [real, 3.1x chance; overlaps with others]
+    temperature       6.0% (11% share)   day   6.4%   night   5.7%   [not shown, 0.8x chance; overlaps with others]
+  [real / weak / not shown / not proven] = is this factor's effect proven at this sensor (step 5); 'overlaps' = real, but night, humidity or the week partly tell the same thing

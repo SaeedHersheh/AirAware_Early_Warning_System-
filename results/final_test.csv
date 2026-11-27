@@ -1,0 +1,73 @@
+﻿test,method,sensor,orange moments,caught %,right %,F1,false alarms/week,new orange caught %,early warnings,early warnings right %
+A. learned once,FINAL (both models + recent error),MAIN 5,203,47,45,0.46,6.2,12,56,25.0
+A. learned once,FINAL (both models + recent error),ANNU Hijjawi,97,53,60,0.56,8.9,8,11,36.0
+A. learned once,FINAL (both models + recent error),Beit Iba,48,44,36,0.4,9.7,18,20,30.0
+A. learned once,FINAL (both models + recent error),Tulkarem Municipality,23,30,23,0.26,6.4,6,13,8.0
+A. learned once,FINAL (both models + recent error),Anabta Municipality,27,52,50,0.51,3.8,20,7,43.0
+A. learned once,FINAL (both models + recent error),Ya'bad Municipality,8,38,25,0.3,2.4,0,5,0.0
+A. learned once,"both models, no recent error",MAIN 5,203,49,45,0.47,6.4,15,61,28.0
+A. learned once,"both models, no recent error",ANNU Hijjawi,97,55,58,0.56,9.9,10,15,33.0
+A. learned once,"both models, no recent error",Beit Iba,48,46,38,0.42,9.4,21,20,35.0
+A. learned once,"both models, no recent error",Tulkarem Municipality,23,35,26,0.3,6.4,12,14,14.0
+A. learned once,"both models, no recent error",Anabta Municipality,27,52,50,0.51,3.8,20,7,43.0
+A. learned once,"both models, no recent error",Ya'bad Municipality,8,38,25,0.3,2.4,0,5,0.0
+A. learned once,corrector alone,MAIN 5,203,47,47,0.47,5.8,15,60,28.0
+A. learned once,corrector alone,ANNU Hijjawi,97,51,59,0.54,8.9,10,13,38.0
+A. learned once,corrector alone,Beit Iba,48,46,39,0.42,8.9,21,22,32.0
+A. learned once,corrector alone,Tulkarem Municipality,23,35,29,0.31,5.6,12,12,17.0
+A. learned once,corrector alone,Anabta Municipality,27,52,52,0.52,3.6,20,7,43.0
+A. learned once,corrector alone,Ya'bad Municipality,8,25,22,0.24,1.8,0,6,0.0
+A. learned once,analog alone,MAIN 5,203,51,43,0.47,7.4,16,73,26.0
+A. learned once,analog alone,ANNU Hijjawi,97,59,56,0.58,11.5,19,20,45.0
+A. learned once,analog alone,Beit Iba,48,50,36,0.42,11.3,27,27,33.0
+A. learned once,analog alone,Tulkarem Municipality,23,26,21,0.23,6.4,0,12,0.0
+A. learned once,analog alone,Anabta Municipality,27,48,39,0.43,5.5,7,10,10.0
+A. learned once,analog alone,Ya'bad Municipality,8,50,33,0.4,2.1,0,4,0.0
+A. learned once,formula alone,MAIN 5,203,50,40,0.44,8.3,15,82,22.0
+A. learned once,formula alone,ANNU Hijjawi,97,53,53,0.53,12.0,6,11,27.0
+A. learned once,formula alone,Beit Iba,48,52,32,0.4,13.6,30,36,28.0
+A. learned once,formula alone,Tulkarem Municipality,23,35,22,0.27,8.1,12,19,11.0
+A. learned once,formula alone,Anabta Municipality,27,52,44,0.47,4.9,13,9,22.0
+A. learned once,formula alone,Ya'bad Municipality,8,50,29,0.36,2.6,25,7,14.0
+A. learned once,stays as now,MAIN 5,203,42,43,0.43,6.1,0,0,
+A. learned once,stays as now,ANNU Hijjawi,97,51,49,0.5,13.1,0,0,
+A. learned once,stays as now,Beit Iba,48,31,31,0.31,8.6,0,0,
+A. learned once,stays as now,Tulkarem Municipality,23,26,32,0.29,3.6,0,0,
+A. learned once,stays as now,Anabta Municipality,27,44,44,0.44,4.1,0,0,
+A. learned once,stays as now,Ya'bad Municipality,8,50,50,0.5,1.0,0,0,
+B. weekly (real use),FINAL (both models + recent error),MAIN 5,195,52,45,0.49,6.7,21,74,32.0
+B. weekly (real use),FINAL (both models + recent error),ANNU Hijjawi,93,56,56,0.56,10.9,19,22,41.0
+B. weekly (real use),FINAL (both models + recent error),Beit Iba,44,55,38,0.44,10.6,33,28,36.0
+B. weekly (real use),FINAL (both models + recent error),Tulkarem Municipality,23,35,30,0.32,5.4,12,12,17.0
+B. weekly (real use),FINAL (both models + recent error),Anabta Municipality,27,52,50,0.51,3.9,20,7,43.0
+B. weekly (real use),FINAL (both models + recent error),Ya'bad Municipality,8,50,31,0.38,2.4,0,5,0.0
+B. weekly (real use),"both models, no recent error",MAIN 5,195,52,45,0.49,6.7,21,74,32.0
+B. weekly (real use),"both models, no recent error",ANNU Hijjawi,93,57,56,0.56,11.1,19,23,39.0
+B. weekly (real use),"both models, no recent error",Beit Iba,44,55,38,0.44,10.6,33,27,37.0
+B. weekly (real use),"both models, no recent error",Tulkarem Municipality,23,35,30,0.32,5.4,12,12,17.0
+B. weekly (real use),"both models, no recent error",Anabta Municipality,27,52,50,0.51,3.9,20,7,43.0
+B. weekly (real use),"both models, no recent error",Ya'bad Municipality,8,38,27,0.32,2.1,0,5,0.0
+B. weekly (real use),corrector alone,MAIN 5,195,51,44,0.48,6.8,23,82,32.0
+B. weekly (real use),corrector alone,ANNU Hijjawi,93,57,57,0.57,10.6,23,22,50.0
+B. weekly (real use),corrector alone,Beit Iba,44,55,38,0.44,10.6,33,29,34.0
+B. weekly (real use),corrector alone,Tulkarem Municipality,23,35,24,0.29,7.0,12,17,12.0
+B. weekly (real use),corrector alone,Anabta Municipality,27,48,50,0.49,3.6,13,6,33.0
+B. weekly (real use),corrector alone,Ya'bad Municipality,8,25,20,0.22,2.1,25,8,12.0
+B. weekly (real use),analog alone,MAIN 5,195,54,43,0.48,7.7,23,90,29.0
+B. weekly (real use),analog alone,ANNU Hijjawi,93,61,53,0.57,13.3,28,32,41.0
+B. weekly (real use),analog alone,Beit Iba,44,55,35,0.42,11.9,33,32,31.0
+B. weekly (real use),analog alone,Tulkarem Municipality,23,30,26,0.28,5.6,6,12,8.0
+B. weekly (real use),analog alone,Anabta Municipality,27,52,44,0.47,5.0,13,9,22.0
+B. weekly (real use),analog alone,Ya'bad Municipality,8,50,31,0.38,2.4,0,5,0.0
+B. weekly (real use),formula alone,MAIN 5,195,51,41,0.45,7.9,16,79,23.0
+B. weekly (real use),formula alone,ANNU Hijjawi,93,52,52,0.52,11.7,6,11,27.0
+B. weekly (real use),formula alone,Beit Iba,44,52,32,0.4,12.7,30,33,27.0
+B. weekly (real use),formula alone,Tulkarem Municipality,23,39,26,0.31,7.3,18,19,16.0
+B. weekly (real use),formula alone,Anabta Municipality,27,52,44,0.47,5.0,13,10,20.0
+B. weekly (real use),formula alone,Ya'bad Municipality,8,62,36,0.45,2.4,25,6,17.0
+B. weekly (real use),stays as now,MAIN 5,195,42,42,0.42,6.0,0,0,
+B. weekly (real use),stays as now,ANNU Hijjawi,93,49,48,0.49,13.0,0,0,
+B. weekly (real use),stays as now,Beit Iba,44,32,31,0.31,8.2,0,0,
+B. weekly (real use),stays as now,Tulkarem Municipality,23,26,33,0.29,3.4,0,0,
+B. weekly (real use),stays as now,Anabta Municipality,27,44,44,0.44,4.2,0,0,
+B. weekly (real use),stays as now,Ya'bad Municipality,8,50,50,0.5,1.1,0,0,

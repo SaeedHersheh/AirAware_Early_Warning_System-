@@ -1,0 +1,14 @@
+﻿station,city,hours,worst LOCAL direction,local chance there,local chance best dir,worst TOTAL direction,PM2.5 there,PM2.5 best dir,local model OOB acc,total model OOB R2
+Tulkarem Municipality,Tulkarem,2749,ESE,52%,21%,ESE,19.4,12.7,0.766,0.453
+ANNU New Campus,Nablus,2667,NNW,21%,2%,SSW,15.2,13.4,0.834,0.552
+PTUK (Kadoorie),Tulkarem,1114,NW,35%,2%,WSW,10.4,8.9,0.823,0.171
+ANNU Old Campus,Nablus,2619,WSW,26%,7%,SE,14.8,13.0,0.937,0.524
+ANNU Hijjawi,Nablus,2487,S,90%,64%,SSE,35.9,21.8,0.826,0.489
+Kufr Soor,Tulkarem,1608,SSE,46%,22%,ESE,13.3,12.2,0.782,0.581
+Attil Municipality,Tulkarem,1999,SSW,63%,36%,E,21.2,19.6,0.741,0.346
+ANNU Nassaryeh,Nablus,1911,SE,45%,32%,NNE,13.2,12.0,0.77,0.329
+Beit Iba,Nablus,1886,SE,89%,48%,S,28.1,13.9,0.805,0.408
+Ya'bad Municipality,Jenin,860,SE,56%,13%,SSE,16.8,13.7,0.767,0.548
+Anza's council,Jenin,855,NNW,65%,12%,S,16.8,14.5,0.799,0.52
+Anabta Municipality,Tulkarem,1341,WSW,49%,40%,ESE,22.4,15.0,0.692,0.404
+Al Najah hospital,Nablus,1087,W,17%,0%,SE,11.6,10.4,0.994,0.503

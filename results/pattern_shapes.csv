@@ -1,0 +1,345 @@
+﻿sensor_id,sensor,factor,range,hours,average push ug/m3,average push %
+1,Tulkarem Municipality,time of day,00:00,87,1.57,13.6
+1,Tulkarem Municipality,time of day,01:00,87,0.39,3.4
+1,Tulkarem Municipality,time of day,02:00,84,-0.65,-5.7
+1,Tulkarem Municipality,time of day,03:00,83,-1.06,-9.2
+1,Tulkarem Municipality,time of day,04:00,82,-1.2,-10.3
+1,Tulkarem Municipality,time of day,05:00,84,-0.99,-8.6
+1,Tulkarem Municipality,time of day,06:00,84,0.21,1.9
+1,Tulkarem Municipality,time of day,07:00,84,1.27,11.0
+1,Tulkarem Municipality,time of day,08:00,85,3.3,28.5
+1,Tulkarem Municipality,time of day,09:00,85,2.62,22.7
+1,Tulkarem Municipality,time of day,10:00,85,1.89,16.4
+1,Tulkarem Municipality,time of day,11:00,85,1.74,15.1
+1,Tulkarem Municipality,time of day,12:00,86,1.49,12.9
+1,Tulkarem Municipality,time of day,13:00,86,0.69,6.0
+1,Tulkarem Municipality,time of day,14:00,86,-0.24,-2.1
+1,Tulkarem Municipality,time of day,15:00,86,-0.53,-4.6
+1,Tulkarem Municipality,time of day,16:00,85,-0.7,-6.0
+1,Tulkarem Municipality,time of day,17:00,85,-1.14,-9.8
+1,Tulkarem Municipality,time of day,18:00,86,-1.02,-8.9
+1,Tulkarem Municipality,time of day,19:00,86,-0.67,-5.8
+1,Tulkarem Municipality,time of day,20:00,86,0.23,2.0
+1,Tulkarem Municipality,time of day,21:00,86,0.86,7.4
+1,Tulkarem Municipality,time of day,22:00,86,1.28,11.1
+1,Tulkarem Municipality,time of day,23:00,85,1.94,16.8
+5,ANNU Hijjawi,time of day,00:00,87,1.66,8.5
+5,ANNU Hijjawi,time of day,01:00,88,1.02,5.2
+5,ANNU Hijjawi,time of day,02:00,87,0.17,0.9
+5,ANNU Hijjawi,time of day,03:00,87,-0.06,-0.3
+5,ANNU Hijjawi,time of day,04:00,86,-0.1,-0.5
+5,ANNU Hijjawi,time of day,05:00,86,-0.28,-1.4
+5,ANNU Hijjawi,time of day,06:00,86,1.26,6.5
+5,ANNU Hijjawi,time of day,07:00,86,1.37,7.0
+5,ANNU Hijjawi,time of day,08:00,86,0.98,5.0
+5,ANNU Hijjawi,time of day,09:00,86,-3.12,-16.0
+5,ANNU Hijjawi,time of day,10:00,86,-3.33,-17.1
+5,ANNU Hijjawi,time of day,11:00,86,-3.09,-15.8
+5,ANNU Hijjawi,time of day,12:00,86,-2.81,-14.4
+5,ANNU Hijjawi,time of day,13:00,86,-2.65,-13.6
+5,ANNU Hijjawi,time of day,14:00,86,-2.44,-12.5
+5,ANNU Hijjawi,time of day,15:00,86,-2.34,-12.0
+5,ANNU Hijjawi,time of day,16:00,85,-2.08,-10.7
+5,ANNU Hijjawi,time of day,17:00,85,-0.46,-2.3
+5,ANNU Hijjawi,time of day,18:00,86,-0.3,-1.5
+5,ANNU Hijjawi,time of day,19:00,86,0.21,1.1
+5,ANNU Hijjawi,time of day,20:00,86,0.7,3.6
+5,ANNU Hijjawi,time of day,21:00,86,1.03,5.3
+5,ANNU Hijjawi,time of day,22:00,86,1.44,7.4
+5,ANNU Hijjawi,time of day,23:00,85,1.79,9.1
+10,Beit Iba,time of day,00:00,79,2.77,20.4
+10,Beit Iba,time of day,01:00,80,1.63,12.0
+10,Beit Iba,time of day,02:00,79,-0.1,-0.7
+10,Beit Iba,time of day,03:00,79,-0.57,-4.2
+10,Beit Iba,time of day,04:00,78,-0.79,-5.9
+10,Beit Iba,time of day,05:00,78,-0.97,-7.1
+10,Beit Iba,time of day,06:00,78,-0.23,-1.7
+10,Beit Iba,time of day,07:00,78,0.39,2.9
+10,Beit Iba,time of day,08:00,78,0.62,4.6
+10,Beit Iba,time of day,09:00,78,-1.02,-7.5
+10,Beit Iba,time of day,10:00,78,-1.06,-7.8
+10,Beit Iba,time of day,11:00,78,-0.96,-7.0
+10,Beit Iba,time of day,12:00,79,-0.86,-6.4
+10,Beit Iba,time of day,13:00,79,-0.8,-5.9
+10,Beit Iba,time of day,14:00,79,-0.71,-5.3
+10,Beit Iba,time of day,15:00,78,-0.83,-6.1
+10,Beit Iba,time of day,16:00,78,-0.53,-3.9
+10,Beit Iba,time of day,17:00,78,0.54,4.0
+10,Beit Iba,time of day,18:00,79,0.99,7.3
+10,Beit Iba,time of day,19:00,79,1.49,11.0
+10,Beit Iba,time of day,20:00,79,2.08,15.3
+10,Beit Iba,time of day,21:00,79,2.43,17.9
+10,Beit Iba,time of day,22:00,79,2.66,19.6
+10,Beit Iba,time of day,23:00,79,3.0,22.1
+11,Ya'bad Municipality,time of day,00:00,65,0.2,1.5
+11,Ya'bad Municipality,time of day,01:00,66,-0.37,-2.8
+11,Ya'bad Municipality,time of day,02:00,65,-0.64,-4.8
+11,Ya'bad Municipality,time of day,03:00,65,-0.66,-4.9
+11,Ya'bad Municipality,time of day,04:00,64,-0.77,-5.8
+11,Ya'bad Municipality,time of day,05:00,64,-0.71,-5.3
+11,Ya'bad Municipality,time of day,06:00,64,0.68,5.1
+11,Ya'bad Municipality,time of day,07:00,64,1.23,9.3
+11,Ya'bad Municipality,time of day,08:00,64,1.24,9.3
+11,Ya'bad Municipality,time of day,09:00,64,0.58,4.3
+11,Ya'bad Municipality,time of day,10:00,64,0.03,0.2
+11,Ya'bad Municipality,time of day,11:00,65,-0.02,-0.2
+11,Ya'bad Municipality,time of day,12:00,65,-0.09,-0.7
+11,Ya'bad Municipality,time of day,13:00,65,-0.23,-1.7
+11,Ya'bad Municipality,time of day,14:00,65,-0.38,-2.9
+11,Ya'bad Municipality,time of day,15:00,64,-0.41,-3.0
+11,Ya'bad Municipality,time of day,16:00,64,-0.13,-1.0
+11,Ya'bad Municipality,time of day,17:00,64,0.02,0.1
+11,Ya'bad Municipality,time of day,18:00,65,0.01,0.1
+11,Ya'bad Municipality,time of day,19:00,65,0.15,1.1
+11,Ya'bad Municipality,time of day,20:00,65,0.38,2.9
+11,Ya'bad Municipality,time of day,21:00,65,0.56,4.2
+11,Ya'bad Municipality,time of day,22:00,65,0.58,4.3
+11,Ya'bad Municipality,time of day,23:00,65,0.38,2.9
+13,Anabta Municipality,time of day,00:00,56,0.86,5.0
+13,Anabta Municipality,time of day,01:00,57,-0.15,-0.9
+13,Anabta Municipality,time of day,02:00,56,-0.81,-4.7
+13,Anabta Municipality,time of day,03:00,56,-0.96,-5.6
+13,Anabta Municipality,time of day,04:00,55,-1.12,-6.5
+13,Anabta Municipality,time of day,05:00,55,-1.15,-6.7
+13,Anabta Municipality,time of day,06:00,55,0.18,1.1
+13,Anabta Municipality,time of day,07:00,54,1.09,6.3
+13,Anabta Municipality,time of day,08:00,54,1.81,10.5
+13,Anabta Municipality,time of day,09:00,54,-1.77,-10.3
+13,Anabta Municipality,time of day,10:00,55,-2.34,-13.6
+13,Anabta Municipality,time of day,11:00,56,-2.03,-11.8
+13,Anabta Municipality,time of day,12:00,57,-2.02,-11.8
+13,Anabta Municipality,time of day,13:00,57,-2.09,-12.2
+13,Anabta Municipality,time of day,14:00,56,-2.12,-12.3
+13,Anabta Municipality,time of day,15:00,57,-2.12,-12.4
+13,Anabta Municipality,time of day,16:00,56,-1.79,-10.4
+13,Anabta Municipality,time of day,17:00,56,-0.12,-0.7
+13,Anabta Municipality,time of day,18:00,57,0.15,0.9
+13,Anabta Municipality,time of day,19:00,57,0.36,2.1
+13,Anabta Municipality,time of day,20:00,57,0.9,5.2
+13,Anabta Municipality,time of day,21:00,56,1.05,6.1
+13,Anabta Municipality,time of day,22:00,56,1.18,6.9
+13,Anabta Municipality,time of day,23:00,56,1.28,7.5
+1,Tulkarem Municipality,season,week of 31 Aug,143,0.75,6.5
+1,Tulkarem Municipality,season,week of 07 Sep,168,2.15,18.6
+1,Tulkarem Municipality,season,week of 14 Sep,168,-1.81,-15.6
+1,Tulkarem Municipality,season,week of 21 Sep,168,-2.93,-25.3
+1,Tulkarem Municipality,season,week of 28 Sep,168,-2.28,-19.7
+1,Tulkarem Municipality,season,week of 05 Oct,168,-0.05,-0.4
+1,Tulkarem Municipality,season,week of 12 Oct,168,0.82,7.1
+1,Tulkarem Municipality,season,week of 19 Oct,163,4.41,38.1
+1,Tulkarem Municipality,season,week of 26 Oct,168,1.44,12.5
+1,Tulkarem Municipality,season,week of 02 Nov,166,1.29,11.1
+1,Tulkarem Municipality,season,week of 09 Nov,163,2.61,22.6
+1,Tulkarem Municipality,season,week of 16 Nov,163,1.62,14.0
+1,Tulkarem Municipality,season,week of 23 Nov,70,-1.03,-8.9
+5,ANNU Hijjawi,season,week of 31 Aug,143,-1.71,-8.8
+5,ANNU Hijjawi,season,week of 07 Sep,168,-0.68,-3.5
+5,ANNU Hijjawi,season,week of 14 Sep,168,-3.27,-16.8
+5,ANNU Hijjawi,season,week of 21 Sep,168,-5.11,-26.2
+5,ANNU Hijjawi,season,week of 28 Sep,168,-5.12,-26.2
+5,ANNU Hijjawi,season,week of 05 Oct,168,-1.02,-5.2
+5,ANNU Hijjawi,season,week of 12 Oct,168,-0.9,-4.6
+5,ANNU Hijjawi,season,week of 19 Oct,169,4.12,21.1
+5,ANNU Hijjawi,season,week of 26 Oct,168,1.74,8.9
+5,ANNU Hijjawi,season,week of 02 Nov,166,0.66,3.4
+5,ANNU Hijjawi,season,week of 09 Nov,168,4.44,22.7
+5,ANNU Hijjawi,season,week of 16 Nov,168,0.68,3.5
+5,ANNU Hijjawi,season,week of 23 Nov,76,-2.18,-11.1
+10,Beit Iba,season,week of 07 Sep,132,1.06,7.8
+10,Beit Iba,season,week of 14 Sep,168,-2.33,-17.2
+10,Beit Iba,season,week of 21 Sep,168,-3.09,-22.8
+10,Beit Iba,season,week of 28 Sep,168,-2.8,-20.6
+10,Beit Iba,season,week of 05 Oct,168,-0.39,-2.9
+10,Beit Iba,season,week of 12 Oct,167,0.75,5.5
+10,Beit Iba,season,week of 19 Oct,169,5.03,37.1
+10,Beit Iba,season,week of 26 Oct,168,1.84,13.6
+10,Beit Iba,season,week of 02 Nov,166,1.47,10.8
+10,Beit Iba,season,week of 09 Nov,168,2.74,20.2
+10,Beit Iba,season,week of 16 Nov,168,1.0,7.3
+10,Beit Iba,season,week of 23 Nov,76,-0.77,-5.7
+11,Ya'bad Municipality,season,week of 21 Sep,133,-3.22,-24.1
+11,Ya'bad Municipality,season,week of 28 Sep,168,-2.72,-20.4
+11,Ya'bad Municipality,season,week of 05 Oct,168,-0.54,-4.1
+11,Ya'bad Municipality,season,week of 12 Oct,167,0.1,0.8
+11,Ya'bad Municipality,season,week of 19 Oct,169,3.75,28.1
+11,Ya'bad Municipality,season,week of 26 Oct,168,1.66,12.4
+11,Ya'bad Municipality,season,week of 02 Nov,166,1.09,8.2
+11,Ya'bad Municipality,season,week of 09 Nov,168,2.79,20.9
+11,Ya'bad Municipality,season,week of 16 Nov,168,0.99,7.4
+11,Ya'bad Municipality,season,week of 23 Nov,76,-1.4,-10.5
+13,Anabta Municipality,season,week of 28 Sep,108,-4.37,-25.4
+13,Anabta Municipality,season,week of 05 Oct,168,-2.76,-16.0
+13,Anabta Municipality,season,week of 12 Oct,167,-1.75,-10.2
+13,Anabta Municipality,season,week of 19 Oct,165,2.86,16.6
+13,Anabta Municipality,season,week of 26 Oct,168,-0.25,-1.5
+13,Anabta Municipality,season,week of 02 Nov,166,0.29,1.7
+13,Anabta Municipality,season,week of 09 Nov,155,1.7,9.9
+13,Anabta Municipality,season,week of 16 Nov,168,0.18,1.0
+13,Anabta Municipality,season,week of 23 Nov,76,-2.58,-15.0
+1,Tulkarem Municipality,wind direction,N,35,-1.07,-9.3
+1,Tulkarem Municipality,wind direction,NNE,21,-1.35,-11.6
+1,Tulkarem Municipality,wind direction,NE,14,-0.56,-4.8
+1,Tulkarem Municipality,wind direction,ENE,33,0.28,2.4
+1,Tulkarem Municipality,wind direction,E,87,0.0,0.0
+1,Tulkarem Municipality,wind direction,ESE,428,1.83,15.8
+1,Tulkarem Municipality,wind direction,SE,381,0.92,8.0
+1,Tulkarem Municipality,wind direction,SSE,99,-0.05,-0.4
+1,Tulkarem Municipality,wind direction,S,55,-0.38,-3.3
+1,Tulkarem Municipality,wind direction,SSW,57,-0.6,-5.2
+1,Tulkarem Municipality,wind direction,SW,66,-0.49,-4.3
+1,Tulkarem Municipality,wind direction,WSW,105,-1.07,-9.3
+1,Tulkarem Municipality,wind direction,W,114,-1.27,-11.0
+1,Tulkarem Municipality,wind direction,WNW,180,-1.23,-10.6
+1,Tulkarem Municipality,wind direction,NW,262,-1.42,-12.3
+1,Tulkarem Municipality,wind direction,NNW,107,-1.46,-12.6
+5,ANNU Hijjawi,wind direction,N,49,-2.82,-14.5
+5,ANNU Hijjawi,wind direction,NNE,23,-2.59,-13.3
+5,ANNU Hijjawi,wind direction,NE,19,-2.43,-12.5
+5,ANNU Hijjawi,wind direction,ENE,24,-2.39,-12.2
+5,ANNU Hijjawi,wind direction,E,40,-1.47,-7.5
+5,ANNU Hijjawi,wind direction,ESE,56,-0.5,-2.5
+5,ANNU Hijjawi,wind direction,SE,44,2.69,13.8
+5,ANNU Hijjawi,wind direction,SSE,14,4.5,23.1
+5,ANNU Hijjawi,wind direction,S,10,4.08,20.9
+5,ANNU Hijjawi,wind direction,SSW,33,4.49,23.0
+5,ANNU Hijjawi,wind direction,SW,150,1.11,5.7
+5,ANNU Hijjawi,wind direction,WSW,432,0.87,4.5
+5,ANNU Hijjawi,wind direction,W,651,0.26,1.3
+5,ANNU Hijjawi,wind direction,WNW,361,-1.72,-8.8
+5,ANNU Hijjawi,wind direction,NW,119,-2.45,-12.6
+5,ANNU Hijjawi,wind direction,NNW,41,-2.58,-13.2
+10,Beit Iba,wind direction,N,37,-0.82,-6.0
+10,Beit Iba,wind direction,NNE,18,-0.74,-5.5
+10,Beit Iba,wind direction,NE,17,-0.77,-5.7
+10,Beit Iba,wind direction,ENE,29,-0.22,-1.6
+10,Beit Iba,wind direction,E,104,-0.0,-0.0
+10,Beit Iba,wind direction,ESE,182,0.87,6.4
+10,Beit Iba,wind direction,SE,222,1.38,10.2
+10,Beit Iba,wind direction,SSE,125,1.38,10.2
+10,Beit Iba,wind direction,S,96,1.32,9.7
+10,Beit Iba,wind direction,SSW,78,0.83,6.1
+10,Beit Iba,wind direction,SW,115,0.08,0.6
+10,Beit Iba,wind direction,WSW,152,0.02,0.2
+10,Beit Iba,wind direction,W,190,-0.15,-1.1
+10,Beit Iba,wind direction,WNW,240,-0.54,-3.9
+10,Beit Iba,wind direction,NW,225,-0.92,-6.8
+10,Beit Iba,wind direction,NNW,56,-0.64,-4.7
+11,Ya'bad Municipality,wind direction,N,25,-0.62,-4.7
+11,Ya'bad Municipality,wind direction,NNE,21,-0.83,-6.3
+11,Ya'bad Municipality,wind direction,NE,13,-0.45,-3.4
+11,Ya'bad Municipality,wind direction,ENE,57,-0.14,-1.0
+11,Ya'bad Municipality,wind direction,E,72,0.22,1.6
+11,Ya'bad Municipality,wind direction,ESE,52,0.67,5.0
+11,Ya'bad Municipality,wind direction,SE,61,0.88,6.6
+11,Ya'bad Municipality,wind direction,SSE,148,0.49,3.6
+11,Ya'bad Municipality,wind direction,S,145,0.28,2.1
+11,Ya'bad Municipality,wind direction,SSW,165,0.39,2.9
+11,Ya'bad Municipality,wind direction,SW,171,0.05,0.4
+11,Ya'bad Municipality,wind direction,WSW,174,0.04,0.3
+11,Ya'bad Municipality,wind direction,W,173,0.21,1.6
+11,Ya'bad Municipality,wind direction,WNW,154,-0.39,-2.9
+11,Ya'bad Municipality,wind direction,NW,73,-0.84,-6.3
+11,Ya'bad Municipality,wind direction,NNW,47,-0.72,-5.4
+13,Anabta Municipality,wind direction,N,23,-1.5,-8.8
+13,Anabta Municipality,wind direction,NNE,13,-1.75,-10.2
+13,Anabta Municipality,wind direction,NE,20,-0.88,-5.1
+13,Anabta Municipality,wind direction,ENE,18,-0.47,-2.7
+13,Anabta Municipality,wind direction,E,135,0.86,5.0
+13,Anabta Municipality,wind direction,ESE,351,1.9,11.1
+13,Anabta Municipality,wind direction,SE,114,0.86,5.0
+13,Anabta Municipality,wind direction,SSE,42,-0.15,-0.9
+13,Anabta Municipality,wind direction,S,33,-0.25,-1.5
+13,Anabta Municipality,wind direction,SSW,55,-0.69,-4.0
+13,Anabta Municipality,wind direction,SW,54,-0.68,-3.9
+13,Anabta Municipality,wind direction,WSW,78,-1.0,-5.8
+13,Anabta Municipality,wind direction,W,88,-0.9,-5.2
+13,Anabta Municipality,wind direction,WNW,129,-1.43,-8.3
+13,Anabta Municipality,wind direction,NW,144,-1.57,-9.1
+13,Anabta Municipality,wind direction,NNW,44,-1.63,-9.5
+1,Tulkarem Municipality,wind speed,0-1 m/s,321,0.95,8.2
+1,Tulkarem Municipality,wind speed,1-2 m/s,883,1.27,11.0
+1,Tulkarem Municipality,wind speed,2-3 m/s,311,-0.44,-3.8
+1,Tulkarem Municipality,wind speed,3-5 m/s,426,-2.19,-18.9
+1,Tulkarem Municipality,wind speed,5+ m/s,103,-2.91,-25.2
+5,ANNU Hijjawi,wind speed,0-1 m/s,168,4.61,23.6
+5,ANNU Hijjawi,wind speed,1-2 m/s,684,1.44,7.4
+5,ANNU Hijjawi,wind speed,2-3 m/s,524,-1.23,-6.3
+5,ANNU Hijjawi,wind speed,3-5 m/s,441,-3.36,-17.2
+5,ANNU Hijjawi,wind speed,5+ m/s,249,-4.5,-23.0
+10,Beit Iba,wind speed,0-1 m/s,510,3.12,23.0
+10,Beit Iba,wind speed,1-2 m/s,545,1.96,14.5
+10,Beit Iba,wind speed,2-3 m/s,243,-0.53,-3.9
+10,Beit Iba,wind speed,3-5 m/s,398,-1.17,-8.6
+10,Beit Iba,wind speed,5+ m/s,190,-2.0,-14.8
+11,Ya'bad Municipality,wind speed,0-1 m/s,215,0.8,6.0
+11,Ya'bad Municipality,wind speed,1-2 m/s,700,0.7,5.3
+11,Ya'bad Municipality,wind speed,2-3 m/s,164,-0.46,-3.5
+11,Ya'bad Municipality,wind speed,3-5 m/s,316,-0.87,-6.5
+11,Ya'bad Municipality,wind speed,5+ m/s,156,-1.78,-13.3
+13,Anabta Municipality,wind speed,0-1 m/s,203,1.12,6.5
+13,Anabta Municipality,wind speed,1-2 m/s,456,1.26,7.4
+13,Anabta Municipality,wind speed,2-3 m/s,316,-0.76,-4.4
+13,Anabta Municipality,wind speed,3-5 m/s,274,-2.11,-12.3
+13,Anabta Municipality,wind speed,5+ m/s,92,-3.47,-20.2
+1,Tulkarem Municipality,humidity,<40 %,77,-3.92,-33.9
+1,Tulkarem Municipality,humidity,40-50 %,175,-2.25,-19.5
+1,Tulkarem Municipality,humidity,50-60 %,363,-1.18,-10.2
+1,Tulkarem Municipality,humidity,60-70 %,360,-0.5,-4.3
+1,Tulkarem Municipality,humidity,70-80 %,423,-0.04,-0.3
+1,Tulkarem Municipality,humidity,80-90 %,500,1.68,14.5
+1,Tulkarem Municipality,humidity,90+ %,146,4.43,38.3
+5,ANNU Hijjawi,humidity,<40 %,247,-2.6,-13.3
+5,ANNU Hijjawi,humidity,40-50 %,332,-0.98,-5.0
+5,ANNU Hijjawi,humidity,50-60 %,319,-0.28,-1.4
+5,ANNU Hijjawi,humidity,60-70 %,285,0.23,1.2
+5,ANNU Hijjawi,humidity,70-80 %,350,0.41,2.1
+5,ANNU Hijjawi,humidity,80-90 %,422,0.61,3.1
+5,ANNU Hijjawi,humidity,90+ %,111,1.59,8.1
+10,Beit Iba,humidity,<40 %,168,-1.92,-14.2
+10,Beit Iba,humidity,40-50 %,244,-0.63,-4.7
+10,Beit Iba,humidity,50-60 %,280,-0.04,-0.3
+10,Beit Iba,humidity,60-70 %,276,0.61,4.5
+10,Beit Iba,humidity,70-80 %,296,0.73,5.3
+10,Beit Iba,humidity,80-90 %,409,1.31,9.6
+10,Beit Iba,humidity,90+ %,213,3.04,22.4
+11,Ya'bad Municipality,humidity,<40 %,117,-4.02,-30.2
+11,Ya'bad Municipality,humidity,40-50 %,202,-2.53,-19.0
+11,Ya'bad Municipality,humidity,50-60 %,258,-1.51,-11.3
+11,Ya'bad Municipality,humidity,60-70 %,221,-0.48,-3.6
+11,Ya'bad Municipality,humidity,70-80 %,286,-0.14,-1.0
+11,Ya'bad Municipality,humidity,80-90 %,348,1.71,12.8
+11,Ya'bad Municipality,humidity,90+ %,119,4.61,34.6
+13,Anabta Municipality,humidity,<40 %,121,-2.95,-17.2
+13,Anabta Municipality,humidity,40-50 %,155,-1.29,-7.5
+13,Anabta Municipality,humidity,50-60 %,200,-0.36,-2.1
+13,Anabta Municipality,humidity,60-70 %,232,0.41,2.4
+13,Anabta Municipality,humidity,70-80 %,236,0.64,3.7
+13,Anabta Municipality,humidity,80-90 %,289,1.48,8.6
+13,Anabta Municipality,humidity,90+ %,108,3.64,21.2
+1,Tulkarem Municipality,temperature,10-15 C,84,-1.67,-14.5
+1,Tulkarem Municipality,temperature,15-20 C,475,-0.17,-1.5
+1,Tulkarem Municipality,temperature,20-25 C,837,0.18,1.6
+1,Tulkarem Municipality,temperature,25-30 C,512,0.66,5.7
+1,Tulkarem Municipality,temperature,30+ C,136,1.43,12.4
+5,ANNU Hijjawi,temperature,<10 C,4,2.6,13.3
+5,ANNU Hijjawi,temperature,10-15 C,150,-1.08,-5.5
+5,ANNU Hijjawi,temperature,15-20 C,641,-0.95,-4.9
+5,ANNU Hijjawi,temperature,20-25 C,796,0.11,0.6
+5,ANNU Hijjawi,temperature,25-30 C,355,0.76,3.9
+5,ANNU Hijjawi,temperature,30+ C,120,1.09,5.6
+10,Beit Iba,temperature,10-15 C,149,-1.57,-11.6
+10,Beit Iba,temperature,15-20 C,682,-0.53,-3.9
+10,Beit Iba,temperature,20-25 C,675,-0.13,-1.0
+10,Beit Iba,temperature,25-30 C,310,0.71,5.3
+10,Beit Iba,temperature,30+ C,70,1.38,10.2
+11,Ya'bad Municipality,temperature,<10 C,5,-1.91,-14.3
+11,Ya'bad Municipality,temperature,10-15 C,136,-1.66,-12.4
+11,Ya'bad Municipality,temperature,15-20 C,591,-0.43,-3.2
+11,Ya'bad Municipality,temperature,20-25 C,528,0.59,4.4
+11,Ya'bad Municipality,temperature,25-30 C,262,1.17,8.8
+11,Ya'bad Municipality,temperature,30+ C,29,1.93,14.4
+13,Anabta Municipality,temperature,10-15 C,64,-1.59,-9.3
+13,Anabta Municipality,temperature,15-20 C,478,-0.57,-3.3
+13,Anabta Municipality,temperature,20-25 C,527,0.11,0.7
+13,Anabta Municipality,temperature,25-30 C,241,0.96,5.6
+13,Anabta Municipality,temperature,30+ C,31,1.78,10.4

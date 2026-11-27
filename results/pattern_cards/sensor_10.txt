@@ -1,0 +1,17 @@
+Sensor 10 - Beit Iba (Nablus)
+  data: 1886 hours, 08 Sep 2026 to 26 Nov 2026; average PM2.5 16.5 ug/m3, ordinary level 13.6 ug/m3
+  heaviest on:   season, wind speed, time of day
+  dirty winds:   SE +10%, SSE +10%, S +10%
+  clean winds:   NW -7%, N -6%, NNW -5%
+  still air:     +23%      strong wind (5+ m/s): -15%
+  very damp:     +22%      dry (under 40 %):     -14%
+  dirtiest hours: 23:00 +22%, 00:00 +20%, 22:00 +20%
+  cleanest hours: 10:00 -8%, 09:00 -8%, 05:00 -7%
+  how much each factor moves PM2.5 here (average push, share of all pushing):
+    time of day       9.6% (14% share)   day   6.2%   night  11.5%   [real]
+    season           23.1% (35% share)   day  20.7%   night  24.5%   [not proven]
+    wind direction    5.9% ( 9% share)   day   3.8%   night   7.1%   [weak, 1.2x chance; overlaps with others]
+    wind speed       14.8% (22% share)   day   9.3%   night  18.0%   [real, 6.0x chance; overlaps with others]
+    humidity          8.4% (13% share)   day   6.8%   night   9.4%   [weak, 1.3x chance; overlaps with others]
+    temperature       4.9% ( 7% share)   day   4.7%   night   5.0%   [not shown, 0.5x chance]
+  [real / weak / not shown / not proven] = is this factor's effect proven at this sensor (step 5); 'overlaps' = real, but night, humidity or the week partly tell the same thing

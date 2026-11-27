@@ -1,0 +1,16 @@
+sensor_id,name,city,latitude,longitude,note
+1,Tulkarem Municipality,Tulkarem,32.3098,35.025,
+2,ANNU New Campus,Nablus,32.2282,35.2199,
+3,PTUK (Kadoorie),Tulkarem,32.3177,35.0266,
+4,ANNU Old Campus,Nablus,32.2199,35.243,
+5,ANNU Hijjawi,Nablus,32.2163,35.2968,"exact site; API stores 32.21,35.29"
+6,Kufr Soor,Tulkarem,32.2441,35.06,
+7,Attil Municipality,Tulkarem,32.3679,35.0705,
+8,Nablus Municipality,Nablus,32.2213,35.2617,
+9,ANNU Nassaryeh,Nablus,32.26,35.36,API stores rounded coordinates (~1 km)
+10,Beit Iba,Nablus,32.2421,35.2232,
+11,Ya'bad Municipality,Jenin,32.4451,35.1749,
+12,Anza's council,Jenin,32.3558,35.2187,
+13,Anabta Municipality,Tulkarem,32.3092,35.1137,
+14,Al Najah hospital,Nablus,32.2397,35.2459,
+15,Red cresent,Tulkarem,31.8934,35.2125,labelled Tulkarem but located near Ramallah; excluded

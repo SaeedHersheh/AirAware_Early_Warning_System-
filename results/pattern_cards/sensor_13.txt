@@ -1,0 +1,17 @@
+Sensor 13 - Anabta Municipality (Tulkarem)
+  data: 1341 hours, 30 Sep 2026 to 26 Nov 2026; average PM2.5 16.8 ug/m3, ordinary level 17.2 ug/m3
+  heaviest on:   season, wind speed, time of day
+  dirty winds:   ESE +11%, E +5%, SE +5%
+  clean winds:   NNW -10%, NW -9%, WNW -8%
+  still air:     +6%      strong wind (5+ m/s): -20%
+  very damp:     +21%      dry (under 40 %):     -17%
+  dirtiest hours: 08:00 +10%, 23:00 +8%, 22:00 +7%
+  cleanest hours: 10:00 -14%, 15:00 -12%, 14:00 -12%
+  how much each factor moves PM2.5 here (average push, share of all pushing):
+    time of day       7.9% (14% share)   day  10.9%   night   6.1%   [real]
+    season           20.0% (36% share)   day  17.7%   night  21.3%   [not proven]
+    wind direction    7.7% (14% share)   day   6.8%   night   8.2%   [real, 1.7x chance; overlaps with others]
+    wind speed        9.2% (16% share)   day  10.8%   night   8.2%   [real, 5.3x chance; overlaps with others]
+    humidity          7.7% (14% share)   day   7.0%   night   8.1%   [real, 2.5x chance; overlaps with others]
+    temperature       3.6% ( 6% share)   day   4.1%   night   3.2%   [not shown, 0.5x chance; overlaps with others]
+  [real / weak / not shown / not proven] = is this factor's effect proven at this sensor (step 5); 'overlaps' = real, but night, humidity or the week partly tell the same thing

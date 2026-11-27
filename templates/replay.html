@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hijjawi Early Warning</title>
+<style>
+:root{--bg:#faf9f5;--card:#fff;--ink:#1f1e1d;--muted:#73726c;--line:#e1e0d9;--axis:#c3c2b7;
+--hij:#eb6834;--nb:#2a78d6;--ok:#1baf7a;--bad:#e34948;--warn:#eda100;--quiet:#d3d1c7;--danger:rgba(235,104,52,.55);--fac:#a32d2d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1a19;--card:#232321;--ink:#ecebe6;--muted:#a3a29b;--line:#2c2c2a;--axis:#383835;
+--hij:#d95926;--nb:#3987e5;--ok:#199e70;--bad:#e66767;--warn:#c98500;--quiet:#3d3d3a;--danger:rgba(217,89,38,.6);--fac:#f09595}}
+:root[data-theme="dark"]{--bg:#1a1a19;--card:#232321;--ink:#ecebe6;--muted:#a3a29b;--line:#2c2c2a;--axis:#383835;
+--hij:#d95926;--nb:#3987e5;--ok:#199e70;--bad:#e66767;--warn:#c98500;--quiet:#3d3d3a;--danger:rgba(217,89,38,.6);--fac:#f09595}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1150px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button,select{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:8px;padding:6px 12px;cursor:pointer}
+input[type=range]{flex:1;min-width:160px}
+.grid{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:14px}
+@media (max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.time{font-size:26px;font-weight:500}
+.lbl{font-size:13px;color:var(--muted)}
+.big{font-size:26px;font-weight:500}
+.row{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0}
+.lv{display:inline-block;font-weight:500;font-size:14px;padding:3px 10px;border-radius:8px}
+.l0{background:rgba(27,175,122,.15);color:var(--ok)}.l1{background:rgba(237,161,0,.2);color:var(--warn)}.l2{background:rgba(227,73,72,.16);color:var(--bad)}.ln{background:var(--line);color:var(--muted)}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.panel{background:var(--bg);border-radius:10px;padding:10px 12px}
+.meter{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.meter div{height:100%;background:var(--bad)}
+.verdict{font-size:18px;font-weight:500;margin-top:4px}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.score div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:6px 0 0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+canvas{width:100%;display:block}
+#log{font-size:13px;color:var(--muted);max-height:140px;overflow:auto;margin:8px 0 0}
+#log div{padding:2px 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+<h1>Hijjawi early warning: replay of real data</h1>
+<p class="sub">ANNU Hijjawi, Nablus, 24 Oct to 21 Nov 2026, hour by hour. A machine-learning model trained only on data before 24 Oct
+warns <b>3 hours ahead</b>, using Hijjawi's latest reading and the weather-model wind for the target hour. No hand-drawn zone: it learned which winds are dangerous.
+Levels compare Hijjawi with the other Nablus stations: <b>normal</b>, <b>raised</b> (≥1.3× and +3 µg/m³), <b>high</b> (≥2× and +8 µg/m³).</p>
+
+<div class="bar">
+  <button id="play">▶ Play</button>
+  <label class="lbl">Speed <select id="speed"><option value="1">1 h/s</option><option value="3" selected>3 h/s</option><option value="8">8 h/s</option><option value="24">24 h/s</option></select></label>
+  <button id="back">◀ 1 h</button><button id="fwd">1 h ▶</button>
+  <button id="nextStart">Next dirty spell</button>
+  <input type="range" id="scrub" min="0" value="0" step="1" aria-label="Time">
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="time" id="time"></div>
+    <div class="lbl" id="dayNight"></div>
+    <svg id="map" viewBox="0 0 300 300" width="100%" role="img" aria-label="Wind and learned danger directions around Hijjawi"></svg>
+    <div class="lbl" id="windTxt" style="text-align:center"></div>
+    <div class="legend"><span><span class="sw" style="background:var(--danger)"></span>Danger by wind direction (all months, night, slow wind)</span>
+      <span><span class="sw" style="background:var(--fac)"></span>EQA factories</span></div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div><div class="lbl">Hijjawi PM2.5</div><div class="big" id="hij" style="color:var(--hij)"></div></div>
+      <div><div class="lbl">Other Nablus (median)</div><div class="big" id="nb" style="color:var(--nb)"></div></div>
+      <div><div class="lbl">Hijjawi ÷ others</div><div class="big" id="ratio"></div></div>
+      <div><div class="lbl">Level now</div><div style="margin-top:6px"><span class="lv" id="lvNow"></span></div></div>
+    </div>
+    <div class="panels">
+      <div class="panel"><div class="lbl">Warning that was issued 3 h ago for this hour</div>
+        <div style="margin-top:4px"><span class="lv" id="wasLv"></span></div>
+        <div class="meter"><div id="wasBar"></div></div><div class="lbl" id="wasP"></div>
+        <div class="verdict" id="verdict"></div></div>
+      <div class="panel"><div class="lbl" id="nextLbl">Warning for 3 h from now</div>
+        <div style="margin-top:4px"><span class="lv" id="nextLv"></span></div>
+        <div class="meter"><div id="nextBar"></div></div><div class="lbl" id="nextP"></div></div>
+    </div>
+    <div class="score">
+      <div><div class="lbl">High hours caught by red</div><div class="big" id="s1">–</div></div>
+      <div><div class="lbl">Red warnings really high</div><div class="big" id="s2">–</div></div>
+      <div><div class="lbl">Red warnings raised or high</div><div class="big" id="s3">–</div></div>
+      <div><div class="lbl">Dirty spells warned</div><div class="big" id="s4">–</div></div>
+      <div><div class="lbl">Warnings on normal hours</div><div class="big" id="s5">–</div></div>
+    </div>
+    <canvas id="chart" height="230"></canvas>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--hij)"></span>Hijjawi</span>
+      <span><span class="sw" style="background:var(--nb)"></span>Other Nablus</span>
+      <span>Strips: top = warning issued 3 h before, bottom = what really happened</span>
+      <span><span class="sw" style="background:var(--ok)"></span>normal</span>
+      <span><span class="sw" style="background:var(--warn)"></span>raised</span>
+      <span><span class="sw" style="background:var(--bad)"></span>high</span>
+    </div>
+    <div id="log"></div>
+  </div>
+</div>
+</main>
+<script>
+const D={{DATA}}; // [time, hijjawi, others, wind_from, speed, actual_level, warned_level(-1 none), p_high%, p_any%]
+const M={{META}};
+const DANGER={{DANGER}}; // 8 sectors N..NW: share raised or high, night, wind <= 2 m/s (all months, >= 10 hours)
+const SRC=[[185,.54],[200,.70],[180,.71],[131,.71],[204,.76],[154,.88],[179,.90],[120,.99],[178,1.04]];
+const $=id=>document.getElementById(id),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const LV=['normal','raised','high'],LC=()=>[css('--ok'),css('--warn'),css('--bad')];
+let i=0,timer=null;$('scrub').max=D.length-1;
+const hourOf=r=>+r[0].slice(-5,-3);
+function pt(d,r){const a=(d-90)*Math.PI/180;return[150+r*Math.cos(a),150+r*Math.sin(a)]}
+function drawMap(r){
+  let s=`<circle cx="150" cy="150" r="118" fill="none" stroke="${css('--line')}"/><circle cx="150" cy="150" r="59" fill="none" stroke="${css('--line')}" stroke-dasharray="3 4"/>`;
+  DANGER.forEach((p,k)=>{if(p==null)return;const R=18+p*100,c=k*45,[x0,y0]=pt(c-20,R),[x1,y1]=pt(c+20,R);
+    s+=`<path d="M150 150 L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z" fill="${css('--danger')}" opacity="${0.25+0.75*p}"/>`});
+  [['N',0],['E',90],['S',180],['W',270]].forEach(([l,d])=>{const[x,y]=pt(d,134);s+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" fill="${css('--muted')}">${l}</text>`});
+  SRC.forEach(([b,k])=>{const[x,y]=pt(b,k*112);s+=`<rect x="${x-3.5}" y="${y-3.5}" width="7" height="7" rx="1.5" fill="${css('--fac')}"/>`});
+  const len=Math.min(24+r[4]*14,100),[wx,wy]=pt(r[3],len+18),[tx,ty]=pt(r[3],18),wc=css('--nb');
+  s+=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="${wc}"/></marker></defs>`;
+  s+=`<line x1="${wx}" y1="${wy}" x2="${tx}" y2="${ty}" stroke="${wc}" stroke-width="4" stroke-linecap="round" marker-end="url(#ah)"/>`;
+  s+=`<circle cx="150" cy="150" r="9" fill="${css('--ok')}" stroke="${css('--card')}" stroke-width="2"/><text x="150" y="176" text-anchor="middle" font-size="12" fill="${css('--ink')}">Hijjawi</text>`;
+  $('map').innerHTML=s;
+}
+function setLv(el,l){el.className='lv '+(l<0?'ln':'l'+l);el.textContent=l<0?'no warning':LV[l]}
+function verdict(w,a){if(w<0)return['–',css('--muted')];if(w===a)return['✅ Right',css('--ok')];
+  if(Math.abs(w-a)===1)return[w>a?'🟡 Close (warned one level too high)':'🟡 Close (one level too low)',css('--warn')];
+  return[w>a?'❌ False alarm (said high, was normal)':'❌ Missed (said normal, was high)',css('--bad')]}
+function score(k){let hi=0,hiRed=0,red=0,redHi=0,redAny=0,al=0,alNorm=0,st=0,stW=0;
+  for(let j=0;j<=k;j++){const r=D[j],a=r[5],w=r[6];if(w<0)continue;
+    if(a===2){hi++;if(w===2)hiRed++}if(w===2){red++;if(a===2)redHi++;if(a>=1)redAny++}
+    if(w>=1){al++;if(a===0)alNorm++}
+    const prev=j>=3?D[j-3][5]:null;if(prev===0&&a>=1){st++;if(w>=1)stW++}}
+  const pc=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+  $('s1').textContent=pc(hiRed,hi);$('s2').textContent=pc(redHi,red);$('s3').textContent=pc(redAny,red);
+  $('s4').textContent=st?`${stW}/${st}`:'–';$('s5').textContent=pc(alNorm,al)}
+function drawChart(k){
+  const cv=$('chart'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=230;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+  const N=72,start=Math.max(0,k-N+1),rows=D.slice(start,k+1),L=36,T=8,B=50,PH=H-T-B,step=(W-L-6)/N;
+  const ymax=Math.max(40,...rows.map(r=>r[1]))*1.1,y=v=>T+PH-(v/ymax)*PH,lc=LC();
+  g.strokeStyle=css('--line');g.fillStyle=css('--muted');g.font='11px system-ui';g.lineWidth=1;
+  [0,ymax/2,ymax].forEach(v=>{g.beginPath();g.moveTo(L,y(v));g.lineTo(W-6,y(v));g.stroke();g.fillText(Math.round(v),4,y(v)+4)});
+  const line=(ix,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();rows.forEach((r,j)=>{const x=L+(j+.5)*step;j?g.lineTo(x,y(r[ix])):g.moveTo(x,y(r[ix]))});g.stroke()};
+  line(2,css('--nb'),2);line(1,css('--hij'),2.5);
+  rows.forEach((r,j)=>{const x=L+j*step,wd=Math.max(step-1,1);g.fillStyle=r[6]<0?css('--quiet'):lc[r[6]];g.fillRect(x,T+PH+6,wd,10);g.fillStyle=lc[r[5]];g.fillRect(x,T+PH+19,wd,10)});
+  g.fillStyle=css('--muted');rows.forEach((r,j)=>{if(r[0].endsWith('00:00'))g.fillText(r[0].slice(0,6),L+j*step,H-4)});
+  g.strokeStyle=css('--ink');const cx=L+(rows.length-.5)*step;g.beginPath();g.moveTo(cx,T);g.lineTo(cx,T+PH+30);g.stroke();
+}
+function log(m,c){const d=document.createElement('div');d.innerHTML=m;if(c)d.style.color=c;$('log').prepend(d)}
+function show(k,fromPlay){
+  i=k;const r=D[k];$('scrub').value=k;$('time').textContent=r[0];
+  const h=hourOf(r);$('dayNight').textContent=h>=8&&h<=17?'Daytime':'Night / evening';
+  $('hij').textContent=r[1].toFixed(1);$('nb').textContent=r[2].toFixed(1);$('ratio').textContent=(r[1]/Math.max(r[2],1)).toFixed(1)+'×';
+  $('windTxt').textContent=`Wind from ${r[3]}° at ${r[4].toFixed(1)} m/s`;
+  setLv($('lvNow'),r[5]);setLv($('wasLv'),r[6]);
+  $('wasBar').style.width=(r[7]<0?0:r[7])+'%';$('wasP').textContent=r[7]<0?'':`Chance of high: ${r[7]}% · raised or high: ${r[8]}%`;
+  const[v,c]=verdict(r[6],r[5]);$('verdict').textContent=v;$('verdict').style.color=c;
+  const n=D[k+3];if(n){$('nextLbl').textContent=`Warning for ${n[0]} (3 h from now)`;setLv($('nextLv'),n[6]);$('nextBar').style.width=(n[7]<0?0:n[7])+'%';$('nextP').textContent=n[7]<0?'':`Chance of high: ${n[7]}% · raised or high: ${n[8]}%`}
+  else{$('nextLbl').textContent='Warning for 3 h from now';setLv($('nextLv'),-1);$('nextBar').style.width='0';$('nextP').textContent='end of data'}
+  drawMap(r);score(k);drawChart(k);
+  if(fromPlay&&r[6]>=0&&(r[5]>0||r[6]>0))log(`${r[0]} · warned ${LV[r[6]]}, was ${LV[r[5]]} · ${v}`,c);
+}
+function tick(){if(i>=D.length-1){stop();return}show(i+1,true)}
+function play(){timer=setInterval(tick,1000/+$('speed').value);$('play').textContent='⏸ Pause'}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Play'}
+$('play').onclick=()=>timer?stop():play();$('speed').onchange=()=>{if(timer){stop();play()}};
+$('scrub').oninput=e=>{stop();$('log').innerHTML='';show(+e.target.value)};
+$('back').onclick=()=>{stop();show(Math.max(0,i-1))};$('fwd').onclick=()=>{stop();show(Math.min(D.length-1,i+1),true)};
+$('nextStart').onclick=()=>{stop();let j=i+1;while(j<D.length&&!(D[j][5]>=1&&D[j-1][5]===0))j++;if(j<D.length){$('log').innerHTML='';show(Math.max(0,j-4))}};
+window.addEventListener('resize',()=>drawChart(i));
+show(0);
+</script>
+</body>
+</html>

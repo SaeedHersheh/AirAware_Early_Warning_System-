@@ -1,0 +1,31 @@
+﻿sensor,factor,error with all ug/m3,error without it ug/m3,worse by %,90% range low,90% range high,passes
+ANNU Hijjawi,time of day,5.33,5.84,9.6,0.21,0.835,True
+Beit Iba,time of day,5.25,5.84,11.3,0.237,0.947,True
+Tulkarem Municipality,time of day,4.24,4.86,14.7,0.308,0.965,True
+Anabta Municipality,time of day,4.84,5.26,8.6,0.134,0.728,True
+Ya'bad Municipality,time of day,4.58,4.62,0.9,-0.084,0.193,False
+ANNU Hijjawi,season,5.33,6.19,16.1,0.204,1.641,True
+Beit Iba,season,5.25,5.97,13.8,-0.34,2.131,False
+Tulkarem Municipality,season,4.24,4.96,17.0,0.249,1.385,True
+Anabta Municipality,season,4.84,5.73,18.4,-0.123,2.219,False
+Ya'bad Municipality,season,4.58,5.44,18.8,-0.123,2.107,False
+ANNU Hijjawi,wind direction,5.33,5.31,-0.4,-0.313,0.234,False
+Beit Iba,wind direction,5.25,5.16,-1.6,-0.308,0.094,False
+Tulkarem Municipality,wind direction,4.24,4.32,2.0,-0.12,0.294,False
+Anabta Municipality,wind direction,4.84,4.89,1.0,-0.141,0.259,False
+Ya'bad Municipality,wind direction,4.58,4.6,0.4,-0.126,0.187,False
+ANNU Hijjawi,wind speed,5.33,5.22,-2.0,-0.425,0.167,False
+Beit Iba,wind speed,5.25,5.1,-2.9,-0.454,0.144,False
+Tulkarem Municipality,wind speed,4.24,4.17,-1.5,-0.269,0.121,False
+Anabta Municipality,wind speed,4.84,4.76,-1.7,-0.391,0.232,False
+Ya'bad Municipality,wind speed,4.58,4.51,-1.5,-0.308,0.164,False
+ANNU Hijjawi,humidity,5.33,5.48,2.7,-0.073,0.361,False
+Beit Iba,humidity,5.25,5.53,5.5,-0.199,0.846,False
+Tulkarem Municipality,humidity,4.24,4.56,7.7,0.036,0.666,True
+Anabta Municipality,humidity,4.84,5.03,3.8,-0.289,0.638,False
+Ya'bad Municipality,humidity,4.58,4.62,0.8,-0.315,0.396,False
+ANNU Hijjawi,temperature,5.33,5.44,2.1,-0.029,0.249,False
+Beit Iba,temperature,5.25,5.43,3.4,0.017,0.333,True
+Tulkarem Municipality,temperature,4.24,4.24,0.2,-0.163,0.185,False
+Anabta Municipality,temperature,4.84,4.94,2.0,-0.073,0.272,False
+Ya'bad Municipality,temperature,4.58,4.67,1.9,-0.06,0.227,False

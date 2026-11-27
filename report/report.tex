@@ -1,0 +1,317 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[sc]{mathpazo}
+\linespread{1.08}
+\usepackage[a4paper,margin=2.6cm,top=2.4cm,bottom=2.6cm]{geometry}
+\usepackage{booktabs,tabularx,array,graphicx,float,microtype,xcolor,enumitem}
+\usepackage[labelfont=bf,labelsep=period,font=small]{caption}
+\usepackage{fancyhdr,titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{fig/}}
+
+% ── House style ─────────────────────────────────
+\newcommand{\pmtf}{PM\textsubscript{2.5}}
+\newcommand{\ugm}{\,\textmu g/m\textsuperscript{3}}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{1em}{}[\vspace{2pt}\titlerule]
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Local pollution warning at Hijjawi, Nablus}
+\fancyhead[R]{\small AirAware}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+\newtcolorbox{panel}[1]{enhanced,colback=white,colframe=black,boxrule=0.5pt,sharp corners,
+  attach boxed title to top left={xshift=4mm,yshift=-2.4mm},boxed title style={colback=white,colframe=black,
+  boxrule=0.5pt,sharp corners},coltitle=black,fonttitle=\bfseries\small,title=#1,top=3mm}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\basis}[1]{(\textit{#1}.)}
+
+\begin{document}
+\thispagestyle{first}
+\begin{center}
+{\small\textsc{Technical Report}}\\[10pt]
+{\LARGE\bfseries Early Warning of Local Air Pollution\\[2pt] at the Hijjawi Station, Nablus}\\[8pt]
+{\itshape Wind, nearby industry and a three-hour warning built on AirAware sensor data}
+\end{center}
+\vspace{4pt}\hrule height 0.8pt\vspace{2pt}\hrule height 0.4pt\vspace{8pt}
+
+\noindent\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{2.9cm}X@{}}
+Prepared by  & Saeed Hersheh, System \& Architecture Director, AirAware \\
+Date         & 21 November 2026 \\
+Data used    & 94,607 AirAware readings from 15 sensors, 19 July -- 21 November 2026 (PM\textsubscript{2.5} every 15 minutes, wind from Open-Meteo); locations of pollution sources from the Environment Quality Authority (EQA); archived Open-Meteo wind forecasts \\
+Question     & Does wind carry pollution from nearby industry to an AirAware sensor, and can we warn people a few hours before it arrives?
+\end{tabularx}
+\vspace{6pt}\hrule\vspace{12pt}
+
+\begin{panel}{Bottom line}
+The AirAware sensor at Hijjawi (eastern Nablus) sits 0.5--1\,km north of the eastern industrial zone. When a slow wind blows from the zone, mostly at night, Hijjawi becomes much dirtier than the rest of Nablus: on such nights it reached over 100\ugm{} while the other Nablus sensors read 6--8\ugm{}.
+We built a model that learns these conditions from the data and warns \textbf{three hours ahead}. On four weeks it had never seen, it gave a red warning for \textbf{83\%} of the hours that turned out highly polluted, and \textbf{73\%} of its red warnings were correct. Using real weather forecasts instead of the observed wind, the results stayed close (78\% and 72\%). A simple rule that assumes ``the next hours will be like now'' caught 67\% and never warned before a polluted spell began.
+\end{panel}
+
+\begin{panel}{How to read the numbers in this report}
+Every claim is tagged by how it was obtained: \textbf{measured} (read directly by a sensor), \textbf{estimated} (calculated from measurements), or \textbf{modelled} (taken from a weather model or from our own model). PM\textsubscript{2.5} values are in micrograms per cubic metre (\textmu g/m\textsuperscript{3}). Wind speed is in metres per second (m/s); 1\,m/s is 3.6\,km/h. Times are local time in Palestine. The model's results are always measured on weeks that were \emph{not} used to build it.
+\end{panel}
+
+\newpage
+\section{Executive summary}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The idea holds.} Wind carries pollution from nearby sources to sensors; four months of AirAware data show it at Hijjawi. \basis{Measured and modelled}
+\item \textbf{The clearest case is Hijjawi.} Nine industrial sites lie 0.5--1\,km south of the sensor: paint, oil, tahini, sponge, cement and brick factories, stone saws and a scrapyard. At night with slow wind from the south and south-east, Hijjawi was raised or highly polluted in 96--100\% of hours. \basis{Measured}
+\item \textbf{Slow wind is the key.} Below 1\,m/s from the industrial side, Hijjawi was dirtier than the rest of Nablus in 88\% of hours; above 3\,m/s the difference almost disappeared. \basis{Measured}
+\item \textbf{The data needed fixing before it could be used.} The station position was stored rounded to about 1\,km, one sensor was labelled with the wrong city, the wind unit was mislabelled and the AQI sent by the sensor provider was wrong between 9 and 35.4\ugm. \basis{Measured}
+\item \textbf{The first models were too rigid.} A hand-drawn ``factory zone'' missed most polluted hours because the polluted air often arrived from just outside the zone. \basis{Measured}
+\item \textbf{A model that learns from the data works.} Three hours ahead it caught 83\% of highly polluted hours and was right in 73\% of red warnings, and it warned before 74 of 96 polluted spells began. \basis{Measured on unseen weeks}
+\item \textbf{It works with real forecasts.} Fed with wind forecasts as they were issued at the time (7--12 hours old), it caught 78--86\% of highly polluted hours. \basis{Measured on unseen weeks}
+\end{enumerate}
+
+\section{Air quality and PM\textsubscript{2.5}}
+\textbf{What PM\textsubscript{2.5} is.} PM\textsubscript{2.5} is the mass of airborne particles smaller than 2.5 micrometres, about thirty times thinner than a human hair. Particles this small are breathed deep into the lungs, and the World Health Organization counts them among the air pollutants with the strongest evidence of harm to health, including heart and lung disease~[1]. They come from burning (vehicles, factories, waste, wood) and from dust (quarries, stone cutting, construction).
+
+\textbf{How it is judged.} The WHO recommends that the 24-hour average should not exceed 15\ugm{} and the yearly average 5\ugm{}~[1]. The US EPA groups readings into categories: Good up to 9.0, Moderate to 35.4, Unhealthy for sensitive groups to 55.4, Unhealthy to 125.4, Very unhealthy to 225.4 and Hazardous above~[2].
+
+\textbf{Why it matters here.} A 2022 study in Nablus with eight low-cost sensors found an average of 48\ugm{}, nearly ten times the WHO yearly guideline, and named industry, stone quarries and traffic as the main sources~[3]. AirAware was built to measure this continuously across Tulkarem, Nablus and Jenin~[8].
+
+\section{The idea: wind carries pollution}
+Months ago, while building AirAware, I proposed that wind would be the key to understanding local pollution: smoke or dust from a source travels with the wind. A sensor \emph{downwind} of a source should see a rise; a sensor \emph{upwind} or \emph{to the side} should not. Comparing sensors therefore tells where pollution comes from, and the wind forecast should tell when it will arrive.
+
+This project asks whether this happens \emph{routinely} around AirAware's sensors, and whether it can be predicted a few hours ahead.
+
+\section{Dataset construction}
+\subsection{Raw data: AirAware sensors}
+As System \& Architecture Director of AirAware I have access to the network's history. AirAware collects every sensor every 15 minutes; at collection time the backend adds the wind for the sensor's location from Open-Meteo, so each reading carries its own wind~[8]. We downloaded the history through AirAware's research endpoint, one week at a time.
+
+\begin{table}[!htbp]\centering\small
+\caption{The AirAware data used.}
+\begin{tabular}{@{}ll@{}}\toprule
+Period & 19 July -- 21 November 2026 \\
+Readings & 94,607 (one every 15 minutes per sensor) \\
+Sensors & 15: Nablus 7, Tulkarem 6, Jenin 2 \\
+Measured per reading & PM\textsubscript{2.5}, NO\textsubscript{2}, O\textsubscript{3}, temperature, humidity, AQI (from the sensor provider) \\
+Added per reading & wind speed and direction (Open-Meteo, modelled) \\
+Hijjawi sensor & 9,460 readings \\\bottomrule
+\end{tabular}\end{table}
+
+Checking the data before using it found five problems:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The provider's AQI was wrong.} Between 9 and 35.4\ugm{} it kept rising on the ``Good'' slope, then fell from about 196 to 101 as PM\textsubscript{2.5} passed 35.4. We calculated the EPA category ourselves and did not use the provider's AQI.
+\item \textbf{NO\textsubscript{2} was not usable.} Only one sensor reported it, and it stayed flat at about 12 until 14 October. This project therefore uses PM\textsubscript{2.5} only.
+\item \textbf{One sensor had the wrong city.} ``Red Crescent'' is labelled Tulkarem but its coordinates are near Ramallah. It was left out.
+\item \textbf{The Hijjawi position was rounded} to 32.21, 35.29 (about 1\,km). With factories 500\,m away, that changes which direction they lie in. We used the exact site, 32.2163, 35.2968.
+\item \textbf{The wind unit was mislabelled.} The database describes wind as km/h, but the backend asks Open-Meteo for m/s. Comparing with Open-Meteo's archive confirmed m/s (correlation 0.96, direction within 6° typically).
+\end{enumerate}
+
+\subsection{Raw data: pollution sources (EQA)}
+The Environment Quality Authority keeps records of industrial facilities, quarries, stone crushers and dumping sites. These records are not public, so this report shows only \emph{where} sources are and \emph{what kind} they are, not their records. We merged the usable layers into one list of 575 possible sources in the West Bank, removed entries that do not emit particles (telecom towers, clinics) and calculated, for every source and sensor, the distance and the wind direction that would carry the source to the sensor.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{map_nablus.png}
+\caption{AirAware sensors in Nablus (black) and the pollution sources around them (open symbols). Most sources are single dump sites; the densest group of factories lies just south of the Hijjawi sensor. Stone quarries cluster in the south-west, far from any sensor.}
+\end{figure}
+
+\subsection{Choosing the station: Hijjawi}
+We tested the idea at every station that has sources within 3\,km. Only Hijjawi showed a clear local effect once regional weather was removed (Section~5). It is also the cleanest setting: a dense group of factories on one side of the sensor.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.78\linewidth]{map_hijjawi.png}
+\caption{The Hijjawi sensor and the industrial sites around it (numbers as in Table~2). Dashed circles are 0.5 and 1\,km.}
+\end{figure}
+
+\begin{table}[!htbp]\centering\small
+\caption{Industrial sites within 1.1\,km of the Hijjawi sensor (EQA). ``Wind from'' is the direction the wind must come from to carry the site to the sensor.}
+\begin{tabularx}{\linewidth}{@{}rXrr@{}}\toprule
+\# & Site & Distance & Wind from \\\midrule
+1 & Al-Raed stone saw (marble and granite cutting) & 0.54\,km & 185° (S) \\
+2 & National Paints Co.; industrial-zone waste collection point & 0.70\,km & 201° (SSW) \\
+3 & Al-Karawan tahini and halva factory & 0.71\,km & 180° (S) \\
+4 & Adrees Rifaae stone and marble workshop & 0.71\,km & 131° (SE) \\
+5 & Ali Ahmad oil factory & 0.76\,km & 204° (SSW) \\
+6 & Al-Taybi sponge factory (rubber and plastics) & 0.88\,km & 154° (SSE) \\
+7 & Kanaan, Sky and Jardaneh companies; Kanaan soap (cement, bricks, plastics, soap) & 0.89\,km & 179° (S) \\
+8 & Abu Kishk car scrapyard (metal recovery) & 0.99\,km & 120° (ESE) \\
+9 & Al-Haramain bricks & 1.04\,km & 178° (S) \\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Preprocessing: the analysis table}
+The raw readings were turned into one clean table with one row per hour for Hijjawi. This table is our data warehouse: every row is a self-contained fact with its time, wind and neighbour comparison.
+
+\begin{enumerate}[leftmargin=*]
+\item Remove the misplaced sensor and readings outside 0--500\ugm.
+\item Merge the four 15-minute readings of each hour into one; hours with fewer than two readings are dropped.
+\item Average the wind as a direction, not as a number (350° and 10° average to 0°, not 180°).
+\item Compare with the city: the median of the six other Nablus sensors at the same hour.
+\item Give every hour a level, based on how much dirtier Hijjawi is than the city:
+\end{enumerate}
+
+\begin{table}[!htbp]\centering\small
+\caption{Levels used throughout. Both conditions must hold, so 2.0 against 1.0 (twice, but only +1) is not ``high''.}
+\begin{tabular}{@{}lll@{}}\toprule
+Level & Hijjawi compared with the rest of Nablus & Share of hours \\\midrule
+Normal & below the ``raised'' line & 71\% \\
+Raised & at least 1.3 times and at least +3\ugm & 15\% \\
+High & at least 2 times and at least +8\ugm & 14\% \\\bottomrule
+\end{tabular}\end{table}
+
+Comparing with the city is the most important choice in the project. On some nights the whole of Nablus is dirty because of the weather; that is not a local source. A level only rises when Hijjawi is dirtier than its neighbours at the same moment. The result is 2,385 hours from 6 August to 21 November 2026.
+
+\section{Model selection: from a simple model to one that works}
+The final model was not the first one. Table~4 lists what we tried, in order, and what each step taught us.
+
+\begin{table}[!htbp]\centering\small
+\caption{Steps that led to the final model.}
+\begin{tabularx}{\linewidth}{@{}rXX@{}}\toprule
+\# & What we tried & What we learned \\\midrule
+1 & ``Downwind of a source'' versus ``not'' at every station, with a check that rotated the sources to fake directions & Hijjawi and Anabta looked about twice as dirty downwind. \\
+2 & Compare each station with its neighbours at the same moment & Anabta's effect disappeared: all sensors were dirtier with those winds (weather). Hijjawi's stayed: 35\% polluted hours against 19\% for its neighbours. \\
+3 & Use the exact Hijjawi position & With the rounded position the factories seemed east; at the real position they lie south, exactly where the polluted air came from. \\
+4 & Add wind speed and time of day & The effect lives in slow wind and at night; in working hours it was weak, so it is not only about factory operating hours. \\
+5 & A fixed alarm rule: wind from the zone, slow, at night, for three hours & 63\% of alarms right, but only 43\% of polluted hours caught: polluted air often came from just outside the drawn zone. \\
+6 & Let a model learn the dangerous conditions and warn ahead & The final model (Section~6). \\\bottomrule
+\end{tabularx}\end{table}
+
+Three findings from these steps shaped the final model.
+
+\textbf{The effect is local and real.} On the night of 13--14 November the wind blew from the industrial side for five hours. Hijjawi swung between 13 and 106\ugm{} while two other Nablus sensors stayed at 6--8\ugm{} (Figure~3). \basis{Measured}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.9\linewidth]{night_13nov.png}
+\caption{PM\textsubscript{2.5} on the night of 13--14 November 2026, wind from the east and south-east at about 1\,m/s. Only Hijjawi, next to the industrial zone, rose.}
+\end{figure}
+
+\textbf{Slow wind matters most.} Fast wind spreads pollution out; slow wind lets it arrive concentrated (Figure~4). \basis{Measured}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.82\linewidth]{wind_speed.png}
+\caption{Share of hours in which Hijjawi was raised or high, by wind speed, with wind from the industrial-zone side (80--244°) or from elsewhere. Above 5\,m/s only 35 hours came from the industrial side.}
+\end{figure}
+
+\textbf{The data, not a drawn zone, should decide the dangerous directions.} At night in slow wind, wind from the south-east and south (the factories) made Hijjawi raised or high in 96--100\% of hours; wind from the south-west, the most common night wind, in 86\% (Figure~5). A hand-drawn zone around the factory points missed the south-west hours. \basis{Measured}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.48\linewidth]{danger_direction.png}
+\caption{At night with wind of 2\,m/s or less: share of hours Hijjawi was raised or high, by the direction the wind came from. Triangles mark the directions of the industrial sites. North and north-east had fewer than 10 such hours and are left blank.}
+\end{figure}
+
+\section{Model development}
+\subsection{What the model sees}
+A warning is issued at hour $t$ about hour $t+3$. The model is given only what is known at time $t$:
+
+\begin{table}[!htbp]\centering\small
+\caption{Inputs of the model.}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Input & Meaning \\\midrule
+Hijjawi now & ratio to the city now, level now, and level one hour earlier (measured) \\
+Weather now & humidity and temperature (measured) \\
+Wind at $t+3$ & direction and speed for the target hour (modelled: Open-Meteo forecast) \\
+Time at $t+3$ & hour of day, so night and day can be told apart \\\bottomrule
+\end{tabularx}\end{table}
+
+Directions and hours are written as points on a circle (sine and cosine), so the model knows that 359° is next to 1° and 23:00 next to 00:00.
+
+\subsection{How it decides}
+The model is a \textbf{random forest}~[5]: 400 decision trees, each a chain of yes/no questions such as ``is the wind slower than 2\,m/s?'' or ``is Hijjawi already 1.8 times the city?''. Each tree learns from a slightly different sample of past hours, and the trees vote. Two forests are trained: one answers ``will it be high?'', the other ``will it be raised or high?''. Highly polluted hours are rarer than normal ones, so each is given more weight during training.
+
+The forests give a chance, not a warning. A chance becomes a warning when it passes a cut-off: \textbf{red} if the chance of ``high'' is at least 47.5\%, otherwise \textbf{yellow} if the chance of ``raised or high'' is at least 45\%, otherwise \textbf{green}. The cut-offs were chosen on the training months only: the model was trained on earlier blocks of time and tested on the following block, and the cut-off with the best balance between catching polluted hours and avoiding needless warnings (the F1 score) was kept.
+
+\subsection{Training and testing}
+The model was trained on hours up to 23 October 2026 and tested on 24 October -- 21 November, four weeks it never saw. The test weeks were much dirtier than the training months (32\% high hours against 7\%), which makes the test harder, not easier. Models for 1 to 6 hours ahead were trained the same way; three hours is the main one. The code is written in Python with pandas and scikit-learn~[6].
+
+\section{Results}
+\subsection{Warnings three hours ahead}
+The comparison is with the simplest honest guess: ``in three hours it will be as it is now''.
+
+\begin{table}[!htbp]\centering\small
+\caption{Warnings on the four unseen weeks (690 hours, 218 of them high). ``Spells warned'': times Hijjawi went from normal to raised or high, and the model had warned in advance.}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Method & High hours & Red warnings & Spells & Warnings on & F1 \\
+ & caught & right & warned & normal hours & \\\midrule
+Model, 1 h ahead & 91\% & 81\% & 13/55 & 18\% & 0.86 \\
+``As now'', 1 h ahead & 85\% & 85\% & 0/55 & 16\% & 0.85 \\\midrule
+\textbf{Model, 3 h ahead} & \textbf{83\%} & \textbf{73\%} & \textbf{74/96} & \textbf{25\%} & \textbf{0.78} \\
+``As now'', 3 h ahead & 67\% & 66\% & 0/96 & 28\% & 0.67 \\\midrule
+Model, 6 h ahead & 94\% & 57\% & 135/148 & 36\% & 0.71 \\
+``As now'', 6 h ahead & 44\% & 43\% & 0/148 & 44\% & 0.44 \\\bottomrule
+\end{tabular}\end{table}
+
+One hour ahead the model hardly beats repeating the present, because pollution changes little in an hour. Six hours ahead it gives too many needless warnings. Three hours ahead is the best balance: accurate, clearly better than the simple guess, able to see polluted spells coming, and early enough for people to act. In red warnings that were not ``high'', Hijjawi was still ``raised'' most of the time: 91\% of red warnings were at least raised.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{timeline.png}
+\caption{Eight of the unseen days. Top: Hijjawi against the rest of Nablus. Bottom: the warning issued three hours before each hour, and what really happened.}
+\end{figure}
+
+\textbf{Examples.} On 13 November at 22:00 (wind from 130°, 1.1\,m/s) the model gave a 90\% chance of ``high'' three hours ahead; Hijjawi read 61.7 against 7.3 for the city. On 19 November at 21:00 it warned red; Hijjawi read 59.3 against 7.0. On 28 October at 07:00 it warned yellow and the hour was high (32.0 against 6.1). The 119\ugm{} at 17:00 on 26 October was missed: nothing three hours earlier pointed to it. \basis{Measured}
+
+\textbf{What the model relies on.} Wind speed at the target hour carries the most weight (32\%), then how polluted Hijjawi is now (19\%), followed by temperature, time of day, the current level, humidity and wind direction.
+
+\subsection{With real weather forecasts}
+The test above gave the model the wind Open-Meteo reported for the target hour, a perfect forecast. In live use only a forecast is available. We repeated the test with archived forecasts exactly as they were issued: each model run was assumed usable four hours after it started, so the forecast for $t+3$ was 7--12 hours old.
+
+\begin{table}[!htbp]\centering\small
+\caption{Three-hour warnings on the unseen weeks, by the wind the model was given.}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Wind given to the model & High hours caught & Red warnings right & Spells warned & F1 \\\midrule
+Observed (perfect forecast) & 83\% & 73\% & 74/96 & 0.78 \\
+GFS forecast, 7--12 h old & 78\% & 72\% & 62/96 & 0.75 \\
+ECMWF forecast, 7--13 h old & 86\% & 68\% & 73/96 & 0.76 \\
+ICON forecast, 7--12 h old & 83\% & 58\% & 77/96 & 0.69 \\
+Forecast made one day earlier & 84\% & 74\% & 65/96 & 0.79 \\
+No wind (``as now'') & 67\% & 66\% & 0/96 & 0.67 \\\bottomrule
+\end{tabular}\end{table}
+
+The forecasts were typically 0.5--0.9\,m/s and 17--32° away from the wind reported later, and called ``slow wind'' correctly in 72--79\% of hours. The model still beat the simple guess with every forecast. \basis{Measured, with modelled wind}
+
+\subsection{Live use}
+The same model runs on the latest AirAware readings and today's forecast (\texttt{python run.py warn}). On 21 November at 21:00 Hijjawi read 30.8 against 6.6 for the city; with slow south-west wind forecast it warned ``high'' for the next three hours.
+
+\section{Other AirAware sensors}
+The same method was run on every sensor: each compared with the other sensors in its city, with the same levels, the same three-hour model and the same unseen weeks. Figure~7 shows the pollution sources within 3\,km of each sensor.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{stations_grid.png}
+\caption{Every AirAware sensor (black) with the EQA pollution sources within 3\,km. Dashed circles are 1 and 3\,km. Hijjawi has by far the most sources and the only dense industrial group.}
+\end{figure}
+
+\begin{table}[!htbp]\centering\small
+\caption{The three-hour model at every sensor (unseen weeks). ``High hours'' is the share of all hours in which the sensor was at least twice as dirty as its neighbours; a model needs enough such hours to learn from.}
+\begin{tabularx}{\linewidth}{@{}Xrrrp{4.6cm}@{}}\toprule
+Sensor & Sources & High & F1 model / & Result \\
+ & within 3\,km & hours & ``as now'' & \\\midrule
+\textbf{ANNU Hijjawi} & 18 & 14\% & \textbf{0.78 / 0.67} & Clear local source; the model works \\
+Beit Iba & 7 & 11\% & 0.45 / 0.36 & Often dirtier than Nablus, but not from the direction of listed sources \\
+ANNU Nassaryeh & 0 & 5\% & 0.33 / 0.26 & Small gain; no listed source nearby \\
+Attil & 5 & 4\% & 0.24 / 0.03 & Rarely high; slight effect from the south-west sites \\
+Tulkarem Municipality & 1 & 3\% & 0.00 / 0.05 & Almost never dirtier than its neighbours \\
+New Campus, Old Campus, Al-Najah hospital, Kufr Soor, PTUK & 1--8 & 0--1\% & -- & Never dirtier than their neighbours: nothing to warn about \\
+Anabta, Ya'bad, Anza & 0--3 & 1--4\% & -- & Too few high hours to train; Jenin has only two sensors to compare \\
+Nablus Municipality & 4 & -- & -- & Too little data (168 complete hours) \\\bottomrule
+\end{tabularx}\end{table}
+
+The method only works where a sensor sits next to a strong local source, and Hijjawi is the one clear case in the network today. Most other sensors behave like their neighbours: their pollution is city-wide and driven by the weather, so a local warning adds nothing. \basis{Measured}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Modelled wind.} All wind comes from a weather model, not from a sensor at Hijjawi. For sources 500\,m away, an error of 15--20° matters.
+\item \textbf{One station, one season.} The clear result is for Hijjawi, from August to November; the other sensors have no comparable local source (Section~8). Winter and summer may behave differently.
+\item \textbf{Other nearby sources.} Many polluted hours came with south-west wind, partly outside the listed factories. Askar camp and sources not in the EQA records may contribute.
+\item \textbf{Sudden events} with no warning signs, such as a fire, cannot be predicted hours ahead.
+\item \textbf{Composition is unknown.} PM\textsubscript{2.5} measures how much pollution there is, not what it is made of.
+\end{itemize}
+
+\section{Conclusion}
+The idea that wind carries local pollution holds in AirAware's data. At Hijjawi, slow wind from the eastern industrial zone and from the south-west makes the air much dirtier than the rest of Nablus, mostly at night. The first models, built on fixed rules and hand-drawn zones, were too rigid. Comparing with neighbouring sensors, fixing the data and letting a model learn the dangerous conditions produced a warning that, three hours ahead and with real forecasts, catches about four in five highly polluted hours and is right in about seven of ten red warnings. Next steps: a wind sensor at Hijjawi, the warning built into AirAware's alert system, and a sensor near the south-west quarries, the largest group of sources with no sensor nearby.
+
+\section*{References}
+\begin{enumerate}[label={[\arabic*]},leftmargin=*,itemsep=3pt]\small
+\item World Health Organization, \textit{WHO global air quality guidelines: particulate matter (PM\textsubscript{2.5} and PM\textsubscript{10}), ozone, nitrogen dioxide, sulfur dioxide and carbon monoxide}. Geneva, 2021.
+\item U.S. Environmental Protection Agency, \textit{Final Updates to the Air Quality Index (AQI) for Particulate Matter}, fact sheet, February 2024.
+\item T. Saleh and A. Khader, ``Urban Particulate Matter Hazard Mapping and Monitoring Site Selection in Nablus, Palestine,'' \textit{Atmosphere}, vol.~13, no.~7, p.~1134, 2022.
+\item Open-Meteo, Weather Forecast, Single Runs and Previous Runs APIs, \url{https://open-meteo.com}.
+\item L. Breiman, ``Random Forests,'' \textit{Machine Learning}, vol.~45, pp.~5--32, 2001.
+\item F. Pedregosa et al., ``Scikit-learn: Machine Learning in Python,'' \textit{Journal of Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+\item Environment Quality Authority, GIS records of industrial facilities, quarries, stone crushers and dumping sites (not public).
+\item S. R. Hersheh, \textit{AirAware: Intelligent Real-Time Air Quality Monitoring and Predictive Analytics System}, Graduation Project 2, Palestine Technical University -- Kadoorie, 2026.
+\end{enumerate}
+\end{document}

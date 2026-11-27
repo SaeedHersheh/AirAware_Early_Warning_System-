@@ -1,0 +1,259 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[sc]{mathpazo}
+\linespread{1.08}
+\usepackage[a4paper,margin=2.5cm,top=2.4cm,bottom=2.6cm]{geometry}
+\usepackage{booktabs,tabularx,array,float,microtype,xcolor,enumitem}
+\usepackage[labelfont=bf,labelsep=period,font=small]{caption}
+\usepackage{fancyhdr,titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+% ── House style (same as report.tex and network.tex) ───────────
+\newcommand{\pmtf}{PM\textsubscript{2.5}}
+\newcommand{\ugm}{\,\textmu g/m\textsuperscript{3}}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{1em}{}[\vspace{2pt}\titlerule]
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape The pattern finder and the predictor}
+\fancyhead[R]{\small AirAware}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+\newtcolorbox{panel}[1]{enhanced,colback=white,colframe=black,boxrule=0.5pt,sharp corners,
+  attach boxed title to top left={xshift=4mm,yshift=-2.4mm},boxed title style={colback=white,colframe=black,
+  boxrule=0.5pt,sharp corners},coltitle=black,fonttitle=\bfseries\small,title=#1,top=3mm}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\basis}[1]{(\textit{#1}.)}
+
+\begin{document}
+\thispagestyle{first}
+\begin{center}
+{\small\textsc{Technical Report}}\\[10pt]
+{\LARGE\bfseries From Patterns to Warnings\\[2pt] The AirAware Pattern Finder and Predictor}\\[8pt]
+{\itshape What drives \pmtf{} at each sensor, how much, and whether it can be warned about 3 hours ahead}
+\end{center}
+\vspace{4pt}\hrule height 0.8pt\vspace{2pt}\hrule height 0.4pt\vspace{8pt}
+
+\noindent\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{2.9cm}X@{}}
+Prepared by  & Saeed Hersheh, System \& Architecture Director, AirAware \\
+Date         & 27 November 2026 \\
+Sensors      & ANNU Hijjawi, Beit Iba (Nablus); Tulkarem Municipality, Anabta (Tulkarem); Ya'bad (Jenin) \\
+Data used    & AirAware readings every 15 minutes (\pmtf, wind), outdoor humidity and temperature from Open-Meteo's history at each sensor, July -- 26 November 2026 \\
+Status       & Pattern finder: finished and tested. Predictor: built and tested, not yet better than a simple rule. 15/30-minute version: tested (helps the simple rule a little, not the predictor).
+\end{tabularx}
+\vspace{6pt}\hrule\vspace{12pt}
+
+\begin{panel}{Bottom line}
+\textbf{The pattern finder works.} One model for the five sensors learns how \pmtf{} depends on the time of day, the season, the wind direction, the wind speed, humidity and temperature. On days it never saw, it guesses \pmtf{} \textbf{18--24\,\% better} than ``the usual level for that hour''. It then splits every hour into ``how much each factor pushed it up or down'' and writes one \textbf{pattern card per sensor}. Proven at the sensors: \textbf{still air} (Hijjawi $+24\,\%$, Beit Iba $+23\,\%$), \textbf{southern winds at Hijjawi} ($+14$ to $+23\,\%$), the \textbf{sea wind cleaning Tulkarem} (north-west $-12\,\%$, east-south-east $+16\,\%$), and \textbf{damp air} ($+21$ to $+38\,\%$ at most sensors).
+
+\textbf{The predictor is useful but not yet the best.} It reads each sensor's card and warns when the air will be \textbf{unhealthy for sensitive groups (35\ugm{} or more)} 3 hours ahead. In the test that copies real use (retrained every week), it scores F1 \textbf{0.42}; the simple rule ``\pmtf{} now, adjusted by the usual daily rhythm'' scores \textbf{0.48} and is the recommended warning for now. Both catch about half of the unhealthy hours and are right about half the time --- about ten times better than guessing --- and warnings issued while the air is still clean are right about 3 times in 10.
+\end{panel}
+
+\begin{panel}{How to read the numbers in this report}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Orange hour}: an hour whose \pmtf{} average is 35\ugm{} or more (``Unhealthy for Sensitive Groups''). \textbf{Spell}: several orange hours in a row, one dirty episode.
+\item \textbf{Average miss} (``error''): how far off a guess is, on average, up or down. An average miss of 5\ugm{} does \emph{not} mean always within $\pm5$: many hours are off by 1--3, sudden spikes by 10 or more.
+\item \textbf{Better by X\,\%}: the model's average miss is X\,\% smaller than the simple rule's. Example: rule misses by 6.54, model by 5.33 $\Rightarrow$ 1.21 smaller $\Rightarrow$ 18\,\% better.
+\item \textbf{Caught}: of the times it really turned orange, how many were warned about. \textbf{Right}: of the warnings sent, how many really turned orange.
+\item \textbf{F1}: one score for both, 0 (useless) to 1 (perfect). It is only high when a system catches a lot \emph{and} is usually right: warning all the time, or almost never, both score low. Rough guide: under 0.3 poor, 0.3--0.5 okay, 0.5--0.7 good, over 0.7 very good.
+\item \textbf{Early warning}: a warning sent while the air was still not orange.
+\end{itemize}
+\end{panel}
+
+\newpage
+\section{What we learned before building}
+A series of plain checks on the raw data (scripts and Excel files in \texttt{checks/}) shaped every choice below. \basis{Measured}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Wind speed changed unit.} AirAware stored it in km/h until 8 September 2026, 16:00 local time, and in m/s after (checked against Open-Meteo's own history: 8.6 stored vs 8.3\,km/h before, 2.1 vs 2.2\,m/s after). All new code converts the early readings.
+\item \textbf{The device measures inside a warm box.} Its temperature is 6--13\,\textdegree C above the outside air on most sensors and its humidity much lower. Live warnings only have the \emph{outdoor} forecast, so the pattern finder learns from Open-Meteo's outdoor humidity and temperature.
+\item \textbf{Damp air raises the readings} at most sensors, even with time of day, season and wind held fixed --- strongest at Tulkarem Municipality, absent at Hijjawi. Part of it may be water swelling the particles inside a low-cost sensor (the sensor model is needed to correct it).
+\item \textbf{Wind patterns are a night thing.} Nights are calm (70--86\,\% of night hours under 2\,m/s); unhealthy hours are 91--96\,\% at night and almost all in October and November.
+\item \textbf{How to compare fairly.} Comparing a sensor with its ``neighbours'' fails when they are 7--11\,km away; comparing it with its own normal hides the wind that usually blows at that hour. Comparing like with like --- same time of day, same weeks --- works, and is what the pattern finder does.
+\end{itemize}
+
+\section{The pattern finder}
+\subsection{Step 1 --- the hourly table}
+For the five sensors, from 1 September 2026 (8{,}888 sensor-hours, 404 of them orange): one row per sensor per hour with the \pmtf{} of that hour (the average of its 15-minute readings, at least 2 of 4) and six factors. The hour and the wind direction are given as points on a clock face and a compass, so that 23:00 sits next to 00:00 and 350\textdegree{} next to 10\textdegree. Wind direction is averaged as an arrow, never as a plain number. \textbf{Why from 1 September}: summer (strong sea breeze, almost no unhealthy hours) is a different world, and the wind-unit problem ends on 8 September; sensors that start later use everything they have.
+
+\subsection{Step 2 --- learning, and the test on hidden days}
+The model is \textbf{gradient-boosted trees}~[1]: 300 small decision trees, each one correcting part of the mistakes the trees before it left; settings keep any one tree from taking over (learning rate 0.05, at least 30 hours behind every rule). Input: the sensor and the six factors of an hour. Output: the \pmtf{} of that same hour. No \pmtf{} history goes in --- the model may only explain \pmtf{} by the conditions. It thinks in ``times'' (log scale), so a rise of 40\,\% means the same on a clean and a dirty sensor.
+
+\textbf{The test.} From every month, 7 random \emph{whole} days were hidden (21 days, 2{,}113 hours); the model learned from the rest and guessed the hidden days. Whole days, so it is never tested on 23:00 after learning 22:00 of the same night.
+
+\begin{table}[H]\centering\small
+\caption{Guessing \pmtf{} on 21 hidden days from the conditions alone. \basis{Measured}}
+\begin{tabularx}{\linewidth}{@{}X r r r r@{}}\toprule
+Sensor & Hidden hours & Model's average miss & Simple rule's miss & Model better by \\\midrule
+ANNU Hijjawi & 503 & 5.3\ugm & 6.5\ugm & \textbf{18\,\%} \\
+Beit Iba & 443 & 5.3\ugm & 6.6\ugm & \textbf{20\,\%} \\
+Tulkarem Mun. & 497 & 4.2\ugm & 5.6\ugm & \textbf{24\,\%} \\
+Anabta & 335 & 4.8\ugm & 5.9\ugm & \textbf{18\,\%} \\
+Ya'bad & 335 & 4.6\ugm & 5.9\ugm & \textbf{22\,\%} \\\bottomrule
+\end{tabularx}\end{table}
+The simple rule is ``the sensor's usual \pmtf{} at that hour of the day''. The model beats it at every sensor: it learned real patterns. It cannot, however, guess a month it has never seen (learning before 24 October and guessing the rest: about 0\,\% better) --- that is the predictor's job, which also knows the air right now.
+
+\subsection{Step 3 --- weighing each factor}
+For every hour: \textbf{ordinary level + one push per factor = the model's answer}. The pushes are \textbf{Shapley values}~[2,3], the fair split from game theory:
+\begin{itemize}[leftmargin=*]
+\item ``Switching a factor off'' = giving the model ordinary values for it (taken from 40 ordinary hours of the same sensor) and averaging the answers.
+\item Switching factors on one at a time gives credit that depends on the \emph{order}. Example: Hijjawi's ordinary level 15; night alone gives 18, south-east wind alone 16, both together 30. Night first: night $+3$, wind $+12$. Wind first: wind $+1$, night $+14$. The fair answer averages both orders: night $+8.5$, wind $+6.5$, together exactly $+15$.
+\item With six factors there are 720 orders but only 64 on/off combinations; the model is asked once per combination. The pushes always add up exactly to the model's answer (checked for every hour).
+\end{itemize}
+A real example --- Hijjawi, 14 November 22:00, real \pmtf{} 57.9, model 53.8: ordinary 19.5; season (a dirty week) $+50\,\%$, calm air $+45\,\%$, 22:00 $+40\,\%$, south wind $+31\,\%$, humidity $+16\,\%$, temperature $-6\,\%$; together $+176\,\% \Rightarrow 19.5\times2.76 = 53.8$.
+
+\begin{table}[H]\centering\small
+\caption{How much each factor moves \pmtf{} at each sensor: the average size of its push, in \% of the sensor's ordinary level. \basis{Modelled}}
+\begin{tabularx}{\linewidth}{@{}X r r r r r r@{}}\toprule
+Sensor & Season & Wind speed & Time of day & Humidity & Wind dir. & Temperature \\\midrule
+ANNU Hijjawi & 20\,\% & \textbf{13\,\%} & 8\,\% & 5\,\% & 7\,\% & 4\,\% \\
+Beit Iba & 23\,\% & \textbf{15\,\%} & 10\,\% & 8\,\% & 6\,\% & 5\,\% \\
+Tulkarem Municipality & 24\,\% & 13\,\% & 11\,\% & \textbf{13\,\%} & \textbf{11\,\%} & 6\,\% \\
+Anabta & 20\,\% & 9\,\% & 8\,\% & 8\,\% & 8\,\% & 4\,\% \\
+Ya'bad & 23\,\% & 7\,\% & 4\,\% & \textbf{13\,\%} & 4\,\% & 6\,\% \\\bottomrule
+\end{tabularx}\end{table}
+``Season'' is the largest everywhere, but in practice it means ``which week it was'': the week of 19 October was $+17$ to $+38\,\%$ at every sensor, late September $-20$ to $-26\,\%$. These are regional dirty and clean weeks, which is why the predictor replaces season with ``the last few days''.
+
+\subsection{Step 4 --- the pattern cards}
+One card per sensor (\texttt{results/pattern\_cards/}, a \texttt{.json} for the predictor and the app and a \texttt{.txt} for people): its data, the weight of each factor (all hours, day, night), the push for every range of every factor, and the short version below. Ranges with fewer than 30 hours are marked and kept out of the short version --- for example Hijjawi's south-south-east ($+23\,\%$, only 14 hours).
+
+\begin{table}[H]\centering\small
+\caption{The pattern cards, short version (push in \% of the ordinary level). \basis{Modelled}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.2cm} r r r@{}}\toprule
+Sensor & Dirty winds & Clean winds & Still air & Strong wind & Very damp \\\midrule
+ANNU Hijjawi & SSW $+23$, SE $+14$ & N $-14$, NW $-13$ & $+24$ & $-23$ & $+8$ \\
+Beit Iba & SE, SSE, S $+10$ & NW $-7$ & $+23$ & $-15$ & $+22$ \\
+Tulkarem Mun. & ESE $+16$, SE $+8$ & NNW $-13$, NW $-12$ & $+8$ & $-25$ & $+38$ \\
+Anabta & ESE $+11$ & NNW $-10$ & $+6$ & $-20$ & $+21$ \\
+Ya'bad & SE $+7$ (weak) & NW $-6$ & $+6$ & $-13$ & $+35$ \\\bottomrule
+\end{tabularx}\end{table}
+Dirtiest hours: Hijjawi and Beit Iba late evening (22:00--00:00, Beit Iba up to $+22\,\%$); Tulkarem Municipality a morning peak at 08:00--09:00 ($+23$ to $+28\,\%$). Cleanest: late morning (09:00--11:00).
+
+\subsection{Step 5 --- is each factor real?}
+Two tests, each used where it fits:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Luck test} (wind direction, wind speed, humidity, temperature): slide the factor's record by whole days against the \pmtf{}, so it keeps its own rhythm but no longer matches; relearn; reweigh; ten times. A real factor must clearly beat every scrambled version (at least 1.5 times $\Rightarrow$ real; less $\Rightarrow$ weak; not at all $\Rightarrow$ not shown). It cannot judge time of day or season: sliding a clock or a calendar only \emph{relabels} it (every 03:00 becomes 15:00, consistently), so nothing is broken.
+\item \textbf{Drop-one-factor test} (time of day, season): learn again without the factor and guess the hidden days. If the model clearly misses more without it (even the low end of its 90\,\% range, from resampling the hidden days, is above zero), it is real.
+\end{itemize}
+\begin{table}[H]\centering\small
+\caption{Is each factor's effect proven? (``$\times$'' = how many times bigger than chance.) \basis{Measured}}
+\begin{tabularx}{\linewidth}{@{}X c c c c c@{}}\toprule
+Factor & Hijjawi & Beit Iba & Tulkarem M. & Anabta & Ya'bad \\\midrule
+Wind speed & real 4.7$\times$ & real 6.0$\times$ & real 5.1$\times$ & real 5.3$\times$ & real 3.5$\times$ \\
+Wind direction & real 2.8$\times$ & weak 1.2$\times$ & real 1.6$\times$ & real 1.7$\times$ & not shown \\
+Humidity & real 1.7$\times$ & weak 1.3$\times$ & real 3.5$\times$ & real 2.5$\times$ & real 3.1$\times$ \\
+Time of day & real & real & real & real & not proven \\
+Season & real & not proven & real & not proven & not proven \\
+Temperature & not shown & not shown & not shown & not shown & not shown \\\bottomrule
+\end{tabularx}\end{table}
+Wind speed is the clearest factor everywhere. Ya'bad's wind direction effect is too small ($\pm5\,\%$) to tell from chance. Temperature adds nothing beyond time of day and season. Season is proven where data starts on 1 September; the later sensors have too few weeks. Wind and humidity also \emph{overlap} with night and the week (calm air comes on damp nights), so a model without them loses little --- they stay real and stay in the model.
+
+\section{Levels and the warning line}
+The US EPA Air Quality Index levels for \pmtf{} (2024)~[6], rounded to whole numbers: Good 0--9; Moderate 9--35; \textbf{Unhealthy for Sensitive Groups 35--55}; Unhealthy 55--125; Very Unhealthy 125--225; Hazardous 225+ (each level starts at its number). \textbf{Notifications start at 35}, judged hour by hour (the EPA defines the levels on 24-hour averages; a warning is about the next hours).
+
+\begin{table}[H]\centering\small
+\caption{Hours at 35\ugm{} or more, five sensors, each from its first day (hourly averages). \basis{Measured}}
+\begin{tabularx}{\linewidth}{@{}X r r r r@{}}\toprule
+Sensor & Orange hours & Separate spells & At night & Oct + Nov share \\\midrule
+ANNU Hijjawi & 210 & 55 & 95\,\% & 83\,\% \\
+Beit Iba & 101 & 27 & 92\,\% & 94\,\% \\
+Tulkarem Municipality & 58 & 24 & 97\,\% & 88\,\% \\
+Anabta & 49 & 16 & 94\,\% & 100\,\% \\
+Ya'bad & 33 & 9 & 91\,\% & 100\,\% \\\bottomrule
+\end{tabularx}\end{table}
+
+\section{The predictor}
+\subsection{What it reads and what it answers}
+One predictor for the five sensors, with the sensor as an input. For each sensor and moment it reads: \pmtf{} now; the same as comparisons with usual (now vs the last 3 days and 24 hours, now vs 1 and 3 hours ago, the other sensors vs their usual) so that a dirtier month than any it learned from still looks familiar; \textbf{the sensor's card applied to the target hour} (the pattern finder's pushes for time of day, wind direction, wind speed and humidity); the daily rhythm (how this sensor usually changes between now and then, and the simple rule's guess). It answers: the expected \pmtf{} in 3 hours (and the rise from now), the chance of 35+, and a warning: \textbf{warn when the expected \pmtf{} is above a line chosen on the learning days} (about 31--33\ugm).
+
+\subsection{How it was improved}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Honest chances}: the raw chances were far too low (orange is rare), so they are mapped to how often it really was orange on the learning days (isotonic calibration~[5]).
+\item \textbf{Warn from the expected \pmtf}: the rise part was the strong one; this beat warning from the chance.
+\item \textbf{Compared with usual}: fixed numbers (``the last 3 days averaged 15'') were replaced by comparisons, because November was dirtier than anything the model had learned from.
+\item \textbf{The daily rhythm as an input}: the simple rule beat the predictor, so the predictor now starts from that rule's guess and only has to improve on it.
+\end{enumerate}
+Also tried: all 14 sensors (more orange examples) and each sensor from its first day (summer added). Both landed at the same weekly-test score (0.42); the plan keeps the five main sensors from their first day.
+
+\subsection{Three honest tests}
+\begin{itemize}[leftmargin=*]
+\item \textbf{a. 21 hidden days}: the pattern finder is retrained without them first, so nothing from the test days reaches the predictor.
+\item \textbf{b. last weeks}: learn once before 9 November, guess 9--26 November without updating (harsher than real use).
+\item \textbf{c. weekly retrain}: copies real use --- for every week from 26 October, learn from everything before it, then guess it.
+\end{itemize}
+\begin{table}[H]\centering\small
+\caption{Warning 3 hours ahead of an orange hour, five sensors together (F1, the main score). \basis{Measured on unseen moments}}
+\begin{tabularx}{\linewidth}{@{}X c c c@{}}\toprule
+Test & Predictor & Stays as now & \textbf{Now + daily rhythm} \\\midrule
+a. 21 hidden days & 0.44 & 0.46 & \textbf{0.51} \\
+b. last weeks (learned once) & 0.35 & 0.46 & \textbf{0.50} \\
+c. weekly retrain (like real use) & 0.42 & 0.43 & \textbf{0.48} \\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Per sensor, weekly-retrain test. \basis{Measured on unseen weeks}}
+\begin{tabularx}{\linewidth}{@{}X r c c c c c@{}}\toprule
+ & & \multicolumn{4}{c}{Now + daily rhythm} & Predictor \\\cmidrule(lr){3-6}\cmidrule(l){7-7}
+Sensor & Orange & Caught & Right & F1 & Early right & F1 \\\midrule
+Ya'bad & 19 & 68\,\% & 50\,\% & \textbf{0.58} & 40\,\% & 0.51 \\
+ANNU Hijjawi & 115 & 56\,\% & 54\,\% & \textbf{0.55} & 41\,\% & 0.51 \\
+Anabta & 31 & 55\,\% & 39\,\% & 0.45 & 18\,\% & 0.36 \\
+Beit Iba & 59 & 51\,\% & 35\,\% & 0.42 & 31\,\% & 0.34 \\
+Tulkarem Municipality & 31 & 45\,\% & 29\,\% & 0.35 & 21\,\% & 0.32 \\\midrule
+All five & 255 & 54\,\% & 43\,\% & 0.48 & 29\,\% & 0.42 \\\bottomrule
+\end{tabularx}\end{table}
+\textbf{In plain words}: out of 10 times the air turned orange, the simple rule warned about 5--6 beforehand; out of 10 warnings, about 4--5 were right. Orange happens in about 4 of every 100 hours, so a random warning would be right about 4\,\% of the time --- these are about 10 times better. \textbf{Early warnings} (sent while the air was still not orange) were right about 3 times in 10 (Hijjawi and Ya'bad about 4 in 10). The predictor guesses the \pmtf{} number better than ``stays as now'' (average miss 5.6 vs 6.7\ugm) and catches about 3 in 10 spells before they start, but its yes/no warning is not yet better than the simple rule, and its chances are still not honest enough to show to people. The main reason is the amount of history: about three months, a few hundred orange hours, almost all in two months.
+
+\subsection{Does seeing inside the hour help? (15 and 30 minutes)}
+The same weekly test with a new moment every 60, 30 or 15 minutes (the answer is still ``will the hour ending 3 hours from now average 35+''), scored both on the hour (one decision per hour, a fair comparison) and at every step (as it would run live).
+\begin{table}[H]\centering\small
+\caption{F1, five sensors together, weekly-retrain test. \basis{Measured on unseen weeks}}
+\begin{tabularx}{\linewidth}{@{}X c c c c@{}}\toprule
+Step & Predictor & Stays as now & \textbf{Now + daily rhythm} & Early warnings right (rule) \\\midrule
+every 60 min & 0.44 & 0.44 & 0.48 & 27\,\% \\
+every 30 min & 0.45 & 0.44 & 0.49 & 29\,\% \\
+every 15 min & 0.43 & 0.44 & \textbf{0.50} & \textbf{31\,\%} \\\bottomrule
+\end{tabularx}\end{table}
+Finer steps do not help the predictor: 15-minute readings are noisier and do not add new dirty nights to learn from. They help the simple rule a little when it is updated every 15 minutes (F1 0.48 $\rightarrow$ 0.50, early warnings right 27 $\rightarrow$ 31\,\%), most at Anabta (0.47 $\rightarrow$ 0.53) and Tulkarem Municipality (0.34 $\rightarrow$ 0.40).
+
+\section{Recommendation}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Notify with the simple rule now} (``\pmtf{} now, adjusted by the usual daily rhythm''), at 35\ugm{} and above, three hours ahead --- it won every test.
+\item \textbf{Explain with the cards}: the reason in each message comes from the sensor's card (for example ``calm air, south-west wind'').
+\item \textbf{Two kinds of message}: ``unhealthy air now, expected to continue'' (usually right) and ``air \emph{may} become unhealthy around 22:00'' for early warnings (about 3--4 in 10 right). Early warnings are worth sending at Hijjawi and Ya'bad; at Tulkarem Municipality and Anabta only the first kind for now. Few, rounded numbers in the message (chance and rise to the nearest 10\,\%, at most two reasons), in English and Arabic.
+\item \textbf{Keep the predictor learning in the background}, retrained weekly; it takes over once it beats the simple rule in the weekly test.
+\item \textbf{Update the rule every 15 minutes} with the latest reading (the answer stays ``the hourly average 3 hours ahead''): a small but consistent gain, at no cost.
+\end{enumerate}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Short history}: about three months, one season; unhealthy hours almost only in October--November.
+\item \textbf{Modelled weather}: wind, humidity and temperature come from Open-Meteo, not from the sensors; the tests used the weather that happened as a stand-in for the forecast (a little kinder than a real forecast).
+\item \textbf{Humidity}: part of the damp-air effect may be water swelling particles inside the sensor; a correction needs the sensor model.
+\item \textbf{Hour by hour}: scores count hours; a real notification covers a whole spell, so people would see fewer false alarms than the per-hour counts suggest.
+\end{itemize}
+
+\section{How to run it}
+From \texttt{Documents\textbackslash AirAware\_Wind\_Warning}:
+\begin{itemize}[leftmargin=*]\small
+\item \texttt{python run.py pattern-finder} --- steps 1--5, the cards (\texttt{results/pattern\_*}, \texttt{results/pattern\_cards/})
+\item \texttt{python run.py predictor-test} --- the predictor's three tests (\texttt{results/predictor\_test.csv})
+\item \texttt{python run.py fine-test} --- the 60/30/15-minute weekly test (\texttt{results/fine\_test.csv})
+\item \texttt{checks/*.py} --- the plain data checks (wind, humidity, speed, levels), each writing an Excel file
+\end{itemize}
+Code: \texttt{core/factors.py} (the hourly table), \texttt{model/pattern\_finder.py} (learning and weighing), \texttt{model/pattern\_cards.py} (the cards), \texttt{core/predictor\_table.py} and \texttt{model/predictor.py} (the predictor), \texttt{core/fine\_table.py} (the 15/30-minute version), settings in \texttt{config.py}.
+
+\section*{References}
+\begin{enumerate}[label={[\arabic*]},leftmargin=*,itemsep=3pt]\small
+\item J. H. Friedman, ``Greedy function approximation: a gradient boosting machine,'' \textit{Annals of Statistics}, vol.~29, no.~5, pp.~1189--1232, 2001.
+\item L. S. Shapley, ``A value for n-person games,'' in \textit{Contributions to the Theory of Games II}, Princeton University Press, 1953, pp.~307--317.
+\item S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' \textit{Advances in Neural Information Processing Systems 30}, 2017.
+\item L. L. Ashbaugh, W. C. Malm and W. Z. Sadeh, ``A residence time probability analysis of sulfur concentrations at Grand Canyon National Park,'' \textit{Atmospheric Environment}, vol.~19, no.~8, pp.~1263--1270, 1985.
+\item B. Zadrozny and C. Elkan, ``Transforming classifier scores into accurate multiclass probability estimates,'' \textit{Proc. KDD}, 2002.
+\item U.S. Environmental Protection Agency, \textit{Technical Assistance Document for the Reporting of Daily Air Quality --- the Air Quality Index (AQI)}, 2024.
+\item K. K. Barkjohn, B. Gantt and A. L. Clements, ``Development and application of a United States-wide correction for PM2.5 data collected with the PurpleAir sensor,'' \textit{Atmospheric Measurement Techniques}, vol.~14, pp.~4617--4637, 2021.
+\item L. R. Crilley et al., ``Evaluation of a low-cost optical particle counter (Alphasense OPC-N2) for ambient air monitoring,'' \textit{Atmospheric Measurement Techniques}, vol.~11, pp.~709--720, 2018.
+\end{enumerate}
+\end{document}

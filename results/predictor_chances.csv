@@ -1,0 +1,19 @@
+﻿test,chance range,moments,really orange %
+a. 21 hidden days,0%-5%,1872,2.0
+a. 21 hidden days,5%-15%,206,15.0
+a. 21 hidden days,15%-30%,61,38.0
+a. 21 hidden days,30%-50%,11,27.0
+a. 21 hidden days,50%-70%,40,35.0
+a. 21 hidden days,70%-101%,2,50.0
+b. last weeks,0%-5%,1580,2.0
+b. last weeks,5%-15%,299,20.0
+b. last weeks,15%-30%,59,34.0
+b. last weeks,30%-50%,17,53.0
+b. last weeks,50%-70%,3,67.0
+b. last weeks,70%-101%,23,87.0
+c. weekly retrain,0%-5%,2693,2.0
+c. weekly retrain,5%-15%,402,15.0
+c. weekly retrain,15%-30%,125,26.0
+c. weekly retrain,30%-50%,108,25.0
+c. weekly retrain,50%-70%,138,22.0
+c. weekly retrain,70%-101%,101,58.0

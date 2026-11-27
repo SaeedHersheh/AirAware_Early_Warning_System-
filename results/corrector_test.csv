@@ -1,0 +1,43 @@
+﻿test,method,sensor,orange moments,caught %,right %,F1,false alarms/week,new orange caught %,early warnings,early warnings right %
+1. dirty nights,corrector,ALL 14,158,31,41,0.35,1.8,16,37,43.0
+1. dirty nights,corrector,MAIN 5,95,36,41,0.38,2.8,20,29,45.0
+1. dirty nights,corrector,ANNU Hijjawi,47,28,41,0.33,4.6,18,9,67.0
+1. dirty nights,corrector,Beit Iba,21,43,33,0.38,5.9,25,12,33.0
+1. dirty nights,corrector,Tulkarem Municipality,9,56,62,0.59,0.6,33,4,50.0
+1. dirty nights,corrector,Anabta Municipality,11,45,42,0.43,3.2,25,4,25.0
+1. dirty nights,corrector,Ya'bad Municipality,7,29,67,0.4,0.4,0,0,
+1. dirty nights,formula alone,ALL 14,158,37,32,0.35,3.1,16,69,23.0
+1. dirty nights,formula alone,MAIN 5,95,40,32,0.36,4.8,17,47,23.0
+1. dirty nights,formula alone,ANNU Hijjawi,47,30,29,0.29,8.4,12,13,31.0
+1. dirty nights,formula alone,Beit Iba,21,43,30,0.35,6.9,25,14,29.0
+1. dirty nights,formula alone,Tulkarem Municipality,9,67,33,0.44,2.4,50,13,23.0
+1. dirty nights,formula alone,Anabta Municipality,11,55,40,0.46,4.1,0,5,0.0
+1. dirty nights,formula alone,Ya'bad Municipality,7,43,43,0.43,1.6,0,2,0.0
+1. dirty nights,stays as now,ALL 14,158,35,35,0.35,2.5,0,0,
+1. dirty nights,stays as now,MAIN 5,95,33,33,0.33,3.8,0,0,
+1. dirty nights,stays as now,ANNU Hijjawi,47,28,27,0.27,8.6,0,0,
+1. dirty nights,stays as now,Beit Iba,21,24,24,0.24,5.3,0,0,
+1. dirty nights,stays as now,Tulkarem Municipality,9,33,50,0.4,0.6,0,0,
+1. dirty nights,stays as now,Anabta Municipality,11,64,58,0.61,2.3,0,0,
+1. dirty nights,stays as now,Ya'bad Municipality,7,43,43,0.43,1.6,0,0,
+2. weekly,corrector,ALL 14,327,39,47,0.43,3.3,15,109,25.0
+2. weekly,corrector,MAIN 5,255,42,45,0.43,6.2,17,97,25.0
+2. weekly,corrector,ANNU Hijjawi,115,46,54,0.5,10.4,14,30,27.0
+2. weekly,corrector,Beit Iba,59,37,37,0.37,8.8,23,33,27.0
+2. weekly,corrector,Tulkarem Municipality,31,32,30,0.31,5.6,19,20,20.0
+2. weekly,corrector,Anabta Municipality,31,48,43,0.45,4.8,12,12,17.0
+2. weekly,corrector,Ya'bad Municipality,19,37,58,0.45,1.2,10,2,50.0
+2. weekly,formula alone,ALL 14,327,53,42,0.47,5.4,20,142,25.0
+2. weekly,formula alone,MAIN 5,255,54,43,0.48,8.6,21,105,29.0
+2. weekly,formula alone,ANNU Hijjawi,115,56,54,0.55,12.5,12,17,41.0
+2. weekly,formula alone,Beit Iba,59,51,35,0.42,12.7,28,36,31.0
+2. weekly,formula alone,Tulkarem Municipality,31,42,28,0.34,8.0,24,25,20.0
+2. weekly,formula alone,Anabta Municipality,31,55,39,0.45,6.5,18,17,18.0
+2. weekly,formula alone,Ya'bad Municipality,19,68,50,0.58,3.0,40,10,40.0
+2. weekly,stays as now,ALL 14,327,44,44,0.44,4.2,0,0,
+2. weekly,stays as now,MAIN 5,255,43,42,0.43,7.0,0,0,
+2. weekly,stays as now,ANNU Hijjawi,115,50,48,0.49,14.1,0,0,
+2. weekly,stays as now,Beit Iba,59,34,33,0.34,9.3,0,0,
+2. weekly,stays as now,Tulkarem Municipality,31,32,34,0.33,4.6,0,0,
+2. weekly,stays as now,Anabta Municipality,31,45,41,0.43,4.8,0,0,
+2. weekly,stays as now,Ya'bad Municipality,19,47,50,0.49,2.1,0,0,

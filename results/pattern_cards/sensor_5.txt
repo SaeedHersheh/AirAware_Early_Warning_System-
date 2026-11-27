@@ -1,0 +1,17 @@
+Sensor 5 - ANNU Hijjawi (Nablus)
+  data: 2066 hours, 01 Sep 2026 to 26 Nov 2026; average PM2.5 18.2 ug/m3, ordinary level 19.5 ug/m3
+  heaviest on:   season, wind speed, time of day
+  dirty winds:   SSW +23%, SE +14%, SW +6%
+  clean winds:   N -14%, NNW -13%, NW -13%
+  still air:     +24%      strong wind (5+ m/s): -23%
+  very damp:     +8%      dry (under 40 %):     -13%
+  dirtiest hours: 23:00 +9%, 00:00 +8%, 22:00 +7%
+  cleanest hours: 10:00 -17%, 09:00 -16%, 11:00 -16%
+  how much each factor moves PM2.5 here (average push, share of all pushing):
+    time of day       7.9% (14% share)   day  12.9%   night   5.0%   [real]
+    season           19.6% (34% share)   day  15.7%   night  22.0%   [real]
+    wind direction    7.4% (13% share)   day   7.1%   night   7.5%   [real, 2.8x chance; overlaps with others]
+    wind speed       12.7% (22% share)   day  14.5%   night  11.6%   [real, 4.7x chance; overlaps with others]
+    humidity          5.3% ( 9% share)   day   7.2%   night   4.1%   [real, 1.7x chance; overlaps with others]
+    temperature       4.1% ( 7% share)   day   3.4%   night   4.5%   [not shown, 0.5x chance; overlaps with others]
+  [real / weak / not shown / not proven] = is this factor's effect proven at this sensor (step 5); 'overlaps' = real, but night, humidity or the week partly tell the same thing

@@ -1,0 +1,15 @@
+﻿sensor_id,station,city,neighbours,hours,sources within 3 km,nearest source km,high share (all),night slow hours,from sources,raised/high from sources,raised/high otherwise,test hours,test high hours,model high caught,model red right,model spells warned,model F1,as-now high caught,as-now F1,F1 gain,top importance,note
+1,Tulkarem Municipality,Tulkarem,4,2749,1,0.51,0.03,922,53,0.09,0.19,757.0,19.0,0%,0%,6/94,0.0,5%,0.05,-0.05,ratio_now,
+2,ANNU New Campus,Nablus,6,2667,8,0.69,0.0,856,853,0.01,,,,,,,,,,,,too little data to train/test
+3,PTUK (Kadoorie),Tulkarem,4,1114,1,0.52,0.01,159,99,0.0,0.03,,,,,,,,,,,too little data to train/test
+4,ANNU Old Campus,Nablus,6,2619,6,1.2,0.0,818,617,0.01,0.02,,,,,,,,,,,too little data to train/test
+5,ANNU Hijjawi,Nablus,6,2487,18,0.54,0.15,600,278,0.89,0.61,792.0,250.0,83%,72%,88/112,0.77,65%,0.65,0.12,speed,
+6,Kufr Soor,Tulkarem,4,1608,2,2.3,0.0,455,120,0.03,0.07,,,,,,,,,,,too little data to train/test
+7,Attil Municipality,Tulkarem,4,1999,5,0.75,0.04,694,272,0.35,0.22,757.0,40.0,32%,23%,17/132,0.27,2%,0.03,0.24,ratio_now,
+8,Nablus Municipality,Nablus,6,168,4,0.26,0.04,5,5,,,,,,,,,,,,,too little data to train/test
+9,ANNU Nassaryeh,Nablus,6,1911,0,,0.05,350,0,,,781.0,76.0,43%,25%,39/108,0.32,26%,0.26,0.06,ratio_now,
+10,Beit Iba,Nablus,6,1886,7,1.02,0.12,881,830,0.59,0.69,792.0,138.0,73%,36%,99/125,0.49,40%,0.4,0.09,ratio_now,
+11,Ya'bad Municipality,Jenin,1,860,3,1.18,0.02,434,123,0.3,0.1,,,,,,,,,,,too little data to train/test
+12,Anza's council,Jenin,1,855,0,,0.01,436,0,,,,,,,,,,,,,too little data to train/test
+13,Anabta Municipality,Tulkarem,4,1341,3,0.36,0.04,531,434,0.31,0.39,,,,,,,,,,,too little data to train/test
+14,Al Najah hospital,Nablus,6,1087,6,1.14,0.0,502,439,0.0,0.0,,,,,,,,,,,too little data to train/test

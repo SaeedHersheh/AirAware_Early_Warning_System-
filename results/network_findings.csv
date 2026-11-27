@@ -1,0 +1,17 @@
+﻿sensor_id,station,city,wind from,hours,paired hours,x other winds,excess ug/m3,raised share,usual share,q,also seen at (<= 15 km),"EQA sites that way (reference, <= 3 km)"
+1,Tulkarem Municipality,Tulkarem,SE,964,919,1.31,4.6,0.3,0.26,0.016,Anabta Municipality,none listed
+1,Tulkarem Municipality,Tulkarem,ESE,878,818,1.18,2.5,0.31,0.26,0.016,Anabta Municipality,none listed
+5,ANNU Hijjawi,Nablus,SSE,38,38,1.89,16.3,0.84,0.28,0.008,Beit Iba,Quarry / mining 0.5 km; Manufacturing x8 (0.7-1.0 km); Stone & Marble workshop 0.7 km
+5,ANNU Hijjawi,Nablus,S,35,35,1.57,10.0,0.83,0.28,0.008,Beit Iba,Quarry / mining 0.5 km; Manufacturing x9 (0.7-1.0 km); Water / sewage / waste 0.7 km; Oil Factory 0.8 km
+5,ANNU Hijjawi,Nablus,SSW,87,87,1.26,4.4,0.55,0.28,0.008,Beit Iba,Quarry / mining 0.5 km; Manufacturing x8 (0.7-1.0 km); Water / sewage / waste 0.7 km; Oil Factory 0.8 km
+5,ANNU Hijjawi,Nablus,NE,40,40,1.28,4.3,0.53,0.28,0.008,only here,Energy 1.4 km; Dump / landfill x2 (2.1-2.7 km); Water / sewage / waste 2.2 km; Solid waste x2 (2.6 km)
+10,Beit Iba,Nablus,S,171,171,1.36,6.6,0.44,0.29,0.016,"ANNU Hijjawi, Anza's council",Dump / landfill 1.0 km
+10,Beit Iba,Nablus,SSE,247,247,1.32,5.4,0.38,0.29,0.016,"ANNU Hijjawi, Anza's council, Anabta Municipality",Manufacturing x2 (1.9 km); Water / sewage / waste 2.5 km
+11,Ya'bad Municipality,Jenin,WNW,225,225,1.22,3.2,0.4,0.3,0.016,Anza's council,none listed
+11,Ya'bad Municipality,Jenin,SSW,305,305,1.16,2.9,0.42,0.3,0.016,Anza's council,none listed
+12,Anza's council,Jenin,SSW,124,124,1.38,5.2,0.46,0.35,0.009,"Beit Iba, Ya'bad Municipality",none listed
+12,Anza's council,Jenin,WNW,147,147,1.23,3.5,0.52,0.35,0.009,"Ya'bad Municipality, Anabta Municipality, Al Najah hospital",none listed
+12,Anza's council,Jenin,S,107,107,1.17,3.0,0.37,0.35,0.009,"Beit Iba, Ya'bad Municipality",none listed
+13,Anabta Municipality,Tulkarem,SE,248,248,1.2,3.2,0.45,0.33,0.016,"Tulkarem Municipality, Beit Iba",Industrial zone 0.4 km
+13,Anabta Municipality,Tulkarem,WNW,237,237,1.24,3.0,0.42,0.33,0.016,"Anza's council, Al Najah hospital",Water / sewage / waste 2.8 km; Dump / landfill 2.9 km
+14,Al Najah hospital,Nablus,WNW,187,187,1.25,2.6,0.34,0.21,0.028,"Anza's council, Anabta Municipality",Water / sewage / waste 1.8 km

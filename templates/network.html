@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirAware Network Model</title>
+<style>
+:root{--bg:#faf9f5;--card:#fff;--ink:#1f1e1d;--muted:#6b6a64;--line:#e1e0d9;--soft:#efeee8;
+--ok:#1baf7a;--okbg:rgba(27,175,122,.12);--warn:#b87800;--warnbg:rgba(237,161,0,.18);--bad:#d63b3a;--badbg:rgba(227,73,72,.14);
+--rose:#b9b7ad;--src:#2a78d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1a19;--card:#232321;--ink:#ecebe6;--muted:#a3a29b;--line:#34342f;--soft:#2b2b28;
+--ok:#2cc48c;--okbg:rgba(44,196,140,.15);--warn:#e2a52a;--warnbg:rgba(226,165,42,.18);--bad:#ef6b6a;--badbg:rgba(239,107,106,.16);--rose:#5d5c55;--src:#5b9de8}}
+:root[data-theme="dark"]{--bg:#1a1a19;--card:#232321;--ink:#ecebe6;--muted:#a3a29b;--line:#34342f;--soft:#2b2b28;
+--ok:#2cc48c;--okbg:rgba(44,196,140,.15);--warn:#e2a52a;--warnbg:rgba(226,165,42,.18);--bad:#ef6b6a;--badbg:rgba(239,107,106,.16);--rose:#5d5c55;--src:#5b9de8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:26px;font-weight:600;margin:0}
+h2{font-size:20px;font-weight:600;margin:36px 0 4px}
+h3{font-size:16px;font-weight:600;margin:0}
+.muted{color:var(--muted);font-size:14px}
+.lead{max-width:760px;margin:6px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.sensor{display:flex;flex-direction:column;gap:8px}
+.sensor .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.find{font-size:14px;border-left:3px solid var(--bad);padding:2px 0 2px 10px;margin:4px 0}
+.find b{color:var(--bad)}
+.calm{font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding:2px 0 2px 10px}
+.chip{display:inline-block;min-width:64px;text-align:center;font-weight:600;padding:4px 8px;border-radius:8px;font-size:13px}
+.l0{background:var(--okbg);color:var(--ok)}.l1{background:var(--warnbg);color:var(--warn)}.l2{background:var(--badbg);color:var(--bad)}
+.off{background:var(--soft);color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:13px}
+td small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);margin-top:10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:6px}
+.how li{margin:6px 0}
+.good{color:var(--ok);font-weight:600}.poor{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>AirAware network model</h1>
+<div class="muted" id="made"></div>
+<p class="lead">One model for every sensor, in two parts. <b>Part 1</b> finds, at each sensor, which winds bring dirtier air than the other winds at the same time of day and in the same weeks. <b>Part 2</b> warns up to 6 hours ahead from the air now, what the rest of the network is doing, that pattern and the wind forecast.</p>
+
+<h2>Part 1 · Which winds bring dirtier air</h2>
+<p class="muted lead" id="p1how"></p>
+<div class="grid" id="roses"></div>
+<div class="legend">
+  <span><span class="dot" style="background:var(--bad)"></span>wind direction clearly dirtier than normal (passed the luck test)</span>
+  <span><span class="dot" style="background:var(--rose)"></span>other directions</span>
+  <span><span class="dot" style="background:var(--src)"></span>EQA site within 3 km, for reference only (closer to the middle = closer)</span>
+  <span>rings = +5, +10, +15, +20 µg/m³ more than other winds; dashed = +2</span>
+</div>
+
+<h2>Part 2 · Warnings for the next 6 hours</h2>
+<p class="muted lead">Each sensor compared with its own normal for that hour. The small number is the chance of <b>High</b>.</p>
+<div class="card tablewrap"><table id="live"></table></div>
+
+<h2>How good it is</h2>
+<p class="muted lead">Tested on weeks the model never saw, three hours ahead, against simply assuming "it will stay as it is now".</p>
+<div class="card tablewrap"><table id="test"></table></div>
+<p class="muted lead" style="margin-top:18px">And on sensors it never saw at all: trained on all the other sensors, then tested on this one without any pattern (a new sensor has no wind history yet).</p>
+<div class="card tablewrap"><table id="unseen"></table></div>
+
+<h2>How it works</h2>
+<div class="card how"><ul>
+<li><b>Normal</b> is the sensor's own median PM2.5 at the same hour of the day over the previous 14 days. <b>Raised</b> = at least 1.3 times and 3 µg/m³ above it, <b>High</b> = at least 2 times and 8 µg/m³. Sensors are not compared with each other, because many have no neighbour that breathes the same air.</li>
+<li><b>Part 1</b> follows the Conditional Probability Function used in air-quality research: for each of 16 wind directions (each counting the wind within ±22.5°, because the wind is modelled, not measured at the sensor), was PM2.5 higher than with the other winds, comparing only hours in the same 3-hour block of the day and the same half-month (so night is compared with night, and November with November)? To check it is not luck, the wind record is slid against the pollution record by whole days hundreds of times; a direction only counts if luck almost never did as well (false discovery rate under 5%) and it is at least 2 µg/m³ higher. A pattern also seen at another sensor within 15 km is marked as shared; that does not prove it is regional, the other sensor may simply be upwind.</li>
+<li><b>EQA sites</b> within 3 km that way are shown for reference only. They are not used to find the pattern and are not inputs to the model.</li>
+<li><b>Part 2</b> is one pair of random forests for the whole network. It does not get the raw wind direction (the dirty direction differs from sensor to sensor). It gets, for the forecast wind, how much dirtier this wind is than others at this sensor (Part 1); plus the air now, how far above normal the whole network and its own city are now, wind speed, time of day, humidity and temperature.</li>
+<li><b>Wind</b> comes from Open-Meteo's forecast at each sensor, so it can be a little off.</li>
+</ul></div>
+</main>
+<script>
+const SENSORS={{SENSORS}}, META={{META}}, TEST={{TEST}}, UNSEEN={{UNSEEN}};
+const LV=["Normal","Raised","High"];
+const DIRS=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("made").textContent=`Latest reading ${META.now} · page made ${META.made}`;
+$("p1how").textContent=`Each compass shows, for 16 wind directions, how much higher PM2.5 was with that wind than with other winds at the same time of day and in the same weeks. Red slices are clearly worse and passed a luck test (${META.shifts} shuffles).`;
+
+function rose(s){
+  const R=78,c=95,pt=(deg,r)=>{const a=(deg-90)*Math.PI/180;return[c+r*Math.cos(a),c+r*Math.sin(a)]};
+  let out=`<svg viewBox="0 0 190 190" width="190" height="190" role="img" aria-label="wind pattern at ${esc(s.name)}">`;
+  [.25,.5,.75,1].forEach(f=>out+=`<circle cx="${c}" cy="${c}" r="${R*f}" fill="none" stroke="var(--line)"/>`);
+  s.rose.forEach((d,k)=>{ if(d.excess==null) return;
+    const r=Math.max(2,R*Math.min(Math.max(d.excess,0),20)/20),a0=k*22.5-10,a1=k*22.5+10,[x0,y0]=pt(a0,r),[x1,y1]=pt(a1,r);
+    out+=`<path d="M${c} ${c} L${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1} Z" fill="${d.clear?"var(--bad)":"var(--rose)"}" opacity="${d.clear?.9:.75}"><title>from ${DIRS[k]}: ${d.excess>=0?"+":""}${d.excess} µg/m³ (${d.x}x other winds), ${d.hours} hours compared</title></path>`;});
+  out+=`<circle cx="${c}" cy="${c}" r="${R*2/20}" fill="none" stroke="var(--ink)" stroke-dasharray="3 3" opacity=".6"/>`;
+  s.sources.forEach(p=>{const [x,y]=pt(p.from,R*p.km/3);out+=`<circle cx="${x}" cy="${y}" r="3.2" fill="var(--src)" stroke="var(--card)"><title>${esc(p.type)}, ${p.km} km</title></circle>`;});
+  [["N",0],["E",90],["S",180],["W",270]].forEach(([t,d])=>{const [x,y]=pt(d,R+11);out+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="var(--muted)">${t}</text>`;});
+  return out+`</svg>`;
+}
+const order=[...SENSORS].sort((a,b)=>(b.findings.length?Math.max(...b.findings.map(f=>f.excess)):-1)-(a.findings.length?Math.max(...a.findings.map(f=>f.excess)):-1));
+$("roses").innerHTML=order.map(s=>`<div class="card sensor">
+  <div class="top"><h3>${esc(s.name)}</h3><span class="muted">${esc(s.city)}</span></div>
+  <div style="display:flex;justify-content:center">${s.rose.some(d=>d.excess!=null)?rose(s):'<div class="muted" style="padding:40px 0">not enough data</div>'}</div>
+  <div class="muted">Raised or high in ${s.usual??"–"}% of hours · ${s.sources.length} EQA sites within 3 km (reference)</div>
+  ${s.findings.length?s.findings.map(f=>`<div class="find">Wind from <b>${f.dir}</b>: <b>${f.excess>=0?"+":""}${f.excess} µg/m³</b> more than other winds at the same time (${f.x}x), over ${f.hours} hours.<br><span class="muted">${f.shared==="only here"?"Only at this sensor":"Also seen at "+esc(f.shared)} · EQA sites that way: ${esc(f.sources)}</span></div>`).join("")
+   :`<div class="calm">No wind direction is clearly dirtier than the others here.</div>`}
+</div>`).join("");
+
+const hrs=[1,2,3,4,5,6];
+$("live").innerHTML=`<tr><th>Sensor</th><th>Now</th>${hrs.map(h=>`<th>in ${h} h</th>`).join("")}</tr>`+
+ [...SENSORS].sort((a,b)=>(!a.now)-(!b.now)||a.city.localeCompare(b.city)||a.name.localeCompare(b.name)).map(s=>`<tr><td>${esc(s.name)}<small>${esc(s.city)}</small></td>`+
+  (s.now?`<td><span class="chip l${s.now.level}">${LV[s.now.level]}</span><small>${s.now.pm} vs normal ${s.now.normal} µg/m³</small></td>`:`<td><span class="chip off">offline</span></td>`)+
+  hrs.map(h=>{const x=s.hours.find(o=>o.ahead===h);return x?`<td><span class="chip l${x.warning}">${LV[x.warning]}</span><small>${x.time} · ${x.p_high}% · ${DIRS[Math.round(x.wind_from/22.5)%16]} ${x.speed} m/s</small></td>`:`<td></td>`}).join("")+`</tr>`).join("");
+
+const all=TEST.filter(r=>r.sensor==="ALL"), per=TEST.filter(r=>r.sensor!=="ALL");
+const gain=g=>g==null?"":`<span class="${g>0.02?"good":g<-0.02?"poor":""}">${g>0?"+":""}${g}</span>`;
+$("test").innerHTML=`<tr><th>Sensor</th><th>Test hours</th><th>High hours</th><th>High caught</th><th>Red right</th><th>F1</th><th>"As now" F1</th><th>Gain</th></tr>`+
+ all.map(r=>`<tr><td><b>${esc(r.method)}</b></td><td>${r.hours}</td><td></td><td>${r["high hours caught"]}</td><td>${r["red warnings right"]}</td><td><b>${r.F1}</b></td><td></td><td></td></tr>`).join("")+
+ per.sort((a,b)=>b["high hours"]-a["high hours"]).map(r=>`<tr><td>${esc(r.sensor)}</td><td>${r["test hours"]}</td><td>${r["high hours"]}</td><td>${r["high caught"]}</td><td>${r["red right"]}</td><td>${r.F1}</td><td>${r["as-now F1"]}</td><td>${gain(r.gain)}</td></tr>`).join("");
+$("unseen").innerHTML=UNSEEN.length?`<tr><th>Sensor (never seen)</th><th>High hours</th><th>High caught</th><th>Red right</th><th>F1</th><th>"As now" F1</th><th>Gain</th></tr>`+
+ UNSEEN.map(r=>`<tr><td>${esc(r["sensor (never seen)"])}</td><td>${r["high hours"]}</td><td>${r["high caught"]}</td><td>${r["red right"]}</td><td>${r.F1}</td><td>${r["as-now F1"]}</td><td>${gain(r.gain)}</td></tr>`).join(""):`<tr><td class="muted">Run python run.py network-evaluate to fill this in.</td></tr>`;
+</script>
+</body>
+</html>

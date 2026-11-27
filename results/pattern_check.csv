@@ -1,0 +1,11 @@
+﻿test,sensor,test hours,average PM2.5,model error ug/m3,simple-rule error ug/m3,model better by %
+a. 7 random days per month,ANNU Hijjawi,503,18.5,5.33,6.54,18
+a. 7 random days per month,Beit Iba,443,17.3,5.25,6.55,20
+a. 7 random days per month,Tulkarem Municipality,497,14.0,4.24,5.57,24
+a. 7 random days per month,Anabta Municipality,335,17.0,4.84,5.93,18
+a. 7 random days per month,Ya'bad Municipality,335,14.9,4.58,5.86,22
+b. last weeks,ANNU Hijjawi,795,22.3,9.96,10.53,5
+b. last weeks,Beit Iba,795,18.6,8.91,8.75,-2
+b. last weeks,Tulkarem Municipality,777,15.8,8.22,8.29,1
+b. last weeks,Anabta Municipality,782,18.1,7.92,7.38,-7
+b. last weeks,Ya'bad Municipality,795,15.9,6.56,6.46,-2

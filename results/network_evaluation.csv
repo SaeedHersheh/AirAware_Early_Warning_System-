@@ -1,0 +1,15 @@
+﻿method,hours,high hours caught,red warnings right,red: raised or high,dirty spells warned,warnings on normal hours,F1,sensor,test hours,high hours,high caught,red right,spells warned,as-now F1,gain
+"network model, all sensors",8061.0,73%,40%,88%,165/765,31%,0.52,ALL,,,,,,,
+"stays as now, all sensors",8061.0,50%,51%,85%,0/765,32%,0.5,ALL,,,,,,,
+,,,,,,,0.5,Tulkarem Municipality,757.0,84.0,62%,41%,17/85,0.38,0.12
+,,,,,,,0.53,ANNU New Campus,768.0,64.0,77%,41%,14/60,0.61,-0.08
+,,,,,,,0.53,ANNU Old Campus,766.0,72.0,72%,42%,7/63,0.52,0.01
+,,,,,,,0.44,ANNU Hijjawi,792.0,92.0,60%,35%,14/93,0.4,0.04
+,,,,,,,0.58,Kufr Soor,263.0,24.0,58%,58%,1/23,0.48,0.1
+,,,,,,,0.46,Attil Municipality,757.0,49.0,73%,33%,19/74,0.37,0.09
+,,,,,,,0.44,ANNU Nassaryeh,781.0,68.0,60%,34%,25/84,0.38,0.06
+,,,,,,,0.5,Beit Iba,792.0,77.0,73%,38%,18/82,0.49,0.01
+,,,,,,,0.59,Ya'bad Municipality,792.0,80.0,86%,45%,24/82,0.62,-0.03
+,,,,,,,0.75,Anza's council,125.0,46.0,100%,61%,2/5,0.78,-0.03
+,,,,,,,0.5,Anabta Municipality,775.0,66.0,79%,36%,20/71,0.48,0.02
+,,,,,,,0.55,Al Najah hospital,693.0,60.0,82%,42%,4/43,0.62,-0.07

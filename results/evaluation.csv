@@ -1,0 +1,7 @@
+﻿method,hours,high hours caught,red warnings right,red: raised or high,dirty spells warned,warnings on normal hours,F1
+"model, 1 h ahead",793,91%,79%,96%,15/62,18%,0.85
+"stays as now, 1 h ahead",793,84%,84%,96%,0/62,16%,0.84
+"model, 3 h ahead",792,83%,72%,91%,88/112,25%,0.77
+"stays as now, 3 h ahead",792,65%,65%,79%,0/112,29%,0.65
+"model, 6 h ahead",792,92%,56%,79%,161/175,36%,0.7
+"stays as now, 6 h ahead",792,42%,42%,59%,0/175,45%,0.42

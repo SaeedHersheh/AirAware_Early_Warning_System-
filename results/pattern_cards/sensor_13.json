@@ -1,0 +1,631 @@
+{
+  "sensor_id": 13,
+  "name": "Anabta Municipality",
+  "city": "Tulkarem",
+  "data": {
+    "hours": 1341,
+    "from": "30 Sep 2026",
+    "to": "26 Nov 2026",
+    "average_pm25": 16.8,
+    "ordinary_level": 17.2
+  },
+  "weights": {
+    "all": {
+      "time of day": {
+        "push_pct": 7.9,
+        "share_pct": 14
+      },
+      "season": {
+        "push_pct": 20.0,
+        "share_pct": 36
+      },
+      "wind direction": {
+        "push_pct": 7.7,
+        "share_pct": 14
+      },
+      "wind speed": {
+        "push_pct": 9.2,
+        "share_pct": 16
+      },
+      "humidity": {
+        "push_pct": 7.7,
+        "share_pct": 14
+      },
+      "temperature": {
+        "push_pct": 3.6,
+        "share_pct": 6
+      }
+    },
+    "day": {
+      "time of day": {
+        "push_pct": 10.9,
+        "share_pct": 19
+      },
+      "season": {
+        "push_pct": 17.7,
+        "share_pct": 31
+      },
+      "wind direction": {
+        "push_pct": 6.8,
+        "share_pct": 12
+      },
+      "wind speed": {
+        "push_pct": 10.8,
+        "share_pct": 19
+      },
+      "humidity": {
+        "push_pct": 7.0,
+        "share_pct": 12
+      },
+      "temperature": {
+        "push_pct": 4.1,
+        "share_pct": 7
+      }
+    },
+    "night": {
+      "time of day": {
+        "push_pct": 6.1,
+        "share_pct": 11
+      },
+      "season": {
+        "push_pct": 21.3,
+        "share_pct": 39
+      },
+      "wind direction": {
+        "push_pct": 8.2,
+        "share_pct": 15
+      },
+      "wind speed": {
+        "push_pct": 8.2,
+        "share_pct": 15
+      },
+      "humidity": {
+        "push_pct": 8.1,
+        "share_pct": 15
+      },
+      "temperature": {
+        "push_pct": 3.2,
+        "share_pct": 6
+      }
+    }
+  },
+  "patterns": {
+    "time of day": [
+      {
+        "range": "00:00",
+        "push_pct": 5.0,
+        "push_ug": 0.86,
+        "hours": 56,
+        "few_hours": false
+      },
+      {
+        "range": "01:00",
+        "push_pct": -0.9,
+        "push_ug": -0.15,
+        "hours": 57,
+        "few_hours": false
+      },
+      {
+        "range": "02:00",
+        "push_pct": -4.7,
+        "push_ug": -0.81,
+        "hours": 56,
+        "few_hours": false
+      },
+      {
+        "range": "03:00",
+        "push_pct": -5.6,
+        "push_ug": -0.96,
+        "hours": 56,
+        "few_hours": false
+      },
+      {
+        "range": "04:00",
+        "push_pct": -6.5,
+        "push_ug": -1.12,
+        "hours": 55,
+        "few_hours": false
+      },
+      {
+        "range": "05:00",
+        "push_pct": -6.7,
+        "push_ug": -1.15,
+        "hours": 55,
+        "few_hours": false
+      },
+      {
+        "range": "06:00",
+        "push_pct": 1.1,
+        "push_ug": 0.18,
+        "hours": 55,
+        "few_hours": false
+      },
+      {
+        "range": "07:00",
+        "push_pct": 6.3,
+        "push_ug": 1.09,
+        "hours": 54,
+        "few_hours": false
+      },
+      {
+        "range": "08:00",
+        "push_pct": 10.5,
+        "push_ug": 1.81,
+        "hours": 54,
+        "few_hours": false
+      },
+      {
+        "range": "09:00",
+        "push_pct": -10.3,
+        "push_ug": -1.77,
+        "hours": 54,
+        "few_hours": false
+      },
+      {
+        "range": "10:00",
+        "push_pct": -13.6,
+        "push_ug": -2.34,
+        "hours": 55,
+        "few_hours": false
+      },
+      {
+        "range": "11:00",
+        "push_pct": -11.8,
+        "push_ug": -2.03,
+        "hours": 56,
+        "few_hours": false
+      },
+      {
+        "range": "12:00",
+        "push_pct": -11.8,
+        "push_ug": -2.02,
+        "hours": 57,
+        "few_hours": false
+      },
+      {
+        "range": "13:00",
+        "push_pct": -12.2,
+        "push_ug": -2.09,
+        "hours": 57,
+        "few_hours": false
+      },
+      {
+        "range": "14:00",
+        "push_pct": -12.3,
+        "push_ug": -2.12,
+        "hours": 56,
+        "few_hours": false
+      },
+      {
+        "range": "15:00",
+        "push_pct": -12.4,
+        "push_ug": -2.12,
+        "hours": 57,
+        "few_hours": false
+      },
+      {
+        "range": "16:00",
+        "push_pct": -10.4,
+        "push_ug": -1.79,
+        "hours": 56,
+        "few_hours": false
+      },
+      {
+        "range": "17:00",
+        "push_pct": -0.7,
+        "push_ug": -0.12,
+        "hours": 56,
+        "few_hours": false
+      },
+      {
+        "range": "18:00",
+        "push_pct": 0.9,
+        "push_ug": 0.15,
+        "hours": 57,
+        "few_hours": false
+      },
+      {
+        "range": "19:00",
+        "push_pct": 2.1,
+        "push_ug": 0.36,
+        "hours": 57,
+        "few_hours": false
+      },
+      {
+        "range": "20:00",
+        "push_pct": 5.2,
+        "push_ug": 0.9,
+        "hours": 57,
+        "few_hours": false
+      },
+      {
+        "range": "21:00",
+        "push_pct": 6.1,
+        "push_ug": 1.05,
+        "hours": 56,
+        "few_hours": false
+      },
+      {
+        "range": "22:00",
+        "push_pct": 6.9,
+        "push_ug": 1.18,
+        "hours": 56,
+        "few_hours": false
+      },
+      {
+        "range": "23:00",
+        "push_pct": 7.5,
+        "push_ug": 1.28,
+        "hours": 56,
+        "few_hours": false
+      }
+    ],
+    "season": [
+      {
+        "range": "week of 28 Sep",
+        "push_pct": -25.4,
+        "push_ug": -4.37,
+        "hours": 108,
+        "few_hours": false
+      },
+      {
+        "range": "week of 05 Oct",
+        "push_pct": -16.0,
+        "push_ug": -2.76,
+        "hours": 168,
+        "few_hours": false
+      },
+      {
+        "range": "week of 12 Oct",
+        "push_pct": -10.2,
+        "push_ug": -1.75,
+        "hours": 167,
+        "few_hours": false
+      },
+      {
+        "range": "week of 19 Oct",
+        "push_pct": 16.6,
+        "push_ug": 2.86,
+        "hours": 165,
+        "few_hours": false
+      },
+      {
+        "range": "week of 26 Oct",
+        "push_pct": -1.5,
+        "push_ug": -0.25,
+        "hours": 168,
+        "few_hours": false
+      },
+      {
+        "range": "week of 02 Nov",
+        "push_pct": 1.7,
+        "push_ug": 0.29,
+        "hours": 166,
+        "few_hours": false
+      },
+      {
+        "range": "week of 09 Nov",
+        "push_pct": 9.9,
+        "push_ug": 1.7,
+        "hours": 155,
+        "few_hours": false
+      },
+      {
+        "range": "week of 16 Nov",
+        "push_pct": 1.0,
+        "push_ug": 0.18,
+        "hours": 168,
+        "few_hours": false
+      },
+      {
+        "range": "week of 23 Nov",
+        "push_pct": -15.0,
+        "push_ug": -2.58,
+        "hours": 76,
+        "few_hours": false
+      }
+    ],
+    "wind direction": [
+      {
+        "range": "N",
+        "push_pct": -8.8,
+        "push_ug": -1.5,
+        "hours": 23,
+        "few_hours": true
+      },
+      {
+        "range": "NNE",
+        "push_pct": -10.2,
+        "push_ug": -1.75,
+        "hours": 13,
+        "few_hours": true
+      },
+      {
+        "range": "NE",
+        "push_pct": -5.1,
+        "push_ug": -0.88,
+        "hours": 20,
+        "few_hours": true
+      },
+      {
+        "range": "ENE",
+        "push_pct": -2.7,
+        "push_ug": -0.47,
+        "hours": 18,
+        "few_hours": true
+      },
+      {
+        "range": "E",
+        "push_pct": 5.0,
+        "push_ug": 0.86,
+        "hours": 135,
+        "few_hours": false
+      },
+      {
+        "range": "ESE",
+        "push_pct": 11.1,
+        "push_ug": 1.9,
+        "hours": 351,
+        "few_hours": false
+      },
+      {
+        "range": "SE",
+        "push_pct": 5.0,
+        "push_ug": 0.86,
+        "hours": 114,
+        "few_hours": false
+      },
+      {
+        "range": "SSE",
+        "push_pct": -0.9,
+        "push_ug": -0.15,
+        "hours": 42,
+        "few_hours": false
+      },
+      {
+        "range": "S",
+        "push_pct": -1.5,
+        "push_ug": -0.25,
+        "hours": 33,
+        "few_hours": false
+      },
+      {
+        "range": "SSW",
+        "push_pct": -4.0,
+        "push_ug": -0.69,
+        "hours": 55,
+        "few_hours": false
+      },
+      {
+        "range": "SW",
+        "push_pct": -3.9,
+        "push_ug": -0.68,
+        "hours": 54,
+        "few_hours": false
+      },
+      {
+        "range": "WSW",
+        "push_pct": -5.8,
+        "push_ug": -1.0,
+        "hours": 78,
+        "few_hours": false
+      },
+      {
+        "range": "W",
+        "push_pct": -5.2,
+        "push_ug": -0.9,
+        "hours": 88,
+        "few_hours": false
+      },
+      {
+        "range": "WNW",
+        "push_pct": -8.3,
+        "push_ug": -1.43,
+        "hours": 129,
+        "few_hours": false
+      },
+      {
+        "range": "NW",
+        "push_pct": -9.1,
+        "push_ug": -1.57,
+        "hours": 144,
+        "few_hours": false
+      },
+      {
+        "range": "NNW",
+        "push_pct": -9.5,
+        "push_ug": -1.63,
+        "hours": 44,
+        "few_hours": false
+      }
+    ],
+    "wind speed": [
+      {
+        "range": "0-1 m/s",
+        "push_pct": 6.5,
+        "push_ug": 1.12,
+        "hours": 203,
+        "few_hours": false
+      },
+      {
+        "range": "1-2 m/s",
+        "push_pct": 7.4,
+        "push_ug": 1.26,
+        "hours": 456,
+        "few_hours": false
+      },
+      {
+        "range": "2-3 m/s",
+        "push_pct": -4.4,
+        "push_ug": -0.76,
+        "hours": 316,
+        "few_hours": false
+      },
+      {
+        "range": "3-5 m/s",
+        "push_pct": -12.3,
+        "push_ug": -2.11,
+        "hours": 274,
+        "few_hours": false
+      },
+      {
+        "range": "5+ m/s",
+        "push_pct": -20.2,
+        "push_ug": -3.47,
+        "hours": 92,
+        "few_hours": false
+      }
+    ],
+    "humidity": [
+      {
+        "range": "<40 %",
+        "push_pct": -17.2,
+        "push_ug": -2.95,
+        "hours": 121,
+        "few_hours": false
+      },
+      {
+        "range": "40-50 %",
+        "push_pct": -7.5,
+        "push_ug": -1.29,
+        "hours": 155,
+        "few_hours": false
+      },
+      {
+        "range": "50-60 %",
+        "push_pct": -2.1,
+        "push_ug": -0.36,
+        "hours": 200,
+        "few_hours": false
+      },
+      {
+        "range": "60-70 %",
+        "push_pct": 2.4,
+        "push_ug": 0.41,
+        "hours": 232,
+        "few_hours": false
+      },
+      {
+        "range": "70-80 %",
+        "push_pct": 3.7,
+        "push_ug": 0.64,
+        "hours": 236,
+        "few_hours": false
+      },
+      {
+        "range": "80-90 %",
+        "push_pct": 8.6,
+        "push_ug": 1.48,
+        "hours": 289,
+        "few_hours": false
+      },
+      {
+        "range": "90+ %",
+        "push_pct": 21.2,
+        "push_ug": 3.64,
+        "hours": 108,
+        "few_hours": false
+      }
+    ],
+    "temperature": [
+      {
+        "range": "10-15 C",
+        "push_pct": -9.3,
+        "push_ug": -1.59,
+        "hours": 64,
+        "few_hours": false
+      },
+      {
+        "range": "15-20 C",
+        "push_pct": -3.3,
+        "push_ug": -0.57,
+        "hours": 478,
+        "few_hours": false
+      },
+      {
+        "range": "20-25 C",
+        "push_pct": 0.7,
+        "push_ug": 0.11,
+        "hours": 527,
+        "few_hours": false
+      },
+      {
+        "range": "25-30 C",
+        "push_pct": 5.6,
+        "push_ug": 0.96,
+        "hours": 241,
+        "few_hours": false
+      },
+      {
+        "range": "30+ C",
+        "push_pct": 10.4,
+        "push_ug": 1.78,
+        "hours": 31,
+        "few_hours": false
+      }
+    ]
+  },
+  "heaviest": [
+    "season",
+    "wind speed",
+    "time of day"
+  ],
+  "highlights": {
+    "dirtiest_winds": [
+      "ESE +11%",
+      "E +5%",
+      "SE +5%"
+    ],
+    "cleanest_winds": [
+      "NNW -10%",
+      "NW -9%",
+      "WNW -8%"
+    ],
+    "still_air_pct": 6.5,
+    "strong_wind_pct": -20.2,
+    "very_damp_pct": 21.2,
+    "dry_pct": -17.2,
+    "dirtiest_hours": [
+      "08:00 +10%",
+      "23:00 +8%",
+      "22:00 +7%"
+    ],
+    "cleanest_hours": [
+      "10:00 -14%",
+      "15:00 -12%",
+      "14:00 -12%"
+    ]
+  },
+  "trust": {
+    "time of day": {
+      "verdict": "real",
+      "times_chance": null,
+      "note": ""
+    },
+    "season": {
+      "verdict": "not proven",
+      "times_chance": null,
+      "note": ""
+    },
+    "wind direction": {
+      "verdict": "real",
+      "times_chance": 1.7,
+      "note": "overlaps with the other factors"
+    },
+    "wind speed": {
+      "verdict": "real",
+      "times_chance": 5.3,
+      "note": "overlaps with the other factors"
+    },
+    "humidity": {
+      "verdict": "real",
+      "times_chance": 2.5,
+      "note": "overlaps with the other factors"
+    },
+    "temperature": {
+      "verdict": "not shown",
+      "times_chance": 0.5,
+      "note": "overlaps with the other factors"
+    }
+  }
+}

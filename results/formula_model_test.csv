@@ -1,0 +1,85 @@
+﻿chosen version,test,method,sensor,orange moments,caught %,right %,F1,false alarms/week,new orange caught %,early warnings,early warnings right %
+chosen + mixing height,a. weekly,chosen + mixing height (chosen),MAIN 5,213,53,56,0.55,6.2,22,60,42.0
+chosen + mixing height,a. weekly,chosen + mixing height (chosen),ALL 14,281,52,56,0.54,3.9,21,75,40.0
+chosen + mixing height,a. weekly,chosen + mixing height (chosen),ANNU Hijjawi,105,56,61,0.59,12.7,18,23,39.0
+chosen + mixing height,a. weekly,chosen + mixing height (chosen),Beit Iba,40,55,51,0.53,7.2,33,16,50.0
+chosen + mixing height,a. weekly,chosen + mixing height (chosen),Tulkarem Municipality,25,32,38,0.35,4.6,19,9,33.0
+chosen + mixing height,a. weekly,chosen + mixing height (chosen),Anabta Municipality,26,46,50,0.48,4.4,7,6,17.0
+chosen + mixing height,a. weekly,chosen + mixing height (chosen),Ya'bad Municipality,17,71,71,0.71,1.7,44,6,67.0
+chosen + mixing height,a. weekly,chosen (no mixing height) (not chosen),MAIN 5,213,50,58,0.54,5.5,20,53,42.0
+chosen + mixing height,a. weekly,chosen (no mixing height) (not chosen),ALL 14,281,46,59,0.52,3.0,18,63,41.0
+chosen + mixing height,a. weekly,chosen (no mixing height) (not chosen),ANNU Hijjawi,105,55,62,0.59,12.0,20,23,43.0
+chosen + mixing height,a. weekly,chosen (no mixing height) (not chosen),Beit Iba,40,52,52,0.52,6.5,29,14,50.0
+chosen + mixing height,a. weekly,chosen (no mixing height) (not chosen),Tulkarem Municipality,25,28,41,0.33,3.5,12,7,29.0
+chosen + mixing height,a. weekly,chosen (no mixing height) (not chosen),Anabta Municipality,26,46,52,0.49,4.0,7,5,20.0
+chosen + mixing height,a. weekly,chosen (no mixing height) (not chosen),Ya'bad Municipality,17,53,75,0.62,1.0,22,4,50.0
+chosen + mixing height,a. weekly,formula alone,MAIN 5,213,59,50,0.54,8.9,24,77,35.0
+chosen + mixing height,a. weekly,formula alone,ALL 14,281,57,48,0.52,5.8,23,105,31.0
+chosen + mixing height,a. weekly,formula alone,ANNU Hijjawi,105,60,58,0.59,15.5,14,15,47.0
+chosen + mixing height,a. weekly,formula alone,Beit Iba,40,60,42,0.49,11.4,38,24,38.0
+chosen + mixing height,a. weekly,formula alone,Tulkarem Municipality,25,48,39,0.43,6.7,31,16,31.0
+chosen + mixing height,a. weekly,formula alone,Anabta Municipality,26,54,40,0.46,7.7,14,13,15.0
+chosen + mixing height,a. weekly,formula alone,Ya'bad Municipality,17,71,57,0.63,3.1,44,9,44.0
+chosen + mixing height,a. weekly,stays as now,MAIN 5,213,47,48,0.48,7.6,0,0,
+chosen + mixing height,a. weekly,stays as now,ALL 14,281,48,49,0.48,4.7,0,0,
+chosen + mixing height,a. weekly,stays as now,ANNU Hijjawi,105,53,52,0.53,17.6,0,0,
+chosen + mixing height,a. weekly,stays as now,Beit Iba,40,40,41,0.41,7.9,0,0,
+chosen + mixing height,a. weekly,stays as now,Tulkarem Municipality,25,36,39,0.37,5.0,0,0,
+chosen + mixing height,a. weekly,stays as now,Anabta Municipality,26,46,46,0.46,5.1,0,0,
+chosen + mixing height,a. weekly,stays as now,Ya'bad Municipality,17,47,57,0.52,2.1,0,0,
+chosen + mixing height,b. dirty nights,chosen + mixing height (chosen),MAIN 5,96,50,49,0.5,3.7,26,47,32.0
+chosen + mixing height,b. dirty nights,chosen + mixing height (chosen),ALL 14,178,42,49,0.45,2.4,17,59,31.0
+chosen + mixing height,b. dirty nights,chosen + mixing height (chosen),ANNU Hijjawi,63,54,55,0.54,8.2,27,23,39.0
+chosen + mixing height,b. dirty nights,chosen + mixing height (chosen),Beit Iba,11,55,40,0.46,3.8,17,10,10.0
+chosen + mixing height,b. dirty nights,chosen + mixing height (chosen),Tulkarem Municipality,10,50,38,0.43,1.9,44,11,36.0
+chosen + mixing height,b. dirty nights,chosen + mixing height (chosen),Anabta Municipality,8,12,20,0.15,2.7,0,2,0.0
+chosen + mixing height,b. dirty nights,chosen + mixing height (chosen),Ya'bad Municipality,4,50,100,0.67,0.0,33,1,100.0
+chosen + mixing height,b. dirty nights,chosen (no mixing height) (not chosen),MAIN 5,96,50,50,0.5,3.6,26,47,32.0
+chosen + mixing height,b. dirty nights,chosen (no mixing height) (not chosen),ALL 14,178,41,49,0.45,2.3,17,58,31.0
+chosen + mixing height,b. dirty nights,chosen (no mixing height) (not chosen),ANNU Hijjawi,63,54,56,0.55,7.9,27,23,39.0
+chosen + mixing height,b. dirty nights,chosen (no mixing height) (not chosen),Beit Iba,11,55,40,0.46,3.8,17,10,10.0
+chosen + mixing height,b. dirty nights,chosen (no mixing height) (not chosen),Tulkarem Municipality,10,50,38,0.43,1.9,44,11,36.0
+chosen + mixing height,b. dirty nights,chosen (no mixing height) (not chosen),Anabta Municipality,8,12,20,0.15,2.7,0,2,0.0
+chosen + mixing height,b. dirty nights,chosen (no mixing height) (not chosen),Ya'bad Municipality,4,50,100,0.67,0.0,33,1,100.0
+chosen + mixing height,b. dirty nights,formula alone,MAIN 5,96,50,42,0.46,5.0,19,50,22.0
+chosen + mixing height,b. dirty nights,formula alone,ALL 14,178,42,42,0.42,3.1,13,63,22.0
+chosen + mixing height,b. dirty nights,formula alone,ANNU Hijjawi,63,52,56,0.54,7.6,15,11,45.0
+chosen + mixing height,b. dirty nights,formula alone,Beit Iba,11,55,32,0.4,5.6,17,13,8.0
+chosen + mixing height,b. dirty nights,formula alone,Tulkarem Municipality,10,50,24,0.32,3.9,44,17,24.0
+chosen + mixing height,b. dirty nights,formula alone,Anabta Municipality,8,25,18,0.21,6.0,0,6,0.0
+chosen + mixing height,b. dirty nights,formula alone,Ya'bad Municipality,4,50,50,0.5,1.1,33,3,33.0
+chosen + mixing height,b. dirty nights,stays as now,MAIN 5,96,41,48,0.44,3.2,0,0,
+chosen + mixing height,b. dirty nights,stays as now,ALL 14,178,40,44,0.42,2.7,0,0,
+chosen + mixing height,b. dirty nights,stays as now,ANNU Hijjawi,63,48,51,0.49,8.5,0,0,
+chosen + mixing height,b. dirty nights,stays as now,Beit Iba,11,45,62,0.53,1.3,0,0,
+chosen + mixing height,b. dirty nights,stays as now,Tulkarem Municipality,10,10,14,0.12,1.4,0,0,
+chosen + mixing height,b. dirty nights,stays as now,Anabta Municipality,8,25,33,0.29,2.7,0,0,
+chosen + mixing height,b. dirty nights,stays as now,Ya'bad Municipality,4,25,100,0.4,0.0,0,0,
+chosen + mixing height,c. SEALED final weeks,chosen + mixing height (chosen),MAIN 5,42,40,22,0.29,8.6,24,38,21.0
+chosen + mixing height,c. SEALED final weeks,chosen + mixing height (chosen),ALL 14,46,37,20,0.26,4.6,22,42,19.0
+chosen + mixing height,c. SEALED final weeks,chosen + mixing height (chosen),ANNU Hijjawi,10,20,14,0.17,8.5,11,5,20.0
+chosen + mixing height,c. SEALED final weeks,chosen + mixing height (chosen),Beit Iba,19,53,29,0.37,17.6,40,21,29.0
+chosen + mixing height,c. SEALED final weeks,chosen + mixing height (chosen),Tulkarem Municipality,6,17,7,0.1,10.1,0,8,0.0
+chosen + mixing height,c. SEALED final weeks,chosen + mixing height (chosen),Anabta Municipality,5,60,30,0.4,4.9,33,4,25.0
+chosen + mixing height,c. SEALED final weeks,chosen + mixing height (chosen),Ya'bad Municipality,2,50,25,0.33,2.1,0,0,
+chosen + mixing height,c. SEALED final weeks,chosen (no mixing height) (not chosen),MAIN 5,42,40,21,0.27,9.3,33,50,22.0
+chosen + mixing height,c. SEALED final weeks,chosen (no mixing height) (not chosen),ALL 14,46,37,20,0.26,4.7,30,53,21.0
+chosen + mixing height,c. SEALED final weeks,chosen (no mixing height) (not chosen),ANNU Hijjawi,10,30,17,0.21,10.6,22,10,20.0
+chosen + mixing height,c. SEALED final weeks,chosen (no mixing height) (not chosen),Beit Iba,19,42,24,0.31,17.6,40,22,27.0
+chosen + mixing height,c. SEALED final weeks,chosen (no mixing height) (not chosen),Tulkarem Municipality,6,50,20,0.29,9.3,40,11,18.0
+chosen + mixing height,c. SEALED final weeks,chosen (no mixing height) (not chosen),Anabta Municipality,5,60,23,0.33,7.1,33,7,14.0
+chosen + mixing height,c. SEALED final weeks,chosen (no mixing height) (not chosen),Ya'bad Municipality,2,0,0,0.0,2.1,0,0,
+chosen + mixing height,c. SEALED final weeks,formula alone,MAIN 5,42,29,18,0.22,7.9,9,28,11.0
+chosen + mixing height,c. SEALED final weeks,formula alone,ALL 14,46,26,15,0.19,4.6,8,37,8.0
+chosen + mixing height,c. SEALED final weeks,formula alone,ANNU Hijjawi,10,10,10,0.1,6.4,0,2,0.0
+chosen + mixing height,c. SEALED final weeks,formula alone,Beit Iba,19,32,21,0.26,15.5,13,12,17.0
+chosen + mixing height,c. SEALED final weeks,formula alone,Tulkarem Municipality,6,17,7,0.1,10.9,0,9,0.0
+chosen + mixing height,c. SEALED final weeks,formula alone,Anabta Municipality,5,60,33,0.43,4.2,33,4,25.0
+chosen + mixing height,c. SEALED final weeks,formula alone,Ya'bad Municipality,2,50,20,0.29,2.8,0,1,0.0
+chosen + mixing height,c. SEALED final weeks,stays as now,MAIN 5,42,21,18,0.2,5.9,0,0,
+chosen + mixing height,c. SEALED final weeks,stays as now,ALL 14,46,20,16,0.18,3.2,0,0,
+chosen + mixing height,c. SEALED final weeks,stays as now,ANNU Hijjawi,10,10,9,0.1,7.1,0,0,
+chosen + mixing height,c. SEALED final weeks,stays as now,Beit Iba,19,21,19,0.2,12.0,0,0,
+chosen + mixing height,c. SEALED final weeks,stays as now,Tulkarem Municipality,6,17,17,0.17,3.9,0,0,
+chosen + mixing height,c. SEALED final weeks,stays as now,Anabta Municipality,5,40,25,0.31,4.2,0,0,
+chosen + mixing height,c. SEALED final weeks,stays as now,Ya'bad Municipality,2,50,25,0.33,2.1,0,0,

@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+
+# Big or rebuildable files
+models/
+data/forecast_cache/
+data/tiles/
+*.joblib
+
+# Private data: AirAware readings and EQA pollution-source records (not public)
+data/readings.csv
+data/pollution_sources.csv
+data/source_station_pairs.csv
+
+# LaTeX build leftovers
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
