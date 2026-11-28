@@ -48,6 +48,9 @@ def run() -> None:
         made_at = t["issued"] + pd.Timedelta(hours=1)
         check[ahead] = t[(made_at >= day) & (made_at < end) & t["sensor_id"].isin(MAIN)]
     guesses = QuarterForecaster().fit(learn, MAIN).guesses(check)
+    parts = config.RESULTS_DIR / "day_parts"                    # keep every guess (for the two warnings)
+    parts.mkdir(parents=True, exist_ok=True)
+    pd.to_pickle(guesses, parts / f"day_{day:%Y-%m-%d}.pkl")
     hours, u = updates(guesses)
 
     rows = []

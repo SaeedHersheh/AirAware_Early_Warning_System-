@@ -21,3 +21,8 @@ report/*.toc
 
 # weather backups made by run.py update-weather
 *.json.bak
+
+# rebuildable exports (contain the raw readings) and scratch logs
+AirAware_dataset_*.zip
+results/day_dryrun.log
+results/early_points.txt
