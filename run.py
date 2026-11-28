@@ -36,9 +36,16 @@ import argparse
 import logging
 import sys
 
-from airaware_ml.pipelines import (all_stations, analog_test, final_test, corrector_test, quarter_test, quarter_levels_test, quarter15_test, quarter_swap_test, quarter_day_test, update_weather, two_warnings_test, evaluate, fetch, fine_test, formula_model_test, forecast_test, network_evaluate,
-                                   network_patterns, network_train, network_warn, pattern_finder, predictor_test, train, warn,
-                                   wind_directions)
+# The MAIN commands live in pipelines/ itself; older work is grouped by purpose in sub-folders
+# (see pipelines/README.md).
+from airaware_ml.pipelines import (fetch, pattern_finder, quarter_day_test, quarter_swap_test, quarter_test,
+                                   two_warnings_test, update_weather)
+from airaware_ml.pipelines.experiments_dropped import fine_test, quarter15_test, quarter_levels_test
+from airaware_ml.pipelines.first_version_hijjawi import (all_stations, evaluate, forecast_test, train, warn,
+                                                         wind_directions)
+from airaware_ml.pipelines.model_building_steps import (analog_test, corrector_test, final_test,
+                                                        formula_model_test, predictor_test)
+from airaware_ml.pipelines.network_model import network_evaluate, network_patterns, network_train, network_warn
 
 COMMANDS = {"fetch": fetch.run, "evaluate": evaluate.run, "forecast-test": forecast_test.run,
             "train": train.run, "warn": warn.run, "all-stations": all_stations.run,

@@ -37,10 +37,10 @@ from airaware_ml.core import factors, predictor_table
 from airaware_ml.model.pattern_finder import PatternFinder
 from airaware_ml.model.predictor import Predictor
 from airaware_ml.pipelines.pattern_finder import held_out_days
+from airaware_ml.pipelines.shared import WEEKLY_FROM, scorecard
 from airaware_ml.services import storage
 
 LAST_WEEKS_FROM = "2026-11-09"
-WEEKLY_FROM = "2026-10-26"          # a Monday; every week from here on is guessed in test c
 
 
 def run() -> None:
@@ -143,21 +143,3 @@ def report(check: pd.DataFrame, answer: pd.DataFrame, label: str, names: pd.Seri
     return pd.DataFrame(rows), chances, misses
 
 
-def scorecard(check: pd.DataFrame, warn: np.ndarray, label: str, method: str, sensor: str) -> dict:
-    orange = check["orange"].to_numpy(dtype=bool)
-    clean_now = (check["pm_now"] < config.ORANGE_LINE).to_numpy()         # not orange at warning time
-    new = orange & clean_now                                               # orange came later
-    early = warn & clean_now                                               # EARLY warnings: sent while
-    early_right = orange[early].mean() if early.any() else np.nan          # the air was still not orange
-    sensor_weeks = len(check) / 168                                        # one row per sensor per hour
-    caught = warn[orange].mean() if orange.any() else np.nan
-    right = orange[warn].mean() if warn.any() else np.nan
-    f1 = 2 * caught * right / (caught + right) if caught and right and caught + right else 0.0
-    return {"test": label, "method": method, "sensor": sensor, "orange moments": int(orange.sum()),
-            "caught %": None if np.isnan(caught) else round(100 * caught),
-            "right %": None if np.isnan(right) else round(100 * right),
-            "F1": round(f1, 2),
-            "false alarms/week": round(((~orange) & warn).sum() / sensor_weeks, 1),
-            "new orange caught %": round(100 * warn[new].mean()) if new.any() else None,
-            "early warnings": int(early.sum()),
-            "early warnings right %": None if np.isnan(early_right) else round(100 * early_right)}

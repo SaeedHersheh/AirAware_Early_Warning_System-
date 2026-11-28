@@ -20,8 +20,8 @@ import config
 from airaware_ml.core import factors, predictor_table
 from airaware_ml.model.pattern_finder import PatternFinder
 from airaware_ml.model.quarter_forecaster import HOURS_AHEAD, QuarterForecaster, updates
-from airaware_ml.pipelines.final_test import ALL_SENSORS, with_outside_data
-from airaware_ml.pipelines.quarter_levels_test import score
+from airaware_ml.pipelines.shared import ALL_SENSORS, with_outside_data
+from airaware_ml.pipelines.shared import score_flags as score
 from airaware_ml.services import storage
 
 MAIN = config.PATTERN_SENSORS

@@ -33,7 +33,7 @@ from airaware_ml.core import factors, predictor_table
 from airaware_ml.model.analog import CARD, HOUR_WINDOW, OTHERS
 from airaware_ml.model.pattern_finder import PatternFinder
 from airaware_ml.model.warning_system import WarningSystem
-from airaware_ml.pipelines.final_test import ALL_SENSORS, with_outside_data
+from airaware_ml.pipelines.shared import ALL_SENSORS, with_outside_data
 from airaware_ml.services import storage
 
 CUT = pd.Timestamp("2026-10-30", tz=config.TIMEZONE)

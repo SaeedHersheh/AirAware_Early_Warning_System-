@@ -25,11 +25,10 @@ import config
 from airaware_ml.core import factors, predictor_table
 from airaware_ml.model.pattern_finder import PatternFinder
 from airaware_ml.model.warning_system import WarningSystem, message
-from airaware_ml.pipelines.predictor_test import scorecard
+from airaware_ml.pipelines.shared import ALL_SENSORS, scorecard, with_outside_data
 from airaware_ml.services import storage
 from airaware_ml.services.open_meteo import OpenMeteoService
 
-ALL_SENSORS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 MAIN = config.PATTERN_SENSORS
 PARTS = config.RESULTS_DIR / "final_test_parts"
 VERSION = "round2"                    # change this when the system changes, so old saved parts are not reused
@@ -115,19 +114,6 @@ def run() -> None:
         ["FINAL + physics clues (NEW)", "FINAL as before (round 1)"])]
     print("\nF1 per sensor:")
     print(per.pivot_table(index="sensor", columns=["test", "method"], values="F1").to_string())
-
-
-def with_outside_data(hourly: pd.DataFrame, stations: pd.DataFrame) -> pd.DataFrame:
-    """Add CAMS (PM2.5, desert dust) and the temperature ~750 m up, for every sensor and hour
-    (from Open-Meteo, cached after the first download)."""
-    start, end = hourly["local"].min(), hourly["local"].max()
-    frames = []
-    for sensor_id in hourly["sensor_id"].unique():
-        s = stations.loc[sensor_id]
-        service = OpenMeteoService(s["latitude"], s["longitude"])
-        both = service.cams_history(start, end).merge(service.upper_air_history(start, end), on="hour_utc", how="outer")
-        frames.append(both.assign(sensor_id=sensor_id))
-    return hourly.merge(pd.concat(frames), on=["sensor_id", "hour_utc"], how="left")
 
 
 def guess(learn: pd.DataFrame, check: pd.DataFrame) -> pd.DataFrame:

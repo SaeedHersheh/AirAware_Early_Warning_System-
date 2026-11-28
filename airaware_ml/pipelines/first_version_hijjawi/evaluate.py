@@ -10,7 +10,7 @@ import config
 from airaware_ml.core import features, hourly
 from airaware_ml.model.evaluation import baseline, scorecard
 from airaware_ml.model.warning_model import WarningModel
-from airaware_ml.pipelines import replay
+from airaware_ml.pipelines.first_version_hijjawi import replay
 from airaware_ml.services import storage
 
 

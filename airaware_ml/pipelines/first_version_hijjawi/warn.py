@@ -12,7 +12,7 @@ import pandas as pd
 import config
 from airaware_ml.core import features, hourly
 from airaware_ml.core.levels import name
-from airaware_ml.pipelines import train
+from airaware_ml.pipelines.first_version_hijjawi import train
 from airaware_ml.services import storage
 from airaware_ml.services.airaware_api import AirAwareApiService
 from airaware_ml.services.open_meteo import OpenMeteoService

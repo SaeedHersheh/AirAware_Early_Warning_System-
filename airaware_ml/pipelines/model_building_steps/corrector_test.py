@@ -23,7 +23,7 @@ import config
 from airaware_ml.core import factors, predictor_table
 from airaware_ml.model.corrector import Corrector
 from airaware_ml.model.pattern_finder import PatternFinder
-from airaware_ml.pipelines.predictor_test import WEEKLY_FROM, scorecard
+from airaware_ml.pipelines.shared import WEEKLY_FROM, scorecard
 from airaware_ml.services import storage
 
 ALL_SENSORS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]     # every sensor except 15 (Ramallah)

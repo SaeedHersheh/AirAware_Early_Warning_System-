@@ -17,7 +17,7 @@ import config
 from airaware_ml.core import features, hourly
 from airaware_ml.model.evaluation import baseline, scorecard
 from airaware_ml.model.warning_model import WarningModel
-from airaware_ml.pipelines.evaluate import split
+from airaware_ml.pipelines.first_version_hijjawi.evaluate import split
 from airaware_ml.services import storage
 
 SOURCE_KM, HALF_WIDTH = 3.0, 40

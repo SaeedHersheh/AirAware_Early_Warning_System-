@@ -22,7 +22,7 @@ import config
 from airaware_ml.core import factors, predictor_table
 from airaware_ml.model.analog import AnalogModel
 from airaware_ml.model.pattern_finder import PatternFinder
-from airaware_ml.pipelines.predictor_test import scorecard
+from airaware_ml.pipelines.shared import scorecard
 from airaware_ml.services import storage
 
 SENSORS = config.PATTERN_SENSORS

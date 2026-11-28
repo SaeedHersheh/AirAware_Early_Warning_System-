@@ -20,7 +20,7 @@ import config
 from airaware_ml.core import factors, fine_table
 from airaware_ml.model.pattern_finder import PatternFinder
 from airaware_ml.model.predictor import Predictor, time_keys
-from airaware_ml.pipelines.predictor_test import WEEKLY_FROM, scorecard
+from airaware_ml.pipelines.shared import WEEKLY_FROM, scorecard
 from airaware_ml.services import storage
 
 STEPS = [60, 30, 15]            # minutes

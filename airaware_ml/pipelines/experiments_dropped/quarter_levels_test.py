@@ -18,6 +18,7 @@ import config
 from airaware_ml.model.quarter_forecaster import updates
 from airaware_ml.model.warning_levels import WarningLevels
 from airaware_ml.pipelines.quarter_test import PARTS, VERSION, per_quarter
+from airaware_ml.pipelines.shared import score_flags as score
 from airaware_ml.services import storage
 
 EARLY_RIGHT = 0.6     # his choice (27 Nov 2026): few false alarms — early warnings right 6 times in 10
@@ -80,15 +81,6 @@ def run() -> None:
           [["way", "group", "answers", "caught %", "caught while clean %"]].to_string(index=False))
     print(f"\nReal peak inside the 10-90 % range: {inside:.0%}\n")
     print(examples[:5000])
-
-
-def score(dirty: np.ndarray, warn: np.ndarray) -> dict:
-    hits, misses, false = (warn & dirty).sum(), (~warn & dirty).sum(), (warn & ~dirty).sum()
-    caught = hits / max(hits + misses, 1)
-    return {"answers": len(dirty), "dirty answers": int(dirty.sum()), "caught %": round(100 * caught),
-            "right %": round(100 * hits / (hits + false)) if hits + false else None,
-            "F1": round(2 * hits / max(2 * hits + misses + false, 1), 2),
-            "TSS": round(caught - false / max((~dirty).sum(), 1), 2)}
 
 
 def stories(hours, u, names) -> str:

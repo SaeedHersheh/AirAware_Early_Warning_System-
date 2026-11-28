@@ -21,7 +21,7 @@ from airaware_ml.core import factors, predictor_table
 from airaware_ml.model.analog import AnalogModel, HOUR_WINDOW
 from airaware_ml.model.pattern_finder import PatternFinder
 from airaware_ml.model.warning_system import WarningSystem
-from airaware_ml.pipelines.final_test import ALL_SENSORS, with_outside_data
+from airaware_ml.pipelines.shared import ALL_SENSORS, with_outside_data
 from airaware_ml.services import storage
 
 SENSOR = int(sys.argv[1]) if len(sys.argv) > 2 else 10         # default: Beit Iba
