@@ -1,220 +1,217 @@
 # The model code, explained simply
 
-This explains every file in `airaware_ml/model/`, and every function in each file, in plain words.
-A **function** is a small recipe: you give it something, it does steps, it gives something back.
+For every file and every function in `airaware_ml/model/`: what it does, and **what it uses** to do it.
 
 ---
 
-## File 1: `pattern_finder.py`: learns what pushes the air up or down
+## 1. `pattern_finder.py`: learns what pushes the air up or down
 
-**What the file is for:** it learns, from the past, how each kind of weather changes the dirt in the air at each sensor.
+### `PatternFinder` (the class)
+Uses: each hour's PM2.5 and its six conditions (time of day, season, wind direction, wind speed, humidity, temperature). Nothing from earlier PM2.5 readings.
 
-**Class `PatternFinder`:** the whole learner.
-- `__init__`: sets up the settings (which factors, how many trees).
-- `inputs`: lists the things it looks at: time of day, season, wind direction, wind speed, humidity, temperature.
-- `fit`: **learns** from past hours. Feed it the past, it builds its memory.
-- `expect`: **guesses** the PM2.5 for given hours, using what it learned.
-- `weigh`: **splits** each hour's guess into fair shares: how much time of day pushed it, how much the wind pushed it, and so on. It does this for every sensor.
-- `_weigh_one_sensor`: does `weigh` for one sensor only.
-- `_answer_with`: asks "what would the guess be if only these factors were switched on?". Used many times to share the credit fairly.
+- **`__init__`**: takes the settings (300 trees, learning rate 0.05) and the list of 40 "ordinary" hours per sensor, which it will pick later.
+- **`inputs`** (property): gives the list of columns the learner reads: the sensor plus the six factors.
+- **`fit(table)`**: **learns**. It trains a gradient-boosting model (many small trees, each fixing the previous ones' mistakes) on the **log of PM2.5**, so it thinks in "times" (×1.4 = 40% higher). It also picks, for each sensor, **40 random past hours** as its "ordinary" hours. Those become the reference.
+- **`expect(table)`**: **guesses** PM2.5 for given hours, using only the trained trees. Output is back in µg/m³.
+- **`weigh(hours)`**: **splits every hour's answer into fair pushes**, one per factor. It does this for each sensor separately.
+- **`_weigh_one_sensor(sensor_id, rows)`**: the actual splitting for one sensor. It uses:
+  1. **All 64 on/off combinations** of the six factors (2⁶). For each, it asks the trees for an answer.
+  2. **Shapley values**: each factor's push is its average extra over every order it could be switched on in. The weights come from counting orders, `before! × after! / n!`.
+  3. The result adds up exactly: ordinary level + all pushes = the model's answer.
+- **`_answer_with(sensor_id, rows, on)`**: the answer when only the factors in `on` keep the hour's own value. The others are replaced by the **40 ordinary hours**, and the answer is averaged over those 40. This is the "switch a factor off" step.
 
-**Function `profile`:** writes a short summary of one sensor: its average dirt, its normal level, how many hours it had.
+### `profile(table, pushes)`
+Uses: the pushes and the original hours. For each sensor, for all hours, day and night separately, it averages the **size** of each factor's push (up or down both count), and gives each factor's **share** of all pushing. It also names the **heaviest** factor.
 
-**Function `shapes`:** works out the typical push of each factor across the day, so we know, for example, when the wind matters most.
-
-**In one line:** it finds out "what makes the air dirty here, and by how much".
-
----
-
-## File 2: `pattern_cards.py`: writes one card per sensor
-
-**What the file is for:** it takes what the pattern finder learned and writes it into a readable card for each sensor.
-
-**Function `make_card`:** builds one sensor's card: its data, its factor pushes, and a summary.
-**Function `highlights`:** picks the most important facts from the card (for example "calm air pushes +24%").
-**Function `card_text`:** turns the card into plain sentences a person can read.
-
-**In one line:** the card is the sensor's "what makes me dirty" sheet.
+### `shapes(table, pushes)`
+Uses: the pushes and the hour, the day of the year and the other factor values. For each factor it groups the hours into value ranges (for example each hour of the day, each week, each humidity band) and averages the push in each range. That shows the *shape*: "dirtiest at 22:00".
 
 ---
 
-## File 3: `corrector.py`: the simple guess, then the correction
+## 2. `pattern_cards.py`: writes one card per sensor
 
-**What the file is for:** it makes a simple guess first, then learns how to fix that guess.
+### `make_card(sensor, profile, shapes, table, trust)`
+Uses: the sensor's profile, its shapes, its hours and the trust checks (did each factor pass the chance test?). It builds one dictionary with the sensor's data, its factor weights, and a short summary.
 
-**Class `Corrector`:** the whole correction model.
-- `__init__`: sets the options (which inputs to use, how many models to bag).
-- `formula`: **the simple guess.** `now × (usual level at the target hour ÷ usual level now)`. For example, if the air is 20 now and usually goes from 10 to 15, the formula says 30.
-- `fit`: **learns** the corrections from the past. It also picks how much of the correction to trust (half, usually) and the small bias fix.
-- `predict`: gives the final corrected guess for new moments.
-- `_target`: the answer the model must learn: *how wrong was the formula?* It's stored on a log scale, so "too high by a little" and "too low by a little" are treated the same way.
-- `_weights`: gives extra weight to the dirty hours (they count 3 times) and to hours where the formula was close to 35.
-- `_learn`: builds the trees. It builds 5 separate sets of them, each on a random mix of past days, and keeps all five. This is called bagging.
-- `_fair_corrections`: for each past day, makes a guess using models that never saw that day. This is how we honestly pick how much to trust the correction.
+### `highlights(patterns)`
+Uses: the shapes. It picks the most useful facts, for example "south-south-west wind +23%", "calm air +24%", and keeps only ranges with enough hours (30 or more).
 
-**In one line:** the formula guesses, the trees say "too high" or "too low", and we trust half of that.
+### `card_text(card)`
+Uses: the card dictionary. It writes the card as readable lines, with each percentage rounded.
 
 ---
 
-## File 4: `analog.py`: memory of similar moments
+## 3. `corrector.py`: the simple guess, then the learned fix
 
-**What the file is for:** it remembers past moments and asks "what happened next, on moments that looked like this one?".
+### `Corrector` (the class)
+Uses: the table of past moments. Each row has the formula, the card pushes, the trends, the other sensors, optionally the night lid, CAMS and the physics clues.
 
-**Class `AnalogModel`:** the memory.
-- `__init__`: sets how many similar moments to use (25).
-- `_features`: turns a moment into 8 numbers: 4 from the card (time of day, wind direction, wind speed, humidity) and 4 from the air (mixing height, climbing, dirty week, other sensors).
-- `_scaled`: makes those numbers comparable, and weights each one by how much it matters at this sensor.
-- `fit`: **stores** all past moments for each sensor, and works out the weights from the card.
-- `predict`: for a new moment, finds the 25 closest past moments and gives the answer.
-- `_answer`: does the actual search. For each moment it measures the distance to every stored moment, keeps the 25 closest, and averages how much the air grew after them.
-
-**In one line:** "the air on the most similar past evenings grew by about 40%, so it probably will here too".
-
----
-
-## File 5: `warning_system.py`: the predictor and the analog together
-
-**What the file is for:** it puts the two models (corrector and analog) into one answer.
-
-**Class `WarningSystem`:**
-- `__init__`: creates the corrector and the analog.
-- `fit`: teaches both of them.
-- `predict`: gives both answers and the combined one: `combined = √(corrector × analog)`. The square root gives the middle of the two.
-
-**Function `carry_recent_error`:** an old idea, nudging the guess by how wrong recent guesses were. We tested it, it added nothing, so it's switched off.
-
-**Function `level_of`:** turns a number into a level: 35 or more is "warning", 28 to 35 is "watch", otherwise "none".
-
-**Function `reasons`:** picks the two biggest reasons from the card (for example "calm air") to put in a message.
-
-**Function `message`:** writes the message for one sensor in English and Arabic.
-
-**In one line:** two models, one answer: the middle of them.
+- **`__init__`**: picks the inputs. Settings are fixed: 200 trees, learning rate 0.03, at least 100 rows per leaf, and dirty hours count 3 times.
+- **`formula(table)`**: **the simple guess.** It uses the sensor's **usual level** at each clock hour (the median of past `pm_now` at that hour) and computes `PM now × usual(target hour) ÷ usual(now hour)`. Example: 20 now, usual 10 → 15 gives 30.
+- **`fit(table)`**:
+  1. learns each sensor's usual level by clock hour;
+  2. makes **fair guesses** for every past day, using models that never saw that day (`_fair_corrections`);
+  3. tries "how much to trust the correction" at 0, 0.25, 0.5, 0.75 and 1, and keeps the one with the best F1 on past data (never on test data);
+  4. trains the final trees (`_learn`).
+- **`predict(table)`**: gives the final guess: `formula × e^(hold_back × learned correction) × smear`. It uses the average of the trees' answers and the chosen trust level. It also flags warn at 35.
+- **`_target(table)`**: the answer the trees must learn: `ln(real later ÷ formula)`. It uses the real value and the formula.
+- **`_weights(table)`**: how much each row counts while learning. Uses the `orange` flag (dirty hours ×3), and optionally the closeness of the formula to 35.
+- **`_learn(table)`**: trains the trees. With `bags = 5`, it draws **whole days with replacement** five times, trains one set on each, and keeps all five.
+- **`_fair_corrections(table)`**: splits the days into 4 groups, trains on 3 groups, and predicts the 4th. Uses only the learning data.
 
 ---
 
-## File 6: `quarter_forecaster.py`: the guesses every hour
+## 4. `analog.py`: memory of similar moments
 
-**What the file is for:** it runs the system every hour for the rest of each quarter of the day.
+### `AnalogModel` (the class)
+Uses: every past moment at each sensor, with its 8 features and what happened 3 hours later.
 
-**Function `quarter_of`:** tells which quarter a time falls in (00–06, 06–12, 12–18 or 18–24).
-
-**Class `QuarterForecaster`:**
-- `__init__`: sets the extra inputs.
-- `fit`: builds six copies of the warning system, one for each distance (1 to 6 hours ahead).
-- `guesses`: produces every guess for every hour and every distance, and keeps the real value next to it for testing.
-
-**Function `updates`:** takes all those guesses and turns them into what the hourly job would have said at each check: for each sensor and each hour, the highest guess left in the quarter, and whether it warned.
-
-**In one line:** every hour, re-guess the rest of the quarter.
-
----
-
-## File 7: `two_warnings.py`: the two messages (the main system)
-
-**What the file is for:** it turns the guesses into the two warnings people actually get.
-
-**Function `_local`:** changes a time into Palestine time, so the quarters line up with the clock.
-
-**Function `spike`:** the **spike warning**.
-- Takes only the guesses for the next **3 hours**.
-- Finds the highest one, and which hour it is.
-- If it's 35 or more, it says **warn**.
-
-**Function `exposure`:** the **exposure warning**.
-- For each quarter, it adds up: real readings for the hours already passed, plus guesses for the hours still to come.
-- Divides by 6 to get the average.
-- If the average is 30 or more, it says **warn**.
-
-**Function `message`:** writes the text people get, for example "polluted air until 00:00, limit time outside" or "unhealthy air expected around 21:00".
-
-**In one line:** spike = "any of the next 3 hours is bad", exposure = "this quarter is bad on average".
+- **`__init__`**: keeps 25 neighbours.
+- **`_features(table)`**: turns a moment into 8 numbers: 4 card pushes (time of day, wind direction, wind speed, humidity) and 4 air numbers on a log scale (mixing height, climbing in the last hour, dirty week, other sensors).
+- **`_scaled(features, sensor_id)`**: makes the numbers comparable: air numbers are divided by their spread, card numbers by 10. Then each is multiplied by its **weight at that sensor**.
+- **`fit(table)`**: **stores** the past moments of each sensor. Uses the card's average push size at that sensor to set the weights (biggest card factor = 1). Stores the growth `ln(later ÷ now)` for each moment.
+- **`predict(table)`**: gives the answer for new moments, and warns when the chance reaches the chosen line.
+- **`_answer(table, same_table)`**: the search. For each new moment it:
+  1. measures the distance to every stored moment of the same sensor, within ±1 hour of the same time of day;
+  2. keeps the **25 closest**;
+  3. weights each by `1 ÷ (distance + 0.5)`, so closer counts more;
+  4. computes the weighted average growth, and the **chance** that `now × growth` reaches 35.
+  When fitting, a moment is never compared with itself or with its own day.
 
 ---
 
-## File 8: `warning_levels.py`: the soft-line experiment (dropped)
+## 5. `warning_system.py`: the corrector and the analog together
 
-**What the file is for:** we tried giving chances instead of a hard yes or no at 35. We tested it and decided not to use it.
+### `WarningSystem` (the class)
+- **`__init__`**: builds one corrector and one analog.
+- **`fit(table, main_sensors)`**: teaches the corrector on **all** sensors, and the analog on the **main sensors only** (the analog only compares a sensor with its own past).
+- **`predict(table)`**: gives both answers and the combined one: `combined = √(corrector × analog)`. Uses the corrector's guess, the analog's guess, and the formula (if the analog has no match, the corrector is used alone).
 
-**Class `WarningLevels`:**
-- `__init__`: sets the setup.
-- `fit`: chooses the chance lines on the tuning weeks.
-- `hour_chance`: the chance that one hour really reaches 35, based on past mistakes.
-- `quarter_chance`: the biggest hour chance in each quarter.
-- `peak_range`: the likely range around the peak (for example "about 38, between 30 and 48").
-- `levels`: turns chances into watch or warning, with "calm switching" so it doesn't flip on and off.
+### `carry_recent_error(check, guess)`
+Uses: the last 48 hours of known outcomes per sensor. It nudges the guess by half their average error. Tested and switched off (`CARRY_OVER_STRENGTH = 0`).
 
-**In one line:** an extra idea we tested and set aside.
+### `level_of(expected)`
+Uses: one number. 35 or more → "warning"; 28 to 35 → "watch"; otherwise "none".
 
----
+### `reasons(row)`
+Uses: the card pushes for the target hour and the CAMS dust. It picks the two biggest pushes above +3% and adds "desert dust arriving" when CAMS shows dust.
 
-## File 9: `warning_model.py`: the first Hijjawi version (older)
-
-**What the file is for:** an early model that used two random forests (many trees that vote) to say how likely a high or raised hour is.
-
-**Class `WarningModel`:**
-- `__init__`: sets the hours ahead and the forest settings.
-- `fit`: learns from past rows.
-- `predict`: gives the chance of "high" and of "raised or high".
-- `importance`: which inputs mattered most.
-- `inputs`: lists the inputs.
-- `_forest`: builds the random forest.
-- `_learn_cutoff`: picks the best cut-off on past data.
-
-**Function `_best_f1_cutoff`:** tries many cut-offs and keeps the one with the best score.
-
-**In one line:** the first attempt, now superseded.
+### `message(row, sensor_name)`
+Uses: the expected value, the current value, the level, the reasons and the humidity. It writes the English and Arabic sentence. It stays silent when the air is clean now and in 3 hours.
 
 ---
 
-## File 10: `predictor.py`: the first predictor (older)
+## 6. `quarter_forecaster.py`: the guesses, re-made every hour
 
-**What the file is for:** the first version of the predictor, before the corrector and analog. It's superseded.
+### `quarter_of(local)`
+Uses: the local time. Returns 00:00, 06:00, 12:00 or 18:00 of the day that time falls in.
 
-**Functions:**
-- `inputs`: lists the inputs it reads.
-- `time_keys`: finds the time columns (hour, day).
-- `add_clock`: adds the clock columns, so 23:00 sits next to 00:00.
+### `QuarterForecaster` (the class)
+- **`__init__`**: sets the extra inputs.
+- **`fit(tables, main_sensors)`**: builds **six** warning systems, one for each distance (1 to 6 hours ahead), each trained on its own table.
+- **`guesses(tables)`**: makes every guess for every check moment and every distance. Keeps the newest hour used, the current value, the guess, the corrector, the analog, the formula, the card pushes, and the real answer.
 
-**Class `Predictor`:**
-- `__init__`, `_prepare`: set up and clean the table.
-- `fit`, `_learn`: learn from the past.
-- `predict`: gives a new answer.
-- `_fair_guesses`: honest guesses for past days, made without seeing them.
-
-**In one line:** the old predictor, kept for the record.
-
----
-
-## File 11: `evaluation.py`: scoring helpers (older)
-
-**What the file is for:** counts how good a set of warnings was.
-
-**Function `scorecard`:** counts the hits, misses and false alarms, and gives the scores.
-**Function `baseline`:** the "copy the current reading" guess, to compare against.
-
-**In one line:** the scoring rules of the first version.
+### `updates(guesses, nudge=0)`
+Uses: the long list of guesses. It keeps only the hours that are **still to come in the same quarter**, groups them by sensor and check time, and records:
+- the highest guess left (`guess_max`),
+- the highest real hour left (`truth_max`),
+- whether it warned, and whether the air was clean at that check.
 
 ---
 
-## File 12: `__init__.py`
+## 7. `two_warnings.py`: the two messages (the main system)
 
-Empty. It just tells Python "this folder is a package you can import from".
+### `_local(t)`
+Uses: a UTC time. Changes it to Palestine time.
+
+### `spike(guesses)`
+Uses: only the guesses for **1, 2 and 3 hours ahead**, for each check.
+- Finds the highest of those three guesses and the hour it belongs to.
+- Says **warn** if that highest is 35 or more.
+- The window rolls, so at 22:00 it covers 23:00, 00:00 and 01:00.
+
+### `exposure(guesses)`
+Uses: the guesses **and** the real readings of hours already passed, within each quarter.
+- For each check: `average = (real readings of past hours + guesses for the rest) ÷ 6`.
+- Says **warn** if the average is 30 or more.
+- Skips a quarter if any hour is missing.
+
+### `message(sensor, made_at, spike_row, exposure_row)`
+Uses: the spike row (highest guess and its hour) and the exposure row (the average and the quarter's end). It writes the English and Arabic text, for example "polluted air until 00:00, limit time outside" or "unhealthy air expected around 21:00".
 
 ---
 
-## The whole chain, in one picture
+## 8. `warning_levels.py`: the soft-line experiment (dropped)
+
+### `WarningLevels` (the class)
+Uses: the guesses from the **tuning weeks** only (16–29 October), never the test weeks.
+- **`fit`**: learns how often a guess of each size really reached 35, and sets the watch and warning lines from that.
+- **`hour_chance`**: the chance an hour really reaches 35, from the past errors at that distance.
+- **`quarter_chance`**: the biggest hour chance in each quarter.
+- **`peak_range`**: a likely range for the peak, from the 10% and 90% past errors.
+- **`levels`**: turns chances into "watch" or "warning", with optional calm switching.
+
+Tested and set aside, because it added false alarms without a clear gain.
+
+---
+
+## 9. `warning_model.py`: the first Hijjawi model (older)
+
+### `WarningModel` (the class)
+Uses: rows of Hijjawi's past hours with their features. It trains **two random forests** (many trees that vote): one for "will it be high?" and one for "raised or high?". Each gives a chance.
+- **`fit`** learns. **`predict`** gives the two chances. **`importance`** says which features counted most.
+- **`_learn_cutoff`** picks the cut-off that gives the best F1 on the learning data.
+
+### `_best_f1_cutoff(chance, answer)`
+Uses: a list of chances and the true answers. It tries many cut-offs and returns the best one.
+
+---
+
+## 10. `predictor.py`: the first predictor (older)
+
+### `inputs()`, `time_keys(table)`, `add_clock(table)`
+Use: the column list, the time columns, and the hour and day. `add_clock` turns the time into two circle numbers, so 23:00 sits next to 00:00.
+
+### `Predictor` (the class)
+Uses: the table with the card pushes and trends.
+- **`_prepare`** cleans and adds the clock columns.
+- **`fit`** learns, using **`_learn`** (the trees) and **`_fair_guesses`** (guesses for each past day made without seeing it, to choose the warning cut-off honestly).
+- **`predict`** gives a new answer.
+
+It was replaced by the corrector and analog.
+
+---
+
+## 11. `evaluation.py`: scoring helpers (older)
+
+### `scorecard(warning, actual, level_now, label)`
+Uses: the warnings, the real answers and the current levels. It counts the hits, misses and false alarms, and gives the scores.
+
+### `baseline(rows)`
+Uses: the current PM2.5 of each row. It gives the "copy the current reading" guess, to compare against.
+
+---
+
+## 12. `__init__.py`
+Empty. It only tells Python that this folder is a package.
+
+---
+
+## The whole chain, with what each step uses
 
 ```
-past readings
-   ↓
-pattern_finder  →  pattern_cards   (what pushes each sensor, written as a card)
-   ↓
-corrector (formula + trees)  +  analog (memory)
-   ↓
-warning_system (their middle)
-   ↓
-quarter_forecaster (re-guess every hour, 6 distances)
-   ↓
-two_warnings (spike: next 3 h ≥ 35  |  exposure: quarter average ≥ 30)
+past readings (PM2.5 + wind, humidity, temperature, mixing height, CAMS)
+  │
+  ├─ pattern_finder  uses: PM2.5 + 6 conditions → trees → fair shares
+  │       └─ pattern_cards  uses: the shares → one card per sensor
+  │
+  ├─ corrector       uses: formula (usual levels) + card + trends + lid + CAMS → trees → correction
+  ├─ analog          uses: card + trends + lid → 25 most similar past moments → growth
+  │       └─ warning_system  uses: corrector + analog → combined = √(corrector × analog)
+  │
+  ├─ quarter_forecaster  uses: warning_system × 6 distances → guesses every hour
+  │
+  └─ two_warnings    uses: guesses (+ real readings already passed)
+          spike    = highest of the next 3 hours' guesses ≥ 35
+          exposure = (real + guessed hours) ÷ 6 ≥ 30
 ```
