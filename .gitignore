@@ -26,3 +26,7 @@ report/*.toc
 AirAware_dataset_*.zip
 results/day_dryrun.log
 results/early_points.txt
+
+# only the final report PDF is published
+*.pdf
+!AirAware_Two_Warning_System.pdf
