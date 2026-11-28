@@ -1,0 +1,115 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[sc]{mathpazo}
+\linespread{1.08}
+\usepackage[a4paper,margin=2.4cm,top=2.3cm,bottom=2.5cm]{geometry}
+\usepackage{booktabs,tabularx,array,float,microtype,xcolor,enumitem}
+\usepackage[labelfont=bf,labelsep=period,font=small]{caption}
+\usepackage{fancyhdr,titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+% ── House style (same as pattern_predictor.tex) ───────────
+\newcommand{\pmtf}{PM\textsubscript{2.5}}
+\newcommand{\ugm}{\,\textmu g/m\textsuperscript{3}}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{1em}{}[\vspace{2pt}\titlerule]
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape AirAware warnings in brief}
+\fancyhead[R]{\small AirAware}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+\newtcolorbox{panel}[1]{enhanced,colback=white,colframe=black,boxrule=0.5pt,sharp corners,
+  attach boxed title to top left={xshift=4mm,yshift=-2.4mm},boxed title style={colback=white,colframe=black,
+  boxrule=0.5pt,sharp corners},coltitle=black,fonttitle=\bfseries\small,title=#1,top=3mm}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\begin{document}
+\thispagestyle{first}
+\begin{center}
+{\small\textsc{Brief}}\\[8pt]
+{\LARGE\bfseries AirAware Warnings in Brief}\\[6pt]
+{\itshape The pattern cards, the predictor and the final warning system}
+\end{center}
+\vspace{2pt}\hrule height 0.8pt\vspace{2pt}\hrule height 0.4pt\vspace{8pt}
+
+\noindent\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{2.6cm}X@{}}
+Prepared by & Saeed Hersheh, System \& Architecture Director, AirAware \\
+Date & 27 November 2026 \\
+Sensors & Hijjawi, Beit Iba (Nablus); Tulkarem Municipality, Anabta (Tulkarem); Ya'bad (Jenin) \\
+Full details & \textit{From Patterns to Warnings} (the technical report)
+\end{tabularx}
+\vspace{6pt}\hrule\vspace{10pt}
+
+\begin{panel}{In one paragraph}
+Each sensor gets a \textbf{pattern card}: what pushes its \pmtf{} up or down (wind, calm air, humidity, time of day) and by how much. The \textbf{predictor} reads the card, the air right now and the weather coming, and guesses \pmtf{} for the next hours. The \textbf{final system} asks that question every hour for the rest of each quarter of the day and warns when any hour left will reach \textbf{35\ugm} (``unhealthy for sensitive groups''). On four test weeks it never saw, it scored \textbf{F1 0.61}, against 0.52 for simply copying the current reading, and was right 7 times in 10 when it warned.
+\end{panel}
+
+\section{The pattern cards --- ``what makes this sensor dirty?''}
+\textbf{How they are made.} One model learns, from three months of hourly data, how \pmtf{} at the five sensors depends on six things: time of day, season (which week), wind direction, wind speed, humidity and temperature. Then every hour is split into ``how much each factor pushed it up or down'' with \textbf{Shapley values} --- the fair way, from game theory, to share credit between factors that act together. Each push is a percentage of the sensor's ordinary level. Finally each factor is tested: is its effect real, or could chance give the same?
+
+\textbf{What a card says} --- Hijjawi, short version:
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.4cm}X@{}}\toprule
+Ordinary level & 19.5\ugm{} (2{,}066 hours, 1 Sep -- 26 Nov 2026) \\
+Dirty winds & south-south-west $+23\,\%$, south-east $+14\,\%$ \\
+Clean winds & north $-14\,\%$, north-west $-13\,\%$ \\
+Still air / strong wind & $+24\,\%$ / $-23\,\%$ \\
+Dirtiest / cleanest hours & 22:00--00:00 ($+7$ to $+9\,\%$) / 09:00--11:00 ($-16$ to $-17\,\%$) \\
+Proven at this sensor & wind speed (4.7$\times$ chance), wind direction (2.8$\times$), humidity (1.7$\times$), time of day, season \\\bottomrule
+\end{tabularx}\end{table}
+\textbf{What the cards found}, in one line each: still air is the strongest driver everywhere; southern winds dirty Hijjawi; the sea wind from the north-west cleans Tulkarem; damp air raises readings at most sensors (partly water swelling particles inside a low-cost sensor).
+
+\textbf{What they are used for.} The predictor does not read the weather as raw numbers (``wind 170\textdegree''); it reads it \emph{through the card} (``this wind pushes Hijjawi $+23\,\%$''). The same wind means different things at different sensors, and the card says what. The cards also give the reason in each message (``calm air, wind from a polluted side'').
+
+\section{The predictor --- ``what will \pmtf{} be in a few hours?''}
+Two models that think differently, averaged:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The corrector.} A simple formula guesses first: \pmtf{} now $\times$ how this sensor usually changes by the target hour. Example: Hijjawi is 20 at 18:00, usually 14 at 18:00 and 21 at 21:00 $\Rightarrow$ $20\times21/14=30$. A learned model (gradient-boosted trees) then \emph{corrects} that guess: ``calm air and a south wind tonight --- the formula is about 25\,\% too low''. It reads the card, whether \pmtf{} is climbing, whether it is a dirty week, the other sensors, the night ``lid'' (how high the air can mix, the temperature inversion, calm hours, how fast the air is flushed), regional haze and dust from the European CAMS model, and whether the sensors upwind are dirty. It is made careful on purpose (few dirty nights to learn from): every rule needs 100 hours behind it, and how much of the correction to trust is chosen on the learning days only.
+\item \textbf{The analog model.} No rules, only memory: find the 25 past moments of the same sensor, at the same time of day, that looked most like now (judged through the card), and see what happened next on each.
+\end{enumerate}
+The final guess is the middle of the two (30 and 48 $\Rightarrow$ 38). On the strict question ``will \emph{this exact hour}, 3 hours from now, be 35+'' it scored F1 \textbf{0.50} (the formula alone 0.45, copying the current reading 0.42), and its \pmtf{} guess missed by \textbf{5.3\ugm} on average.
+
+\textbf{A real example, step by step} --- Beit Iba, 17 November, 19:00; question: \pmtf{} at 21:00?
+\begin{enumerate}[leftmargin=*]
+\item \textbf{What it knows.} Last hour 28.1 (still under 35), climbing (23.7 an hour before, 13.4 three hours before); 1.56 times today's own level, so the evening build-up has started; the card for 21:00: calm-ish wind $+7\,\%$, damp air $+7\,\%$, time of day $+7\,\%$, wind direction $+5\,\%$; the night lid very low (mixing height about 10\,m).
+\item \textbf{Formula.} Beit Iba usually goes from 11.3 at 18:00 to 16.1 at 21:00: $28.1\times16.1/11.3 = 40.3$.
+\item \textbf{Correction.} The corrector models say $\times0.71$ (the reading already jumped, so less rise is left); half of that is trusted, plus a small bias fix: $\times0.88$ $\Rightarrow$ \textbf{35.3}.
+\item \textbf{Analog.} The most similar past evenings at Beit Iba: 27 September 19:00 (8.6 $\rightarrow$ 15.6, $+83\,\%$), 6 October 19:00 (9.8 $\rightarrow$ 25.3), 28 October 18:00 (16.9 $\rightarrow$ 27.0)\ldots{} Over the 25 closest the typical growth was $+40\,\%$: $28.1\times1.40 = $ \textbf{39.2}; 17 of the 25 would reach 35.
+\item \textbf{Together.} $\sqrt{35.3\times39.2} = \mathbf{37.2}$ $\Rightarrow$ warning at 19:00 while the air was still 28. Really: \textbf{40.6} --- right, two hours ahead, off by only 3.4\ugm.
+\end{enumerate}
+
+\section{The final system --- the quarter forecaster}
+\textbf{The question.} The day has four quarters: 00--06, 06--12, 12--18, 18--24. The system answers \textbf{``will any hour left in this quarter reach 35?''} --- a fairer question than one exact hour, which counts a warning one hour off as a miss and a false alarm.
+
+\textbf{How it runs --- every hour, like a scheduled job.} At the start of a quarter it guesses every hour of it. Every hour after that it reads the hour that just ended and guesses the hours that are left again. The models do not change during the quarter; the guesses do, because the newest reading goes in. Six copies of the predictor do the guessing, one for each distance (1 to 6 hours ahead).
+
+\textbf{Example} --- Tulkarem Municipality, 15 November:
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}l c X c@{}}\toprule
+Time & Last hour & Guesses for the hours left & Says \\\midrule
+18:00 & 20 & 21, 26, 29, 31, 29, 31 & clean \\
+19:00 & 24 & 29, 31, \textbf{35, 36}, 34 & \textbf{warn (air still clean)} \\
+21:00 & 54 & 54, 56, 60 & warn \\
+22:00 & 78 & 73, 78 & warn \\\midrule
+\multicolumn{4}{@{}l}{Really: 24 (18:00), 28, 54, 78, \textbf{98} (22:00), 52 (23:00)} \\\bottomrule
+\end{tabularx}\end{table}
+\textbf{What people get.} \emph{Warning} (orange) when the guess is 35+; \emph{watch} (yellow) at 28--35. ``Unhealthy air now'' or ``air likely / may become unhealthy around 22:00''. Early warnings only at sensors where they proved useful. A damp-air note when outdoor humidity reaches 95\,\% (the reading may be high). The reason comes from the card. English and Arabic. A real one: ``Hijjawi: air likely unhealthy around 22:00 $\cdot$ $+50\,\%$ $\cdot$ calm air, usual night build-up''.
+
+\textbf{How well it works} --- learned before 30 October, then replayed hour by hour on 30 October -- 26 November (3{,}172 answers, none seen while learning):
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}X c c c c@{}}\toprule
+ & Caught & Right & F1 & TSS \\\midrule
+\textbf{Final system, every hourly answer} & 54\,\% & \textbf{70\,\%} & \textbf{0.61} & \textbf{0.51} \\
+Copying the current reading & 42\,\% & 70\,\% & 0.52 & 0.40 \\
+Warning every hour (``always yes'') & 100\,\% & 11\,\% & 0.19 & 0 \\\midrule
+\textbf{Final system, answers while the air was still clean} & 23\,\% & 62\,\% & \textbf{0.34} & 0.22 \\
+Copying the current reading, same answers & 0\,\% & --- & 0 & 0 \\\bottomrule
+\end{tabularx}\end{table}
+\textbf{In plain words.} \emph{Caught}: of the times it really turned unhealthy, how many were warned. \emph{Right}: of the warnings, how many came true. \emph{F1} combines both (0 to 1); \emph{TSS} is caught minus false alarms and does not get easier in a dirty month. Warning every hour catches everything but is wrong 9 times in 10. The system warned 9 in 10 dirty quarters at some point, 1 in 3 before the air turned bad, with about 1 false alarm per sensor per week. Best at Hijjawi (0.67) and Beit Iba (0.64); weakest at Ya'bad (0.41).
+
+\textbf{Limits.} Four test weeks, one month (scores can move by about $\pm0.1$). It misses sudden jumps out of clean air (the 17:00 build-up, a fire that starts after the forecast). Warnings sometimes switch off and on again on borderline evenings; messages should wait for two clean hours before switching off. The test used the weather that happened, standing in for the forecast.
+
+\end{document}

@@ -1,0 +1,5 @@
+﻿group,way,answers,dirty answers,caught %,right %,F1,TSS
+all answers,model,120,5,60,100.0,0.75,0.6
+all answers,stays as now,120,5,20,33.0,0.25,0.18
+early (clean when asked),model,117,4,50,100.0,0.67,0.5
+early (clean when asked),stays as now,117,4,0,,0.0,0.0

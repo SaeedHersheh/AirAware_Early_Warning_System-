@@ -1,0 +1,43 @@
+﻿month,warning,group,who,answers,really bad,caught %,right %,F1,avg miss
+November,SPIKE (next 3 h),all answers,system,3141.0,342.0,51.0,69.0,0.58,
+November,SPIKE (next 3 h),all answers,copy the reading,3141.0,342.0,42.0,71.0,0.52,
+November,SPIKE (next 3 h),early (air still clean),system,2940.0,200.0,18.0,54.0,0.28,
+November,SPIKE (next 3 h),early (air still clean),copy the reading,2940.0,200.0,0.0,,0.0,
+November,SPIKE (next 3 h),warnings switched on per sensor-week,system,4.2,,,,,
+November,SPIKE (next 3 h),unhealthy hours already warned 3 h before,system,202.0,,51.0,,,
+November,SPIKE (next 3 h),unhealthy hours already warned 2 h before,system,202.0,,62.0,,,
+November,SPIKE (next 3 h),unhealthy hours already warned 1 h before,system,202.0,,73.0,,,
+November,EXPOSURE (6-h avg 30+),0 h into the quarter,system,518.0,46.0,50.0,49.0,0.49,4.5
+November,EXPOSURE (6-h avg 30+),0 h into the quarter,copy the reading,518.0,46.0,37.0,35.0,0.36,6.1
+November,EXPOSURE (6-h avg 30+),1 h into the quarter,system,518.0,46.0,70.0,59.0,0.64,3.8
+November,EXPOSURE (6-h avg 30+),1 h into the quarter,copy the reading,518.0,46.0,54.0,42.0,0.47,5.0
+November,EXPOSURE (6-h avg 30+),2 h into the quarter,system,518.0,46.0,83.0,72.0,0.77,3.0
+November,EXPOSURE (6-h avg 30+),2 h into the quarter,copy the reading,518.0,46.0,74.0,61.0,0.67,3.8
+November,EXPOSURE (6-h avg 30+),3 h into the quarter,system,518.0,46.0,89.0,79.0,0.84,2.0
+November,EXPOSURE (6-h avg 30+),3 h into the quarter,copy the reading,518.0,46.0,87.0,77.0,0.82,2.4
+November,EXPOSURE (6-h avg 30+),4 h into the quarter,system,518.0,46.0,96.0,88.0,0.92,1.2
+November,EXPOSURE (6-h avg 30+),4 h into the quarter,copy the reading,518.0,46.0,96.0,90.0,0.93,1.3
+November,EXPOSURE (6-h avg 30+),5 h into the quarter,system,518.0,46.0,98.0,94.0,0.96,0.6
+November,EXPOSURE (6-h avg 30+),5 h into the quarter,copy the reading,518.0,46.0,98.0,94.0,0.96,0.6
+November,TOGETHER,bad quarters (any hour 35+ or average 30+),system,84.0,,62.0,,,
+October,SPIKE (next 3 h),all answers,system,3653.0,292.0,55.0,71.0,0.62,
+October,SPIKE (next 3 h),all answers,copy the reading,3653.0,292.0,46.0,74.0,0.57,
+October,SPIKE (next 3 h),early (air still clean),system,3471.0,158.0,26.0,49.0,0.34,
+October,SPIKE (next 3 h),early (air still clean),copy the reading,3471.0,158.0,0.0,,0.0,
+October,SPIKE (next 3 h),warnings switched on per sensor-week,system,2.7,,,,,
+October,SPIKE (next 3 h),unhealthy hours already warned 3 h before,system,185.0,,62.0,,,
+October,SPIKE (next 3 h),unhealthy hours already warned 2 h before,system,184.0,,65.0,,,
+October,SPIKE (next 3 h),unhealthy hours already warned 1 h before,system,183.0,,73.0,,,
+October,EXPOSURE (6-h avg 30+),0 h into the quarter,system,589.0,48.0,54.0,72.0,0.62,3.5
+October,EXPOSURE (6-h avg 30+),0 h into the quarter,copy the reading,589.0,48.0,69.0,65.0,0.67,4.1
+October,EXPOSURE (6-h avg 30+),1 h into the quarter,system,604.0,50.0,68.0,72.0,0.7,2.8
+October,EXPOSURE (6-h avg 30+),1 h into the quarter,copy the reading,604.0,50.0,68.0,59.0,0.63,3.4
+October,EXPOSURE (6-h avg 30+),2 h into the quarter,system,604.0,50.0,76.0,83.0,0.79,2.1
+October,EXPOSURE (6-h avg 30+),2 h into the quarter,copy the reading,604.0,50.0,72.0,67.0,0.69,2.7
+October,EXPOSURE (6-h avg 30+),3 h into the quarter,system,604.0,50.0,82.0,84.0,0.83,1.4
+October,EXPOSURE (6-h avg 30+),3 h into the quarter,copy the reading,604.0,50.0,82.0,72.0,0.77,2.0
+October,EXPOSURE (6-h avg 30+),4 h into the quarter,system,604.0,50.0,90.0,90.0,0.9,0.9
+October,EXPOSURE (6-h avg 30+),4 h into the quarter,copy the reading,604.0,50.0,86.0,88.0,0.87,0.9
+October,EXPOSURE (6-h avg 30+),5 h into the quarter,system,604.0,50.0,96.0,98.0,0.97,0.4
+October,EXPOSURE (6-h avg 30+),5 h into the quarter,copy the reading,604.0,50.0,98.0,96.0,0.97,0.4
+October,TOGETHER,bad quarters (any hour 35+ or average 30+),system,78.0,,60.0,,,

@@ -1,0 +1,403 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[sc]{mathpazo}
+\linespread{1.08}
+\usepackage[a4paper,margin=2.4cm,top=2.3cm,bottom=2.5cm]{geometry}
+\usepackage{booktabs,tabularx,array,float,microtype,xcolor,enumitem,colortbl}
+\usepackage[labelfont=bf,labelsep=period,font=small]{caption}
+\usepackage{fancyhdr,titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+% ── House style (same as pattern_predictor.tex and brief.tex) ───────────
+\newcommand{\pmtf}{PM\textsubscript{2.5}}
+\newcommand{\ugm}{\,\textmu g/m\textsuperscript{3}}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{1em}{}[\vspace{2pt}\titlerule]
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape The quarter forecaster}
+\fancyhead[R]{\small AirAware}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+\newtcolorbox{panel}[1]{enhanced,colback=white,colframe=black,boxrule=0.5pt,sharp corners,
+  attach boxed title to top left={xshift=4mm,yshift=-2.4mm},boxed title style={colback=white,colframe=black,
+  boxrule=0.5pt,sharp corners},coltitle=black,fonttitle=\bfseries\small,title=#1,top=3mm}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\basis}[1]{(\textit{#1}.)}
+\definecolor{seen}{gray}{0.90}
+\definecolor{badc}{RGB}{247,193,193}
+\newcommand{\s}[1]{\cellcolor{seen}#1}          % measured hour
+\newcommand{\sbad}[1]{\cellcolor{badc}\textbf{#1}} % measured, 35+
+\newcommand{\gb}[1]{\textbf{\textcolor{red!70!black}{#1}}} % guess 35+
+
+\begin{document}
+\thispagestyle{first}
+\begin{center}
+{\small\textsc{Technical Report}}\\[8pt]
+{\LARGE\bfseries The Quarter Forecaster}\\[4pt]
+{\large AirAware's final warning system}\\[6pt]
+{\itshape How it works, how it corrects itself every hour, and how good it is}
+\end{center}
+\vspace{2pt}\hrule height 0.8pt\vspace{2pt}\hrule height 0.4pt\vspace{8pt}
+
+\noindent\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{2.6cm}X@{}}
+Prepared by & Saeed Hersheh, System \& Architecture Director, AirAware \\
+Date & 27 November 2026 \\
+Sensors & Hijjawi, Beit Iba (Nablus); Tulkarem Municipality, Anabta (Tulkarem); Ya'bad (Jenin) \\
+Data & AirAware readings every 15 minutes, July -- 26 November 2026; modelled weather (Open-Meteo), CAMS \\
+Code & \texttt{model/quarter\_forecaster.py}; tests \texttt{run.py quarter-test} and \texttt{quarter-swap-test}
+\end{tabularx}
+\vspace{6pt}\hrule\vspace{10pt}
+
+\begin{panel}{Bottom line}
+The day is cut into four quarters (00--06, 06--12, 12--18, 18--24). Every hour the system answers \textbf{``will any hour left in this quarter reach 35\ugm?''} (``unhealthy for sensitive groups''), using the newest reading. Tested on a month it never saw, it scores \textbf{F1 0.61} (copying the current reading: 0.52), is \textbf{right 7 times in 10} when it warns, and gives early warnings while the air is still clean (F1 0.34; copying the reading: 0). On a second, swapped test month it scores \textbf{0.62} --- the result is steady. The first answer of a quarter is rough (0.50), but \textbf{each hourly update corrects it}: 0.68 after one hour, 0.80 after two.
+\end{panel}
+
+\begin{panel}{How to read the numbers}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Caught}: of the times the air really turned unhealthy, how many were warned. \textbf{Right}: of the warnings, how many came true.
+\item \textbf{F1}: caught and right in one score, 0 to 1. \textbf{TSS}: caught minus false alarms; 0 = no skill. It does not get easier in a dirty month.
+\item \textbf{Early}: answers given while the last hour was still under 35 --- the only ones copying the reading can never get right.
+\item \textbf{Stays as now}: the do-nothing rule ``it stays what it is now''. A model is worth something only if it clearly beats it.
+\end{itemize}
+\end{panel}
+
+\section{How it works}
+\textbf{The question.} ``Will this exact hour, 3 hours from now, be 35+?'' punishes a warning that is one hour off twice (a miss \emph{and} a false alarm). Weather services judge warnings over a time window instead. So the system asks about the \emph{rest of the quarter}.
+
+\textbf{The guesses.} For every hour left in the quarter (1 to 6 hours ahead) it guesses the hour's average \pmtf. One copy of the predictor per distance; each copy is two models, averaged:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The corrector}: a formula first (\pmtf{} now $\times$ how this sensor usually changes by that hour), then a learned correction from the sensor's pattern card (wind, calm air, humidity pushes), the night lid (mixing height, inversion, calm hours, temperature drop), whether \pmtf{} is climbing and whether the evening build-up has started, the other sensors and the dirty sensors upwind, and CAMS haze and dust.
+\item \textbf{The analog}: the 25 most similar past evenings at the same sensor, judged through its card --- ``what happened next on evenings like this one?''
+\end{enumerate}
+\textbf{The warning.} If any guess left in the quarter reaches 35, it warns. If the air is already 35+, the message says ``unhealthy now'' instead of ``may become unhealthy''.
+
+\textbf{Every hour, like a scheduled job.} At the start of a quarter it guesses all six hours. Each hour after that it reads the hour that just ended and guesses the hours that are left again. The models do not change during the quarter --- only the guesses, because the newest reading goes in.
+
+\section{The three layers, and one guess through them}
+Every single guess goes through three layers: the sensor's \textbf{card}, the \textbf{predictor} (the corrector), and the \textbf{analog}.
+
+\subsection{Layer 1 --- the pattern card: ``what makes this sensor dirty?''}
+One model learned, from the sensors' history, how \pmtf{} depends on the time of day, the week, the wind direction, the wind speed, humidity and temperature. Every hour was then split into ``how much each factor pushed it up or down'' with \textbf{Shapley values} --- the fair way, from game theory, to share credit between factors that act together~[4]. Each push is a percentage of the sensor's ordinary level. The result is one card per sensor. Hijjawi's, short version:
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{4.3cm}X@{}}\toprule
+Ordinary level & 19.5\ugm \\
+Dirty winds / clean winds & south-south-west $+23\,\%$, south-east $+14\,\%$ / north $-14\,\%$, north-west $-13\,\%$ \\
+Still air / strong wind & $+24\,\%$ / $-23\,\%$ \\
+Dirtiest / cleanest hours & 22:00--00:00 ($+7$ to $+9\,\%$) / 09:00--11:00 ($-16$ to $-17\,\%$) \\\bottomrule
+\end{tabularx}\end{table}
+The models never read the weather as raw numbers (``wind 170\textdegree''); they read it \emph{through the card} (``this wind pushes Hijjawi $+23\,\%$''), because the same wind means different things at different sensors.
+
+\subsection{Layer 2 --- the predictor (the corrector): ``rules''}
+A simple \textbf{formula} guesses first: \pmtf{} now $\times$ how this sensor usually changes between now and the target hour. A learned model (gradient-boosted trees) then \textbf{corrects} that guess --- for example ``calm air and a south wind tonight: the formula is about 25\,\% too low''. It reads the card for the target hour, whether \pmtf{} is climbing and whether the evening build-up has started, whether it is a dirty week, the other sensors and the dirty sensors upwind, the night lid (mixing height, inversion, calm hours, temperature drop) and CAMS haze and dust. It is careful on purpose: every rule needs 100 hours behind it, and only as much of the correction is trusted as worked on the learning days.
+
+\subsection{Layer 3 --- the analog: ``memory''}
+No rules at all. It searches the same sensor's own past, at the same time of day ($\pm1$ hour), for the 25 moments that looked most like now --- judged through the card --- and looks at how \pmtf{} grew afterwards on each. Closer ones count more.
+
+\textbf{Together}: the final guess is the middle of the two, the geometric mean ($\sqrt{\text{predictor}\times\text{analog}}$; 30 and 48 give 38). Rules and memory make different mistakes, so the middle is steadier than either.
+
+\subsection{One real guess, with all the math}
+\textbf{Beit Iba, 17 November, 19:00.} The hour 18:00--18:59 has just ended at \textbf{28.10}\ugm{} (still under 35). Question: what will \pmtf{} be from 21:00 to 21:59? The models learned only on days before 30 October; this evening was never seen. Every number below is printed by \texttt{checks/worked\_math.py}.
+
+\textbf{Symbols.} $P$ = \pmtf{} in the hour that just ended; $U_h$ = this sensor's usual \pmtf{} at hour $h$ (its median on the learning days); $F$ = the formula; $C$ = the predictor; $A$ = the analog; $E$ = the final guess.
+
+\paragraph{Step 1 --- the formula.}
+\[ F = P\times\frac{U_{21}}{U_{18}} = 28.10\times\frac{16.13}{11.26} = \mathbf{40.27} \]
+Beit Iba usually grows 1.43 times between 18:00 and 21:00, so the formula says 40.3.
+
+\paragraph{Step 2 --- the predictor.} The predictor multiplies the formula by a learned correction:
+\[ C = F\times e^{\,h\,\bar c}\times s \]
+\begin{itemize}[leftmargin=*]
+\item $\bar c$ is the correction on the ``times'' scale (log): $\bar c=-0.34$ means ``$e^{-0.34}=0.71$ times''. It is the average of 5 correction models, each learned on resampled days (``bagging''). Each model is 200 small decision trees; for this moment each tree gives a small number from the leaf the moment falls into, and the model's answer is their sum. The five answers:
+\[ \bar c = \tfrac15(-0.401-0.403-0.322-0.343-0.230) = -0.340 \]
+\item $h=0.5$: only half of the correction is trusted (this worked best on the learning days). $s=1.038$: a small fix, because guesses made on the log scale come out a bit low on average (Duan's smearing).
+\end{itemize}
+\[ C = 40.27\times e^{\,0.5\times(-0.340)}\times1.038 = 40.27\times0.844\times1.038 = \mathbf{35.26} \]
+
+\textbf{Where $\bar c=-0.340$ comes from --- and how the card is used.} The trees' answer is split fairly between six groups of inputs (Shapley values, the same method as the cards). Each group is compared with its \emph{ordinary} value for Beit Iba at 18:00 on the learning days:
+\[ \bar c = c_0+\varphi_{\text{formula}}+\varphi_{\text{card}}+\varphi_{\text{trend}}+\varphi_{\text{others}}+\varphi_{\text{lid}}+\varphi_{\text{CAMS}} \]
+\begin{table}[H]\centering\small
+\caption{The predictor's correction, split by input group. \basis{Modelled}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} X X r r@{}}\toprule
+Group & This evening & Ordinary (18:00) & $\varphi$ (log) & Effect on $C$: $e^{h\varphi}$ \\\midrule
+ordinary start $c_0$ & --- & --- & $-0.024$ & $\times0.988$ \\
+formula level & formula 40.3 & 16.1 & $-0.329$ & $\times0.848$ \\
+card & wind dir.\ $+5.3\,\%$, speed $+7.4\,\%$, humidity $+7.0\,\%$ & $+1.8$, $+6.8$, $+4.8\,\%$ & $+0.044$ & $\times1.022$ \\
+PM trend & 1 h: $\times1.19$; vs 3 days $\times1.14$; vs today $\times1.56$ & $\times1.11$, $\times0.74$, $\times0.97$ & $-0.080$ & $\times0.961$ \\
+other sensors & others $\times0.78$; upwind $+0.03$ & $\times0.79$; $-0.20$ & $+0.003$ & $\times1.002$ \\
+night lid & mixing height 10\,m, ventilation 2.6, inversion $-0.5$ & 190\,m, 5.1, $-2.1$ & $+0.037$ & $\times1.019$ \\
+CAMS & haze $\times1.01$, dust 4 & $\times1.09$, 2 & $+0.011$ & $\times1.006$ \\\midrule
+\textbf{sum} & & & $\mathbf{-0.340}$ & $\times0.844$ \\\bottomrule
+\end{tabularx}\end{table}
+In words: the trees learned that when the formula is already high (40, against an ordinary 16), it usually overshoots --- the biggest pull, $-15\,\%$. The PM trend pulls down too ($-4\,\%$): the reading has already jumped 1.56 times today's level, so much of the evening rise has happened. The \textbf{card} pushes up $+2.2\,\%$ (every factor pushes Beit Iba a little more than usual at this hour), the low night lid $+1.9\,\%$. Multiplying the effects: $0.988\times0.848\times1.022\times0.961\times1.002\times1.019\times1.006=0.844$.
+
+\paragraph{Step 3 --- the analog.}
+\textbf{(a) Describe the moment with 8 numbers.} Four come from the \textbf{card} (the pushes for 21:00, in \%), four from the air (on the log scale, so ``twice as much'' is the same step everywhere):
+\[ \mathbf{q} = (\underbrace{6.89,\ 5.34,\ 7.39,\ 6.98}_{\text{card: time, wind dir., speed, humidity}},\ \underbrace{\ln 10,\ \ln1.19,\ \ln1.14,\ \ln0.78}_{\text{mixing, climbing, dirty week, others}}) \]
+\textbf{(b) Make them comparable, and weigh them by the card.} A card push is divided by 10 (a 10\,\% push = one step); the others by their spread on the learning days (mixing 1.49, climbing 0.24, dirty week 0.46, others 0.36). Then each is multiplied by a weight $w_j$. For the card factors the weight is \emph{how much that factor moves \pmtf{} at Beit Iba}, from its card, relative to the biggest: humidity 1.00, wind speed 0.70, wind direction 0.47, time of day 0.27. The others count 0.5 each. So at Beit Iba two evenings must above all agree on how humidity pushes.
+
+\textbf{(c) Distance to every past moment} of Beit Iba at 17:00--20:00 (same time of day $\pm1$ hour):
+\[ d_i = \sqrt{\textstyle\sum_{j=1}^{8} \big(w_j\,(q_j-m_{ij})/\text{step}_j\big)^2} \]
+For the closest one, 27 September 19:00:
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}l r r r r@{}}\toprule
+Feature $j$ & Now $q_j$ & 27 Sep $m_j$ & $w_j/\text{step}_j$ & $\big(w_j(q_j-m_j)/\text{step}_j\big)^2$ \\\midrule
+card: time of day & 6.89 & 2.09 & $0.27/10$ & 0.0166 \\
+card: wind direction & 5.34 & 5.51 & $0.47/10$ & 0.0001 \\
+card: wind speed & 7.39 & 6.37 & $0.70/10$ & 0.0052 \\
+card: humidity & 6.98 & 4.89 & $1.00/10$ & 0.0440 \\
+mixing (log) & 2.30 & 3.40 & $0.5/1.49$ & 0.1353 \\
+climbing (log) & 0.17 & 0.15 & $0.5/0.24$ & 0.0015 \\
+dirty week (log) & 0.13 & $-0.15$ & $0.5/0.46$ & 0.0927 \\
+others (log) & $-0.25$ & $-0.11$ & $0.5/0.36$ & 0.0437 \\\midrule
+\multicolumn{4}{@{}l}{sum $=0.3391$, so $d=\sqrt{0.3391}=0.582$} & \\\bottomrule
+\end{tabular}\end{table}
+\textbf{(d) Weight and growth of each close moment:} $v_i = 1/(d_i+0.5)$ (closer counts more), $g_i=\ln(\text{3 hours later}/\text{then})$. For 27 September: $v=1/(0.582+0.5)=0.924$, $g=\ln(15.6/8.6)=0.602$ ($+83\,\%$).
+\begin{table}[H]\centering\small
+\caption{The 8 closest of the 25 past moments used. \basis{Measured}}
+\begin{tabular}{@{}l r r r r r@{}}\toprule
+Past moment & Then & 3 h later & Growth $g_i$ & Distance $d_i$ & Weight $v_i$ \\\midrule
+27 Sep 19:00 & 8.6 & 15.6 & 0.602 & 0.582 & 0.924 \\
+6 Oct 19:00 & 9.8 & 25.3 & 0.950 & 0.857 & 0.737 \\
+16 Sep 18:00 & 11.3 & 18.3 & 0.484 & 0.867 & 0.732 \\
+28 Oct 18:00 & 16.9 & 27.0 & 0.470 & 0.867 & 0.732 \\
+14 Oct 19:00 & 15.5 & 17.8 & 0.140 & 0.904 & 0.712 \\
+28 Oct 19:00 & 24.2 & 33.0 & 0.308 & 0.909 & 0.710 \\
+24 Oct 19:00 & 29.8 & 39.3 & 0.278 & 0.986 & 0.673 \\
+27 Sep 18:00 & 7.3 & 14.4 & 0.673 & 0.988 & 0.672 \\\bottomrule
+\end{tabular}\end{table}
+\textbf{(e) Average growth and the analog's guess}, over all 25:
+\[ \bar g = \frac{\sum v_i g_i}{\sum v_i} = \frac{5.247}{15.731} = 0.334, \qquad A = P\times e^{\bar g} = 28.10\times1.396 = \mathbf{39.22} \]
+(17 of the 25 growths, applied to 28.10, would reach 35.)
+
+\paragraph{Step 4 --- together.}
+\[ E = \sqrt{C\times A} = \sqrt{35.26\times39.22} = \mathbf{37.18}\ \ \ge 35\ \Rightarrow\ \textbf{warning at 19:00} \]
+\textbf{Really: 40.6} at 21:00 --- right, two hours ahead, off by 3.4\ugm. The predictor alone (35.3) would only just have warned; the analog's memory of similar evenings pulled the guess up.
+
+\textbf{Then the hourly fixes.} At 20:00 the same four steps run again with the newest reading, and so on every hour (Section~\ref{sec:fixes}). Two more examples, with the same math, are in the appendix.
+
+\section{How good it is}
+Models learn once on everything before 30 October; the test replays 30 October -- 26 November hour by hour, exactly as the hourly job would have run (3{,}172 answers, five sensors).
+\begin{table}[H]\centering\small
+\caption{The quarter forecaster on November. \basis{Measured on unseen days}}
+\begin{tabularx}{\linewidth}{@{}X l c c c c@{}}\toprule
+Answers & Method & Caught & Right & F1 & TSS \\\midrule
+\textbf{All hourly answers} & \textbf{Model} & 54\,\% & \textbf{70\,\%} & \textbf{0.61} & \textbf{0.51} \\
+ & Stays as now & 42\,\% & 70\,\% & 0.52 & 0.40 \\
+ & Always yes & 100\,\% & 11\,\% & 0.19 & 0 \\\midrule
+\textbf{Early} (air still clean) & \textbf{Model} & 23\,\% & 62\,\% & \textbf{0.34} & \textbf{0.22} \\
+ & Stays as now & 0\,\% & --- & 0 & 0 \\\midrule
+Start of a quarter only & \textbf{Model} & 39\,\% & 70\,\% & \textbf{0.50} & 0.35 \\
+ & Stays as now & 27\,\% & 65\,\% & 0.38 & 0.24 \\\bottomrule
+\end{tabularx}\end{table}
+\textbf{Per dirty quarter} (84): 90\,\% got a warning at some point; 32\,\% before the air turned bad. About \textbf{1.1 false-alarm quarters per sensor per week}. By sensor: Hijjawi 0.67, Beit Iba 0.64, Anabta 0.53, Tulkarem Municipality 0.52, Ya'bad 0.41. By how bad: all 16 red quarters (55+) were warned, about 4 in 10 of them before the air turned bad.
+
+\textbf{Is it steady? The swapped test.} The same system, learned on everything \emph{except} October (with a 3-day gap on each side) and tested on October: F1 \textbf{0.62} (stays as now 0.55), TSS 0.51, right 74\,\%, early warnings 0.32, 0.8 false-alarm quarters per sensor-week. Two different months give almost the same scores, so the result is not one month's luck. (This test learns from November, the future of October, so it checks steadiness; it is not a promise for real use.)
+
+\section{The hourly fixes correct the quarter}\label{sec:fixes}
+The first answer of a quarter is the hardest: it guesses up to 6 hours ahead. The hourly updates are the fix. Below, the \emph{same} question at every update --- ``will this quarter have an unhealthy hour?'' --- answered from the hours already measured plus the guesses for the rest:
+\begin{table}[H]\centering\small
+\caption{The quarter answer after each hourly update, November test (532 quarters). \basis{Measured on unseen days}}
+\begin{tabularx}{\linewidth}{@{}X c c c c c@{}}\toprule
+Update & Caught & Right & F1 & Peak missed by (median) & Stays as now F1 \\\midrule
+Start of the quarter & 39\,\% & 70\,\% & 0.50 & 4.6\ugm & 0.38 \\
++1 hour & 57\,\% & 85\,\% & \textbf{0.68} & 3.0\ugm & 0.58 \\
++2 hours & 70\,\% & 93\,\% & \textbf{0.80} & 1.4\ugm & 0.74 \\
++3 hours & 80\,\% & 93\,\% & 0.86 & 0.1\ugm & 0.87 \\
++4 hours & 90\,\% & 99\,\% & 0.94 & 0 & 0.93 \\
++5 hours & 94\,\% & 100\,\% & 0.97 & 0 & 0.96 \\\bottomrule
+\end{tabularx}\end{table}
+The model earns its place in the \textbf{first two hours} (0.50 vs 0.38, 0.68 vs 0.58, 0.80 vs 0.74). From the third hour on the bad hours have usually arrived, and anyone watching the sensor knows. Honest part: quarters still clean after one or two hours that turn bad \emph{later} remain hard --- the model catches about 1 in 4 of them.
+
+\section{A real example, hour by hour}
+\textbf{Tulkarem Municipality, 15 November, evening quarter (18:00--24:00).} Every hour the system looks at the hour that just ended, guesses the worst hour still to come this evening, and decides what to tell people. Read the table one line at a time, top to bottom:
+\begin{table}[H]\centering\small
+\caption{One evening, one line per hourly update. (The warning line is 35\ugm.) \basis{Measured on unseen days}}
+\begin{tabularx}{\linewidth}{@{}l c X l X@{}}\toprule
+Time & It just measured & Worst hour it expects later this evening & It tells people & Worst hour that really came \\\midrule
+18:00 & 20 (clean) & 31 (around 21:00) & clean & 98 (at 22:00) \\
+19:00 & 24 (clean) & \textbf{36} (around 22:00) & \textbf{warning} & 98 (at 22:00) \\
+20:00 & 28 (clean) & 37 (around 22:00) & warning & 98 (at 22:00) \\
+21:00 & \textbf{54} (unhealthy) & 60 (around 23:00) & warning & 98 (at 22:00) \\
+22:00 & \textbf{78} (unhealthy) & 78 (around 23:00) & warning & 98 (at 22:00) \\
+23:00 & \textbf{98} (unhealthy) & 95 (around 23:00) & warning & 52 (at 23:00) \\\bottomrule
+\end{tabularx}\end{table}
+\emph{How to read one line} --- the 19:00 line: the last hour was 24, still clean; the system expected the evening to reach 36 around 22:00, which is over 35, so it \textbf{warned}. The air really reached 98 at 22:00. The first unhealthy hour began at 20:00 (54), so the warning came one hour before it.
+
+
+\textbf{What went well.} At 19:00 the hour 18:00 came in a little higher (24); the guesses for 21:00--22:00 rose to 35--36 and the system \textbf{warned one hour before the air turned bad}, while it was still clean. Copying the reading could not have done that. The warning then stayed on all evening --- one steady message --- and every update moved its guesses the right way.
+
+\textbf{What was weak.} The early warning was borderline (35--36, just over the line). During the rise the guesses mostly follow the last reading one step behind (saw 54 $\rightarrow$ guessed 54--60; saw 78 $\rightarrow$ 73--78), the peak was underestimated (98 real, at most 78 guessed), and the fall at 23:00 (52) was not foreseen.
+
+\textbf{Two more, in short.} \emph{Beit Iba, 17 November}: at 18:00, with the air at 28, it already guessed 37 for 21:00 and warned \textbf{two hours early}; really 37 at 20:00 and 41 at 21:00, every guess within a few \ugm. \emph{Hijjawi, 13 November}: warned at 19:00, then dropped the warning at 22:00 after a dip to 28 --- and 22:00 jumped to 62, so it warned again at 23:00. That on-off-on is the system's main weakness: it follows the latest reading closely.
+
+\section{What drives the guess}
+How much each kind of information moves the final guess (the same fair split as the pattern cards, Shapley values over five groups, November test):
+\begin{table}[H]\centering\small
+\caption{Share of all the pushing on the guess. \basis{Modelled}}
+\begin{tabularx}{\linewidth}{@{}X c c c@{}}\toprule
+Group & 1 h ahead & 3 h ahead & 6 h ahead \\\midrule
+\pmtf{} now (the latest hour) & \textbf{85\,\%} & \textbf{76\,\%} & \textbf{66\,\%} \\
+Past hours (trend, last 24 h, last 3 days) & 7\,\% & 10\,\% & 13\,\% \\
+Weather and the card & 5\,\% & 9\,\% & 13\,\% \\
+Other sensors & 3\,\% & 3\,\% & 4\,\% \\
+CAMS & 1\,\% & 2\,\% & 4\,\% \\\bottomrule
+\end{tabularx}\end{table}
+The latest hour dominates, and weather and the past matter more the further ahead --- the same pattern as the research~[1]. On evenings that turned bad while the air was clean, 3 hours ahead: \pmtf{} now pushed the guess $+42\,\%$, weather $+8\,\%$, the past hours $-4\,\%$ (they act as a brake: ``high air usually comes back down''). The guess went from an ordinary 16 to 27 --- but the air really reached 42. That is why the system is \textbf{timid about rises}: our inputs carry little signal about a jump before it starts.
+
+\section{Compared with 2026 research}
+\textbf{Guessing the number} --- how much smaller the error (RMSE) is than ``stays as now'', same test as above:
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}X c c c c c c@{}}\toprule
+Hours ahead & 1 & 2 & 3 & 4 & 5 & 6 \\\midrule
+\textbf{AirAware} & \textbf{9\,\%} & \textbf{12\,\%} & \textbf{16\,\%} & \textbf{18\,\%} & \textbf{26\,\%} & \textbf{24\,\%} \\
+Beijing 2026~[1] (best model) & 3--6\,\% & & & & & about 12\,\% \\\bottomrule
+\end{tabularx}\end{table}
+\textbf{Warning at 35} --- the 2026 \textit{BAMS} study of US forecasts~[2] (``will today exceed 35?''): over 30 cities the best model scored F1 0.47, the same as copying the morning reading; official US models 0.15--0.31. Ours beats copying the reading by about 0.09 (0.61 vs 0.52), and on early warnings by 0.34.
+
+\textbf{Fair reading.} Our gain over ``stays as now'' is larger than these studies report, partly because our sites have a strong nightly rhythm that copying the reading misses (Beijing's pollution moves more in multi-day episodes). The setups differ --- cities, official monitors versus low-cost sensors, years versus months of data --- so this is a guide, not a ranking. We found no published study with our exact setup (low-cost sensors, a few months, a warning at 35 a few hours ahead).
+
+\section{Limits}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Short history}: four months, one dirty season; each test month has about 80 dirty quarters, so scores can move by about $\pm0.1$.
+\item \textbf{Weather that happened}: the tests used the weather that happened in place of a forecast; live use will score a little lower.
+\item \textbf{Timid about rises}: on evenings that turn bad from clean air, guesses are about 1.6 times too low; red nights are often called orange.
+\item \textbf{Sudden jumps}: a jump out of very clean air at 17:00, or smoke from a fire that starts after the forecast, cannot be foreseen.
+\item \textbf{On-off-on}: the warning follows the latest reading closely and can switch off during a short dip.
+\end{itemize}
+\textbf{What would make it better}: archived weather \emph{forecasts} for the coming hours (the night lid as forecast), winter data with more dirty nights, and longer records from official monitors nearby as a ``teacher''.
+
+\appendix
+\section{Two more examples, with the same math}
+Same models (learned before 30 October), same steps. Effects on the predictor are $e^{h\varphi}$ with $h=0.5$; $s=1.038$.
+
+\subsection*{A.1 Hijjawi, 14 November, 18:00 --- guessing 20:00}
+\textbf{The moment.} The last hour (17:00) jumped to $P=34.04$ (an hour before 14.1; three hours before 7.5). Wind from a dirty side and calm air coming; the other sensors at 1.5 times their usual.
+
+\textbf{Step 1.} $F = 34.04\times\dfrac{U_{20}}{U_{17}} = 34.04\times\dfrac{15.40}{10.62} = 49.38$
+
+\textbf{Step 2.} Bags: $-0.287, -0.245, -0.147, -0.335, +0.125$, so $\bar c=-0.178$.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} X X r r@{}}\toprule
+Group & This moment & Ordinary (17:00) & $\varphi$ & $e^{h\varphi}$ \\\midrule
+start $c_0$ & & & $-0.132$ & $\times0.936$ \\
+formula level & 49.4 & 15.4 & $-0.354$ & $\times0.838$ \\
+card & dir.\ $+6.2\,\%$, speed $+13.6\,\%$, humidity $-5.2\,\%$ & $-0.7$, $-5.0$, $-0.4\,\%$ & $\mathbf{+0.450}$ & $\times1.252$ \\
+PM trend & 1 h $\times2.42$; vs today $\times2.51$ & $\times1.03$; $\times0.97$ & $-0.358$ & $\times0.836$ \\
+other sensors & others $\times1.51$; upwind $+0.47$ & $\times0.71$; $-0.29$ & $+0.140$ & $\times1.073$ \\
+night lid & mixing 15\,m, inversion $+2.2$ & 290\,m, $-1.9$ & $+0.035$ & $\times1.018$ \\
+CAMS & haze $\times1.07$, dust 12 & $\times1.05$, 1 & $+0.041$ & $\times1.021$ \\\midrule
+sum & & & $-0.178$ & $\times0.915$ \\\bottomrule
+\end{tabularx}\end{table}
+$C = 49.38\times e^{0.5\times(-0.178)}\times1.038 = 49.38\times0.915\times1.038 = 46.88$. Here the \textbf{card} is the biggest push ($+25\,\%$: calm air and a dirty wind at 20:00), the dirty neighbours add $+7\,\%$; the sudden jump already seen and the high formula hold it back.
+
+\textbf{Step 3.} Closest past moments: 22 Oct 17:00 ($17.4\rightarrow31.6$, $d=1.62$), 3 Oct 18:00 ($11.6\rightarrow17.9$, $d=1.71$), 22 Oct 18:00 ($21.0\rightarrow29.7$), 24 Oct 17:00 ($25.3\rightarrow49.2$), 23 Oct 17:00 ($17.7\rightarrow48.3$)\ldots\ $\bar g = 4.538/9.545 = 0.475$, so $A = 34.04\times e^{0.475} = 34.04\times1.608 = 54.77$ (23 of 25 reach 35).
+
+\textbf{Step 4.} $E=\sqrt{46.88\times54.77} = \mathbf{50.67}$ $\Rightarrow$ warning while the air was 34. \textbf{Really: 46.8} --- off by 3.9\ugm.
+
+\subsection*{A.2 Hijjawi, 19 November, 06:00 --- guessing 08:00 (morning)}
+\textbf{The moment.} $P=29.50$ at 05:00 (25.0 an hour before, 21.7 three hours before). The morning wind forecast is calm and from the south --- Hijjawi's dirty direction.
+
+\textbf{Step 1.} $F = 29.50\times\dfrac{U_{08}}{U_{05}} = 29.50\times\dfrac{18.21}{18.86} = 28.48$ --- normally the morning stays flat, so the formula alone says ``no''.
+
+\textbf{Step 2.} Bags: $+0.106, +0.358, +0.310, -0.067, +0.297$, so $\bar c=+0.201$.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} X X r r@{}}\toprule
+Group & This moment & Ordinary (05:00) & $\varphi$ & $e^{h\varphi}$ \\\midrule
+start $c_0$ & & & $+0.007$ & $\times1.004$ \\
+formula level & 28.5 & 18.2 & $-0.158$ & $\times0.924$ \\
+card & dir.\ $+18.5\,\%$, speed $+22.3\,\%$, humidity $-4.8\,\%$ & $+0.8$, $+7.6$, $+3.7\,\%$ & $\mathbf{+0.533}$ & $\times1.305$ \\
+PM trend & 1 h $\times1.18$; vs 3 days $\times1.45$ & $\times1.01$; $\times1.15$ & $-0.090$ & $\times0.956$ \\
+other sensors & others $\times0.56$ & $\times1.07$ & $-0.139$ & $\times0.933$ \\
+night lid & mixing 55\,m, inversion $+0.4$ & 393\,m, $-2.3$ & $+0.047$ & $\times1.024$ \\
+CAMS & haze $\times1.04$ & $\times0.97$ & $0.000$ & $\times1.000$ \\\midrule
+sum & & & $+0.201$ & $\times1.106$ \\\bottomrule
+\end{tabularx}\end{table}
+$C = 28.48\times e^{0.5\times0.201}\times1.038 = 28.48\times1.106\times1.038 = 32.69$. The \textbf{card} (calm air, south wind at 08:00) pushes $+30\,\%$ --- but the predictor still stays under 35.
+
+\textbf{Step 3.} Closest past mornings: 28 Sep 04:00 ($21.1\rightarrow23.8$, $d=1.04$), 16 Sep 05:00 ($11.3\rightarrow17.9$), 16 Oct 04:00 ($17.4\rightarrow26.2$), 30 Sep 04:00 ($12.6\rightarrow22.7$)\ldots\ $\bar g = 4.924/12.096 = 0.407$, so $A = 29.50\times e^{0.407} = 29.50\times1.502 = 44.33$ (20 of 25 reach 35).
+
+\textbf{Step 4.} $E=\sqrt{32.69\times44.33} = \mathbf{38.06}$ $\Rightarrow$ warning at 06:00. \textbf{Really: 40.1} --- off by 2.1\ugm. Here the predictor alone would have \emph{missed} (32.7); the analog's memory of similar calm south-wind mornings is what made the warning.
+
+\section{Every symbol and number, explained}
+{\sloppy Where each number in Section~2.4 and Appendix~A comes from. The example values are from A.1 (Hijjawi, 14 November, 18:00, guessing 20:00). Code: inputs in \texttt{core/predictor\_table.py}; formula, bags, $h$ and $s$ in \texttt{model/corrector.py}; analog in \texttt{model/analog.py}; cards in \texttt{model/pattern\_finder.py}; the printed numbers in \texttt{checks/worked\_math.py}.\par}
+
+\subsection*{B.1 The main letters}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}l X l@{}}\toprule
+Symbol & What it is, and where it comes from & A.1 \\\midrule
+$P$ & \pmtf{} of the hour that just ended: the average of its four 15-minute AirAware readings & 34.04 \\
+$U_h$ & The sensor's \emph{usual} \pmtf{} at clock hour $h$: the median of all its $h$:00 hours on the learning days (before 30 October) & $U_{17}=10.62$, $U_{20}=15.40$ \\
+$F$ & The formula $P\times U_{\text{target}}/U_{\text{now}}$: ``now, times how much it usually grows by then'' & 49.38 \\
+$C$ & The predictor: $F\times e^{h\bar c}\times s$ & 46.88 \\
+$A$ & The analog: $P\times e^{\bar g}$ & 54.77 \\
+$E$ & The final guess: $\sqrt{C\times A}$, the middle of the two on the ``times'' scale; warn if $E\ge35$ & 50.67 \\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection*{B.2 The predictor}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}l X l@{}}\toprule
+Symbol & What it is, and where it comes from & A.1 \\\midrule
+bags & 5 correction models, each learned on the learning days drawn again at random (some days twice, some left out: ``bagging''~[6]). Each is 200 small decision trees (gradient boosting~[5]); every tree gives a small number for this moment and the model's answer is their sum & $-0.287$ \ldots\ $+0.125$ \\
+log scale & The answers are ``times'' written as a logarithm: $-0.287$ means $\times e^{-0.287}=\times0.75$. Logs turn ``times'' into plus and minus, so they can be added and averaged & \\
+$\bar c$ & The average of the 5 bags & $-0.178$ \\
+$h$ & How much of the correction is trusted. Tried 0, 0.25, 0.5, 0.75, 1 on the learning days (each day guessed by models that had not seen it); 0.5 gave the best warnings & 0.5 \\
+$s$ & The bias fix (Duan's smearing~[7]): turning a log guess back into \ugm{} comes out a little low on average; $s$ is the average of $e^{\text{error}}$ on those fair learning-day guesses & 1.038 \\
+Ordinary & For every input: its median for this sensor at the same clock hour on the learning days (``a normal evening'') & \\
+$c_0$ & The correction if every input were ordinary & $-0.132$ \\
+$\varphi$ & A group's fair share of $\bar c$ (Shapley values~[4,8]): the trees are asked 64 times, every combination of groups set to ``this moment'' or ``ordinary'', and each group gets its average effect. Always $c_0+\sum\varphi=\bar c$ & card $+0.450$ \\
+$e^{h\varphi}$ & What that group does to $C$ (a multiplier) & card $\times1.252$ \\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection*{B.3 The inputs in the predictor's table}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} X l@{}}\toprule
+Input & What it is, and where it comes from & A.1 \\\midrule
+formula level & $F$ itself, read by the trees. They learned that a high formula usually overshoots & 49.4 \\
+card: wind dir., speed, humidity & The sensor's pattern-card pushes for the \emph{target} hour (\% of its ordinary level): how this wind direction, wind speed and outdoor humidity push this sensor, from the pattern finder (Shapley pushes), with the weather at the target hour & $+6.2$, $+13.6$, $-5.2\,\%$ \\
+PM trend: 1 h & $P\,/\,$\pmtf{} an hour before & $\times2.42$ \\
+PM trend: vs today & $P\,/\,$the average of the last 8 hours (has the evening build-up started?) & $\times2.51$ \\
+PM trend: vs 3 days & $P\,/\,$the average of the last 72 hours (is it a dirty week?) & \\
+others & The other sensors now, each divided by its own 3-day average; the median of them & $\times1.51$ \\
+upwind & Are the sensors the wind blows \emph{from} dirtier than usual? $\ln(\text{now}/\text{3-day average})$ of each neighbour within 25\,km, weighted by how directly the target-hour wind comes from it, divided by its distance in km & $+0.47$ \\
+mixing height & How high the air can rise and mix at the target hour (m); low = a lid that traps pollution. Open-Meteo history (boundary layer height)~[9] & 15\,m \\
+inversion & Temperature about 750\,m up (925\,hPa) minus at the ground, target hour (\textdegree C); positive = warm air on top = a lid. Open-Meteo~[9] & $+2.2$ \\
+ventilation & $\ln(\text{wind speed}\times\text{mixing height})$ at the target hour: how fast the air is flushed & \\
+calm hours & Hours with wind under 1.5\,m/s in the last 6 & \\
+temperature drop & How far the temperature fell from its peak of the last 12 hours (a clear night forming a lid) & \\
+CAMS haze & The European CAMS air-quality model's \pmtf{} at the target hour $/$ now: is the whole region getting dirtier? Via Open-Meteo~[10] & $\times1.07$ \\
+CAMS dust & CAMS desert dust at the target hour (\ugm) & 12 \\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection*{B.4 The analog}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}l X l@{}}\toprule
+Symbol & What it is, and where it comes from & A.1 \\\midrule
+past moment & A moment of the same sensor, on the learning days, within $\pm1$ hour of the same clock time, with what \pmtf{} was then and 3 hours later & 22 Oct 17:00: $17.4\rightarrow31.6$ \\
+$\mathbf q$ & The moment as 8 numbers: 4 card pushes (time of day, wind direction, wind speed, humidity) and 4 air numbers on the log scale (mixing height, climbing $=\ln$ 1-hour change, dirty week $=\ln$ vs 3 days, others) & \\
+step, $w_j$ & To compare them: card pushes $\div10$, air numbers $\div$ their spread on the learning days; then $\times$ a weight. Card weights = how much each factor moves this sensor, from its card (biggest = 1); the air numbers 0.5 each & \\
+$d$ & Distance: $\sqrt{\sum_j (w_j(q_j-m_j)/\text{step}_j)^2}$; 0 = identical & 1.62 \\
+$v$ & Weight of a past moment: $1/(d+0.5)$ --- closer counts more & 0.471 \\
+$g$ & Its growth: $\ln(\text{3 hours later}/\text{then})$ & $\ln(31.6/17.4)=0.597$ \\
+$\bar g$ & Weighted average growth of the 25 closest: $\sum v g/\sum v$ & $4.538/9.545=0.475$ \\
+reach 35 & How many of the 25 growths, applied to $P$, end at 35 or more & 23 of 25 \\\bottomrule
+\end{tabularx}\end{table}
+\textbf{Our own design choices} (not taken from a paper; chosen on the learning days or kept simple): trusting half of the correction ($h$), weighing the analog's features by the card, $1/(d+0.5)$ as the closeness weight, 25 neighbours, and combining with $\sqrt{C\times A}$.
+
+\section*{References}
+\begin{enumerate}[label={[\arabic*]},leftmargin=*,itemsep=3pt]\small
+\item Same-hour estimation and multi-horizon forecasting of PM2.5 in Beijing, arXiv:2607.07279, 2026 (preprint).
+\item M. Berlinghieri et al., ``Are hourly PM2.5 forecasts sufficiently accurate to plan your day?'' \textit{Bulletin of the American Meteorological Society}, vol.~107, no.~3, 2026 (arXiv:2409.05866).
+\item L. Delle Monache et al., ``Probabilistic weather prediction with an analog ensemble,'' \textit{Monthly Weather Review}, vol.~141, pp.~3498--3516, 2013.
+\item L. S. Shapley, ``A value for n-person games,'' in \textit{Contributions to the Theory of Games II}, Princeton University Press, 1953.
+\item J. H. Friedman, ``Greedy function approximation: a gradient boosting machine,'' \textit{Annals of Statistics}, vol.~29, no.~5, pp.~1189--1232, 2001.
+\item L. Breiman, ``Bagging predictors,'' \textit{Machine Learning}, vol.~24, pp.~123--140, 1996.
+\item N. Duan, ``Smearing estimate: a nonparametric retransformation method,'' \textit{Journal of the American Statistical Association}, vol.~78, no.~383, pp.~605--610, 1983.
+\item S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' \textit{Advances in Neural Information Processing Systems 30}, 2017.
+\item Open-Meteo, Historical Forecast API (temperature, humidity, wind, boundary layer height, 925\,hPa temperature), open-meteo.com.
+\item Open-Meteo, Air Quality API (Copernicus CAMS \pmtf{} and dust), open-meteo.com; Copernicus Atmosphere Monitoring Service, atmosphere.copernicus.eu.
+\end{enumerate}
+\end{document}

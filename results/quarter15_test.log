@@ -1,0 +1,152 @@
+learn before 30 Oct, guess 30 Oct - 27 Nov every 15 minutes ...
+   cards weighed
+   tables for :00 built
+   tables for :15 built
+   tables for :30 built
+   tables for :45 built
+   learned the 1-hour model on 16,234 moments
+   learned the 2-hour model on 16,169 moments
+   learned the 3-hour model on 16,125 moments
+   learned the 4-hour model on 16,080 moments
+   learned the 5-hour model on 16,046 moments
+   learned the 6-hour model on 16,015 moments
+--- all answers ---
+          system          way  answers  dirty answers  caught %  right %   F1  TSS
+NEW every 15 min        model  12719.0         1956.0      48.0     72.0 0.58 0.45
+NEW every 15 min stays as now  12719.0         1956.0      32.0     77.0 0.46 0.31
+NEW every 15 min   always yes  12719.0         1956.0     100.0     15.0 0.27 0.00
+ NEW on the hour        model   3172.0          478.0      48.0     72.0 0.57 0.45
+ NEW on the hour stays as now   3172.0          478.0      32.0     76.0 0.45 0.31
+ NEW on the hour   always yes   3172.0          478.0     100.0     15.0 0.26 0.00
+ OLD on the hour        model   3172.0          478.0      42.0     77.0 0.55 0.40
+ OLD on the hour stays as now   3172.0          478.0      32.0     76.0 0.45 0.31
+ OLD on the hour   always yes   3172.0          478.0     100.0     15.0 0.26 0.00
+--- early (clean when asked) ---
+          system          way  answers  dirty answers  caught %  right %   F1  TSS
+NEW every 15 min        model  11895.0         1321.0      24.0     61.0 0.34 0.22
+NEW every 15 min stays as now  11895.0         1321.0       0.0      NaN 0.00 0.00
+NEW every 15 min   always yes  11895.0         1321.0     100.0     11.0 0.20 0.00
+ NEW on the hour        model   2968.0          323.0      23.0     63.0 0.34 0.22
+ NEW on the hour stays as now   2968.0          323.0       0.0      NaN 0.00 0.00
+ NEW on the hour   always yes   2968.0          323.0     100.0     11.0 0.20 0.00
+ OLD on the hour        model   2968.0          323.0      17.0     73.0 0.27 0.16
+ OLD on the hour stays as now   2968.0          323.0       0.0      NaN 0.00 0.00
+ OLD on the hour   always yes   2968.0          323.0     100.0     11.0 0.20 0.00
+--- quarter start ---
+          system          way  answers  dirty answers  caught %  right %   F1  TSS
+NEW every 15 min        model    532.0          121.0      36.0     80.0 0.49 0.33
+NEW every 15 min stays as now    532.0          121.0      21.0     74.0 0.32 0.18
+NEW every 15 min   always yes    532.0          121.0     100.0     23.0 0.37 0.00
+ NEW on the hour        model    532.0          121.0      36.0     80.0 0.49 0.33
+ NEW on the hour stays as now    532.0          121.0      21.0     74.0 0.32 0.18
+ NEW on the hour   always yes    532.0          121.0     100.0     23.0 0.37 0.00
+ OLD on the hour        model    532.0          121.0      31.0     83.0 0.46 0.29
+ OLD on the hour stays as now    532.0          121.0      21.0     74.0 0.32 0.18
+ OLD on the hour   always yes    532.0          121.0     100.0     23.0 0.37 0.00
+--- per dirty quarter (model) ---
+          system   way             group  dirty quarters  warned before 1st unhealthy hour  warned before %  median warning time h  caught at some point %  false-alarm quarters  false-alarm quarters per sensor-week  quarters that flip-flopped
+NEW every 15 min model per dirty quarter           141.0                              34.0             24.0                    0.6                    79.0                  30.0                                   1.5                        78.0
+ NEW on the hour model per dirty quarter           123.0                              30.0             24.0                    0.5                    79.0                  19.0                                   0.9                        46.0
+ OLD on the hour model per dirty quarter           123.0                              24.0             20.0                    0.0                    69.0                  12.0                                   0.6                        39.0
+--- by how bad (model) ---
+          system        group  answers  caught %  caught while clean %
+NEW every 15 min orange 35-55   1438.0      45.0                  23.0
+NEW every 15 min      red 55+    518.0      58.0                  26.0
+ NEW on the hour orange 35-55    350.0      43.0                  21.0
+ NEW on the hour      red 55+    128.0      62.0                  31.0
+ OLD on the hour orange 35-55    350.0      38.0                  15.0
+ OLD on the hour      red 55+    128.0      55.0                  23.0
+--- per sensor (NEW every 15 min) ---
+                       group  dirty answers  caught %  right %   F1
+sensor Tulkarem Municipality          279.0      41.0     59.0 0.48
+         sensor ANNU Hijjawi          756.0      57.0     79.0 0.66
+             sensor Beit Iba          419.0      56.0     72.0 0.63
+  sensor Ya'bad Municipality          179.0      24.0     66.0 0.35
+  sensor Anabta Municipality          323.0      39.0     65.0 0.49
+
+=== EARLY CATCHES (warned while the air was still clean) ===
+
+Tulkarem Municipality, quarter 15 Nov 18:00-00:00 (worst real hour: 116)
+  18:00  last hour    20        guesses: 18h 23, 19h 28, 20h 30, 21h 31, 22h 32, 23h 33
+  18:15  last hour    21        guesses: 18h 23, 19h 28, 20h 30, 21h 32, 22h 32, 23h 33
+  18:30  last hour    22        guesses: 18h 24, 19h 29, 20h 32, 21h 34, 22h 34, 23h 35
+  18:45  last hour    23  WARN  guesses: 18h 25, 19h 30, 20h 33, 21h 35, 22h 35, 23h 36
+  19:00  last hour    24  WARN  guesses: 19h 31, 20h 33, 21h 37, 22h 37, 23h 37
+  19:15  last hour    26  WARN  guesses: 19h 32, 20h 35, 21h 39, 22h 40, 23h 40
+  19:30  last hour    26  WARN  guesses: 19h 32, 20h 35, 21h 40, 22h 41, 23h 41
+  19:45  last hour    27  WARN  guesses: 19h 33, 20h 36, 21h 40, 22h 41, 23h 41
+  20:00  last hour    28  WARN  guesses: 20h 33, 21h 37, 22h 38, 23h 38
+  20:15  last hour    32  WARN  guesses: 20h 37, 21h 40, 22h 42, 23h 41
+  20:30  last hour    40  WARN  guesses: 20h 44, 21h 46, 22h 46, 23h 47
+  20:45  last hour    48  WARN  guesses: 20h 53, 21h 56, 22h 54, 23h 56
+  21:00  last hour    54  WARN  guesses: 21h 60, 22h 61, 23h 62
+  21:15  last hour    58  WARN  guesses: 21h 65, 22h 65, 23h 66
+  21:30  last hour    60  WARN  guesses: 21h 67, 22h 68, 23h 68
+  21:45  last hour    66  WARN  guesses: 21h 73, 22h 74, 23h 74
+  22:00  last hour    78  WARN  guesses: 22h 85, 23h 84
+  22:15  last hour    92  WARN  guesses: 22h 100, 23h 101
+  22:30  last hour   105  WARN  guesses: 22h 113, 23h 116
+  22:45  last hour   109  WARN  guesses: 22h 111, 23h 120
+  23:00  last hour    98  WARN  guesses: 23h 96
+  23:15  last hour    80  WARN  guesses: 23h 76
+  23:30  last hour    63  WARN  guesses: 23h 63
+  23:45  last hour    56  WARN  guesses: 23h 64
+  really: 18h 26, 19h 30, 20h 59, 21h 94, 22h 116, 23h 58, 18h 27, 19h 38, 20h 60, 21h 112, 22h 105, 23h 58, 18h 27, 19h 50, 20h 61, 21h 116, 22h 80, 23h 58, 18h 27, 19h 57, 20h 72, 21h 116, 22h 56, 23h 51
+
+Beit Iba, quarter 04 Nov 18:00-00:00 (worst real hour: 113)
+  18:00  last hour    35  WARN  guesses: 18h 40, 19h 41, 20h 39, 21h 40, 22h 37, 23h 40
+  18:15  last hour    37  WARN  guesses: 18h 36, 19h 41, 20h 39, 21h 40, 22h 39, 23h 43
+  18:30  last hour    34  WARN  guesses: 18h 34, 19h 37, 20h 37, 21h 40, 22h 40, 23h 42
+  18:45  last hour    27  WARN  guesses: 18h 30, 19h 34, 20h 34, 21h 37, 22h 39, 23h 41
+  19:00  last hour    27  WARN  guesses: 19h 33, 20h 36, 21h 36, 22h 36, 23h 36
+  19:15  last hour    31  WARN  guesses: 19h 35, 20h 38, 21h 38, 22h 41, 23h 41
+  19:30  last hour    34  WARN  guesses: 19h 38, 20h 41, 21h 39, 22h 42, 23h 41
+  19:45  last hour    39  WARN  guesses: 19h 41, 20h 45, 21h 42, 22h 47, 23h 46
+  20:00  last hour    44  WARN  guesses: 20h 47, 21h 47, 22h 43, 23h 46
+  20:15  last hour    49  WARN  guesses: 20h 50, 21h 52, 22h 47, 23h 50
+  20:30  last hour    53  WARN  guesses: 20h 53, 21h 55, 22h 50, 23h 53
+  20:45  last hour    69  WARN  guesses: 20h 70, 21h 67, 22h 61, 23h 63
+  21:00  last hour    83  WARN  guesses: 21h 90, 22h 87, 23h 72
+  21:15  last hour    87  WARN  guesses: 21h 90, 22h 94, 23h 78
+  21:30  last hour    88  WARN  guesses: 21h 83, 22h 90, 23h 77
+  21:45  last hour    74  WARN  guesses: 21h 70, 22h 74, 23h 65
+  22:00  last hour    55  WARN  guesses: 22h 57, 23h 56
+  22:15  last hour    48  WARN  guesses: 22h 51, 23h 51
+  22:30  last hour    44  WARN  guesses: 22h 48, 23h 50
+  22:45  last hour    42  WARN  guesses: 22h 46, 23h 48
+  23:00  last hour    40  WARN  guesses: 23h 40
+  23:15  last hour    39  WARN  guesses: 23h 40
+  23:30  last hour    35  WARN  guesses: 23h 35
+  23:45  last hour    32        guesses: 23h 32
+  really: 18h 31, 19h 52, 20h 113, 21h 64, 22h 42, 23h 29, 18h 38, 19h 59, 20h 113, 21h 53, 22h 40, 23h 29, 18h 38, 19h 59, 20h 113, 21h 47, 22h 38, 23h 29, 18h 40, 19h 79, 20h 95, 21h 44, 22h 33, 23h 27
+
+ANNU Hijjawi, quarter 11 Nov 00:00-06:00 (worst real hour: 108)
+  00:00  last hour    47  WARN  guesses: 00h 47, 01h 48, 02h 42, 03h 37, 04h 38, 05h 34
+  00:15  last hour    44  WARN  guesses: 00h 45, 01h 45, 02h 41, 03h 35, 04h 36, 05h 33
+  00:30  last hour    43  WARN  guesses: 00h 46, 01h 46, 02h 40, 03h 35, 04h 36, 05h 34
+  00:45  last hour    37  WARN  guesses: 00h 37, 01h 37, 02h 34, 03h 31, 04h 31, 05h 30
+  01:00  last hour    35  WARN  guesses: 01h 37, 02h 34, 03h 32, 04h 30, 05h 30
+  01:15  last hour    32        guesses: 01h 34, 02h 31, 03h 29, 04h 29, 05h 27
+  01:30  last hour    28        guesses: 01h 32, 02h 29, 03h 28, 04h 26, 05h 25
+  01:45  last hour    27        guesses: 01h 30, 02h 28, 03h 26, 04h 26, 05h 26
+  02:00  last hour    34  WARN  guesses: 02h 37, 03h 33, 04h 31, 05h 30
+  02:15  last hour    37  WARN  guesses: 02h 37, 03h 36, 04h 35, 05h 32
+  02:30  last hour    37  WARN  guesses: 02h 35, 03h 35, 04h 34, 05h 32
+  02:45  last hour    36        guesses: 02h 32, 03h 34, 04h 32, 05h 31
+  03:00  last hour    30        guesses: 03h 31, 04h 32, 05h 29
+  03:15  last hour    29        guesses: 03h 32, 04h 32, 05h 29
+  03:30  last hour    29        guesses: 03h 30, 04h 31, 05h 29
+  03:45  last hour    29        guesses: 03h 30, 04h 31, 05h 28
+  04:00  last hour    30        guesses: 04h 34, 05h 33
+  04:15  last hour    27        guesses: 04h 26, 05h 27
+  04:30  last hour    24        guesses: 04h 23, 05h 24
+  04:45  last hour    21        guesses: 04h 21, 05h 22
+  05:00  last hour    17        guesses: 05h 19
+  05:15  last hour    22        guesses: 05h 25
+  05:30  last hour    31        guesses: 05h 35
+  05:45  last hour    36  WARN  guesses: 05h 37
+  really: 00h 42, 01h 40, 02h 34, 03h 30, 04h 18, 05h 45, 00h 38, 01h 45, 02h 31, 03h 29, 04h 29, 05h 44, 00h 28, 01h 45, 02h 31, 03h 29, 04h 45, 05h 104, 00h 28, 01h 45, 02h 31, 03h 26, 04h 45, 05h 108
+
+ANNU Hijjawi, quarter 19 Nov 18:00-00:00 (worst real hour: 107)
+  18:00  last hour    14        guesses: 18h 17, 19h 21, 20h 23, 21h 26, 22h 27, 23h 26
+  18:15  last hour    14        guesses: 18h 17, 19h 21, 20h 23, 21h 27

@@ -1,0 +1,301 @@
+AirAware quarter forecaster — Wednesday 25 November 2026, learned on everything before it
+
+ANNU Hijjawi, 00:00-06:00  (worst real hour 11)
+  00:00  last hour    12        00h 12, 01h 13, 02h 13, 03h 13, 04h 15, 05h 16
+         peak 05h: card (wind dir +6%, speed +9%, humidity +2%) -> formula 11 -> PREDICTOR (corrector) 16, ANALOG 15 -> final 16
+  01:00  last hour    10        01h 10, 02h 10, 03h 11, 04h 13, 05h 14
+         peak 05h: card (wind dir +6%, speed +9%, humidity +2%) -> formula 9 -> PREDICTOR (corrector) 16, ANALOG 12 -> final 14
+  02:00  last hour     6        02h 6, 03h 7, 04h 8, 05h 10
+         peak 05h: card (wind dir +6%, speed +9%, humidity +2%) -> formula 5 -> PREDICTOR (corrector) 12, ANALOG 8 -> final 10
+  03:00  last hour     7        03h 9, 04h 10, 05h 11
+         peak 05h: card (wind dir +6%, speed +9%, humidity +2%) -> formula 8 -> PREDICTOR (corrector) 10, ANALOG 11 -> final 11
+  04:00  last hour    10        04h 13, 05h 14
+         peak 05h: card (wind dir +6%, speed +9%, humidity +2%) -> formula 11 -> PREDICTOR (corrector) 14, ANALOG 15 -> final 14
+  05:00  last hour    11        05h 13
+         peak 05h: card (wind dir +6%, speed +9%, humidity +2%) -> formula 11 -> PREDICTOR (corrector) 13, ANALOG 13 -> final 13
+  really: 00h 10, 01h 6, 02h 7, 03h 10, 04h 11, 05h 11
+
+ANNU Hijjawi, 06:00-12:00  (worst real hour 22)
+  06:00  last hour    11        06h 14, 07h 14, 08h 11, 09h 9, 10h 9, 11h 8
+         peak 07h: card (wind dir +8%, speed +11%, humidity +2%) -> formula 12 -> PREDICTOR (corrector) 15, ANALOG 14 -> final 14
+  07:00  last hour    11        07h 14, 08h 10, 09h 9, 10h 8, 11h 8
+         peak 07h: card (wind dir +8%, speed +11%, humidity +2%) -> formula 12 -> PREDICTOR (corrector) 15, ANALOG 14 -> final 14
+  08:00  last hour    22        08h 16, 09h 12, 10h 11, 11h 10
+         peak 08h: card (wind dir +5%, speed -5%, humidity -0%) -> formula 17 -> PREDICTOR (corrector) 15, ANALOG 17 -> final 16
+  09:00  last hour    21        09h 17, 10h 14, 11h 14
+         peak 09h: card (wind dir -1%, speed -16%, humidity +5%) -> formula 17 -> PREDICTOR (corrector) 15, ANALOG 19 -> final 17
+  10:00  last hour    16        10h 14, 11h 13
+         peak 10h: card (wind dir -6%, speed -16%, humidity +2%) -> formula 14 -> PREDICTOR (corrector) 13, ANALOG 14 -> final 14
+  11:00  last hour     9        11h 8
+         peak 11h: card (wind dir -6%, speed -19%, humidity -1%) -> formula 8 -> PREDICTOR (corrector) 8, ANALOG 8 -> final 8
+  really: 06h 11, 07h 22, 08h 21, 09h 16, 10h 9, 11h 8
+
+ANNU Hijjawi, 12:00-18:00  (worst real hour 11)
+  12:00  last hour     8        12h 8, 13h 8, 14h 8, 15h 8, 16h 8, 17h 12
+         peak 17h: card (wind dir -15%, speed +4%, humidity +2%) -> formula 8 -> PREDICTOR (corrector) 10, ANALOG 13 -> final 12
+  13:00  last hour     9        13h 9, 14h 9, 15h 9, 16h 9, 17h 13
+         peak 17h: card (wind dir -15%, speed +4%, humidity +2%) -> formula 9 -> PREDICTOR (corrector) 11, ANALOG 15 -> final 13
+  14:00  last hour    11        14h 11, 15h 11, 16h 11, 17h 14
+         peak 17h: card (wind dir -15%, speed +4%, humidity +2%) -> formula 11 -> PREDICTOR (corrector) 11, ANALOG 17 -> final 14
+  15:00  last hour    11        15h 10, 16h 11, 17h 14
+         peak 17h: card (wind dir -15%, speed +4%, humidity +2%) -> formula 10 -> PREDICTOR (corrector) 11, ANALOG 16 -> final 14
+  16:00  last hour    10        16h 10, 17h 13
+         peak 17h: card (wind dir -15%, speed +4%, humidity +2%) -> formula 10 -> PREDICTOR (corrector) 11, ANALOG 14 -> final 13
+  17:00  last hour    11        17h 12
+         peak 17h: card (wind dir -15%, speed +4%, humidity +2%) -> formula 11 -> PREDICTOR (corrector) 12, ANALOG 13 -> final 12
+  really: 12h 9, 13h 11, 14h 11, 15h 10, 16h 11, 17h 8
+
+ANNU Hijjawi, 18:00-00:00  (worst real hour 35)
+  18:00  last hour     8        18h 10, 19h 12, 20h 14, 21h 16, 22h 20, 23h 22
+         peak 23h: card (wind dir +8%, speed +16%, humidity -1%) -> formula 15 -> PREDICTOR (corrector) 30, ANALOG 17 -> final 22
+  19:00  last hour     8        19h 10, 20h 13, 21h 14, 22h 19, 23h 21
+         peak 23h: card (wind dir +8%, speed +16%, humidity -1%) -> formula 14 -> PREDICTOR (corrector) 27, ANALOG 16 -> final 21
+  20:00  last hour    16        20h 20, 21h 22, 22h 24, 23h 26
+         peak 23h: card (wind dir +8%, speed +16%, humidity -1%) -> formula 22 -> PREDICTOR (corrector) 27, ANALOG 25 -> final 26
+  21:00  last hour    19        21h 23, 22h 25, 23h 26
+         peak 23h: card (wind dir +8%, speed +16%, humidity -1%) -> formula 24 -> PREDICTOR (corrector) 28, ANALOG 25 -> final 26
+  22:00  last hour    21        22h 24, 23h 25
+         peak 23h: card (wind dir +8%, speed +16%, humidity -1%) -> formula 24 -> PREDICTOR (corrector) 26, ANALOG 24 -> final 25
+  23:00  last hour    29        23h 30
+         peak 23h: card (wind dir +8%, speed +16%, humidity -1%) -> formula 31 -> PREDICTOR (corrector) 31, ANALOG 28 -> final 30
+  really: 18h 8, 19h 16, 20h 19, 21h 21, 22h 29, 23h 35
+
+Beit Iba, 00:00-06:00  (worst real hour 38)
+  00:00  last hour    51  WARN  00h 45, 01h 38, 02h 36, 03h 29, 04h 26, 05h 25
+         peak 00h: card (wind dir +16%, speed +26%, humidity +18%) -> formula 51 -> PREDICTOR (corrector) 41, ANALOG 49 -> final 45
+  01:00  last hour    38        01h 32, 02h 27, 03h 27, 04h 21, 05h 22
+         peak 01h: card (wind dir +9%, speed +25%, humidity +19%) -> formula 34 -> PREDICTOR (corrector) 29, ANALOG 37 -> final 32
+  02:00  last hour    32        02h 26, 03h 23, 04h 22, 05h 21
+         peak 02h: card (wind dir -0%, speed +15%, humidity +20%) -> formula 29 -> PREDICTOR (corrector) 23, ANALOG 29 -> final 26
+  03:00  last hour    26        03h 22, 04h 20, 05h 21
+         peak 03h: card (wind dir +13%, speed +15%, humidity +21%) -> formula 23 -> PREDICTOR (corrector) 21, ANALOG 23 -> final 22
+  04:00  last hour    11        04h 11, 05h 12
+         peak 05h: card (wind dir +14%, speed +14%, humidity +22%) -> formula 11 -> PREDICTOR (corrector) 15, ANALOG 9 -> final 12
+  05:00  last hour     9        05h 10
+         peak 05h: card (wind dir +14%, speed +14%, humidity +22%) -> formula 10 -> PREDICTOR (corrector) 12, ANALOG 9 -> final 10
+  really: 00h 38, 01h 32, 02h 26, 03h 11, 04h 9, 05h 8
+
+Beit Iba, 06:00-12:00  (worst real hour 8)
+  06:00  last hour     8        06h 9, 07h 12, 08h 10, 09h 9, 10h 7, 11h 7
+         peak 07h: card (wind dir +12%, speed +22%, humidity +18%) -> formula 9 -> PREDICTOR (corrector) 15, ANALOG 9 -> final 12
+  07:00  last hour     8        07h 9, 08h 10, 09h 8, 10h 7, 11h 7
+         peak 08h: card (wind dir +7%, speed +8%, humidity +16%) -> formula 8 -> PREDICTOR (corrector) 11, ANALOG 9 -> final 10
+  08:00  last hour     8        08h 9, 09h 8, 10h 6, 11h 7
+         peak 08h: card (wind dir +7%, speed +8%, humidity +16%) -> formula 7 -> PREDICTOR (corrector) 9, ANALOG 9 -> final 9
+  09:00  last hour     8        09h 8, 10h 7, 11h 7
+         peak 09h: card (wind dir +6%, speed +4%, humidity +14%) -> formula 7 -> PREDICTOR (corrector) 8, ANALOG 7 -> final 8
+  10:00  last hour     8        10h 7, 11h 8
+         peak 11h: card (wind dir -1%, speed -17%, humidity -2%) -> formula 7 -> PREDICTOR (corrector) 8, ANALOG 8 -> final 8
+  11:00  last hour     8        11h 9
+         peak 11h: card (wind dir -1%, speed -17%, humidity -2%) -> formula 8 -> PREDICTOR (corrector) 9, ANALOG 8 -> final 9
+  really: 06h 8, 07h 8, 08h 8, 09h 8, 10h 8, 11h 7
+
+Beit Iba, 12:00-18:00  (worst real hour 12)
+  12:00  last hour     7        12h 8, 13h 8, 14h 8, 15h 8, 16h 8, 17h 13
+         peak 17h: card (wind dir -15%, speed +12%, humidity -5%) -> formula 8 -> PREDICTOR (corrector) 14, ANALOG 13 -> final 13
+  13:00  last hour     9        13h 9, 14h 9, 15h 9, 16h 10, 17h 14
+         peak 17h: card (wind dir -15%, speed +12%, humidity -5%) -> formula 10 -> PREDICTOR (corrector) 14, ANALOG 14 -> final 14
+  14:00  last hour    10        14h 10, 15h 9, 16h 10, 17h 14
+         peak 17h: card (wind dir -15%, speed +12%, humidity -5%) -> formula 11 -> PREDICTOR (corrector) 13, ANALOG 15 -> final 14
+  15:00  last hour    10        15h 9, 16h 10, 17h 14
+         peak 17h: card (wind dir -15%, speed +12%, humidity -5%) -> formula 11 -> PREDICTOR (corrector) 13, ANALOG 15 -> final 14
+  16:00  last hour     8        16h 8, 17h 13
+         peak 17h: card (wind dir -15%, speed +12%, humidity -5%) -> formula 9 -> PREDICTOR (corrector) 12, ANALOG 13 -> final 13
+  17:00  last hour     7        17h 10
+         peak 17h: card (wind dir -15%, speed +12%, humidity -5%) -> formula 9 -> PREDICTOR (corrector) 10, ANALOG 10 -> final 10
+  really: 12h 9, 13h 10, 14h 10, 15h 8, 16h 7, 17h 12
+
+Beit Iba, 18:00-00:00  (worst real hour 36)
+  18:00  last hour    12        18h 16, 19h 22, 20h 22, 21h 27, 22h 27, 23h 20
+         peak 22h: card (wind dir +20%, speed +18%, humidity +14%) -> formula 19 -> PREDICTOR (corrector) 38, ANALOG 20 -> final 27
+  19:00  last hour    30  WARN  19h 34, 20h 35, 21h 40, 22h 34, 23h 24
+         peak 21h: card (wind dir +15%, speed +21%, humidity +10%) -> formula 42 -> PREDICTOR (corrector) 37, ANALOG 43 -> final 40
+  20:00  last hour    34  WARN  20h 36, 21h 41, 22h 40, 23h 29
+         peak 21h: card (wind dir +15%, speed +21%, humidity +10%) -> formula 45 -> PREDICTOR (corrector) 39, ANALOG 44 -> final 41
+  21:00  last hour    28        21h 31, 22h 33, 23h 31
+         peak 22h: card (wind dir +20%, speed +18%, humidity +14%) -> formula 33 -> PREDICTOR (corrector) 35, ANALOG 31 -> final 33
+  22:00  last hour    36        22h 35, 23h 31
+         peak 22h: card (wind dir +20%, speed +18%, humidity +14%) -> formula 35 -> PREDICTOR (corrector) 34, ANALOG 36 -> final 35
+  23:00  last hour    29        23h 28
+         peak 23h: card (wind dir +14%, speed +6%, humidity +14%) -> formula 29 -> PREDICTOR (corrector) 27, ANALOG 28 -> final 28
+  really: 18h 30, 19h 34, 20h 28, 21h 36, 22h 29, 23h 23
+
+Tulkarem Municipality, 00:00-06:00  (worst real hour 22)
+  00:00  last hour    20        00h 19, 01h 18, 02h 16, 03h 16, 04h 17, 05h 17
+         peak 00h: card (wind dir +32%, speed +10%, humidity +37%) -> formula 20 -> PREDICTOR (corrector) 19, ANALOG 18 -> final 19
+  01:00  last hour    22        01h 20, 02h 18, 03h 19, 04h 18, 05h 18
+         peak 01h: card (wind dir +28%, speed +8%, humidity +38%) -> formula 21 -> PREDICTOR (corrector) 20, ANALOG 21 -> final 20
+  02:00  last hour    10        02h 10, 03h 11, 04h 11, 05h 13
+         peak 05h: card (wind dir +22%, speed +9%, humidity +35%) -> formula 9 -> PREDICTOR (corrector) 17, ANALOG 11 -> final 13
+  03:00  last hour     6        03h 7, 04h 8, 05h 8
+         peak 05h: card (wind dir +22%, speed +9%, humidity +35%) -> formula 6 -> PREDICTOR (corrector) 10, ANALOG 7 -> final 8
+  04:00  last hour     5        04h 6, 05h 7
+         peak 05h: card (wind dir +22%, speed +9%, humidity +35%) -> formula 5 -> PREDICTOR (corrector) 9, ANALOG 6 -> final 7
+  05:00  last hour     4        05h 5
+         peak 05h: card (wind dir +22%, speed +9%, humidity +35%) -> formula 4 -> PREDICTOR (corrector) 6, ANALOG 5 -> final 5
+  really: 00h 22, 01h 10, 02h 6, 03h 5, 04h 4, 05h 4
+
+Tulkarem Municipality, 06:00-12:00  (worst real hour 13)
+  06:00  last hour     4        06h 5, 07h 7, 08h 6, 09h 7, 10h 6, 11h 4
+         peak 07h: card (wind dir +17%, speed +8%, humidity +23%) -> formula 4 -> PREDICTOR (corrector) 7, ANALOG 6 -> final 7
+  07:00  last hour     6        07h 8, 08h 7, 09h 7, 10h 8, 11h 5
+         peak 07h: card (wind dir +17%, speed +8%, humidity +23%) -> formula 7 -> PREDICTOR (corrector) 9, ANALOG 8 -> final 8
+  08:00  last hour     7        08h 8, 09h 8, 10h 8, 11h 6
+         peak 09h: card (wind dir +15%, speed -5%, humidity +1%) -> formula 6 -> PREDICTOR (corrector) 9, ANALOG 7 -> final 8
+  09:00  last hour    13        09h 11, 10h 11, 11h 8
+         peak 09h: card (wind dir +15%, speed -5%, humidity +1%) -> formula 10 -> PREDICTOR (corrector) 11, ANALOG 12 -> final 11
+  10:00  last hour    11        10h 10, 11h 9
+         peak 10h: card (wind dir +13%, speed +2%, humidity -1%) -> formula 10 -> PREDICTOR (corrector) 11, ANALOG 10 -> final 10
+  11:00  last hour    12        11h 10
+         peak 11h: card (wind dir -10%, speed +4%, humidity -10%) -> formula 11 -> PREDICTOR (corrector) 11, ANALOG 10 -> final 10
+  really: 06h 6, 07h 7, 08h 13, 09h 11, 10h 12, 11h 10
+
+Tulkarem Municipality, 12:00-18:00  (worst real hour 8)
+  12:00  last hour    10        12h 9, 13h 7, 14h 6, 15h 6, 16h 6, 17h 6
+         peak 12h: card (wind dir -14%, speed +2%, humidity -16%) -> formula 9 -> PREDICTOR (corrector) 9, ANALOG 9 -> final 9
+  13:00  last hour     6        13h 5, 14h 4, 15h 4, 16h 4, 17h 5
+         peak 17h: card (wind dir -17%, speed +3%, humidity -3%) -> formula 3 -> PREDICTOR (corrector) 5, ANALOG 5 -> final 5
+  14:00  last hour     4        14h 4, 15h 4, 16h 4, 17h 4
+         peak 17h: card (wind dir -17%, speed +3%, humidity -3%) -> formula 3 -> PREDICTOR (corrector) 5, ANALOG 3 -> final 4
+  15:00  last hour     3        15h 3, 16h 4, 17h 4
+         peak 17h: card (wind dir -17%, speed +3%, humidity -3%) -> formula 3 -> PREDICTOR (corrector) 4, ANALOG 4 -> final 4
+  16:00  last hour     2        16h 3, 17h 3
+         peak 17h: card (wind dir -17%, speed +3%, humidity -3%) -> formula 2 -> PREDICTOR (corrector) 3, ANALOG 3 -> final 3
+  17:00  last hour     2        17h 3
+         peak 17h: card (wind dir -17%, speed +3%, humidity -3%) -> formula 2 -> PREDICTOR (corrector) 3, ANALOG 3 -> final 3
+  really: 12h 6, 13h 4, 14h 3, 15h 2, 16h 2, 17h 8
+
+Tulkarem Municipality, 18:00-00:00  (worst real hour 19)
+  18:00  last hour     8        18h 11, 19h 16, 20h 20, 21h 26, 22h 23, 23h 19
+         peak 21h: card (wind dir +37%, speed +11%, humidity +35%) -> formula 16 -> PREDICTOR (corrector) 24, ANALOG 27 -> final 26
+  19:00  last hour     9        19h 14, 20h 22, 21h 20, 22h 22, 23h 20
+         peak 20h: card (wind dir +40%, speed +11%, humidity +28%) -> formula 13 -> PREDICTOR (corrector) 21, ANALOG 22 -> final 22
+  20:00  last hour    15        20h 21, 21h 24, 22h 24, 23h 21
+         peak 22h: card (wind dir +35%, speed +8%, humidity +34%) -> formula 22 -> PREDICTOR (corrector) 22, ANALOG 27 -> final 24
+  21:00  last hour    19        21h 23, 22h 23, 23h 25
+         peak 23h: card (wind dir +31%, speed +3%, humidity +26%) -> formula 24 -> PREDICTOR (corrector) 23, ANALOG 27 -> final 25
+  22:00  last hour    15        22h 17, 23h 17
+         peak 22h: card (wind dir +35%, speed +8%, humidity +34%) -> formula 16 -> PREDICTOR (corrector) 17, ANALOG 17 -> final 17
+  23:00  last hour    13        23h 14
+         peak 23h: card (wind dir +31%, speed +3%, humidity +26%) -> formula 13 -> PREDICTOR (corrector) 15, ANALOG 13 -> final 14
+  really: 18h 9, 19h 15, 20h 19, 21h 15, 22h 13, 23h 11
+
+Anabta Municipality, 00:00-06:00  (worst real hour 18)
+  00:00  last hour    18        00h 18, 01h 18, 02h 17, 03h 18, 04h 18, 05h 18
+         peak 05h: card (wind dir +7%, speed +12%, humidity +9%) -> formula 16 -> PREDICTOR (corrector) 19, ANALOG 18 -> final 18
+  01:00  last hour    18        01h 17, 02h 17, 03h 18, 04h 18, 05h 18
+         peak 05h: card (wind dir +7%, speed +12%, humidity +9%) -> formula 16 -> PREDICTOR (corrector) 18, ANALOG 19 -> final 18
+  02:00  last hour    15        02h 15, 03h 16, 04h 16, 05h 17
+         peak 05h: card (wind dir +7%, speed +12%, humidity +9%) -> formula 15 -> PREDICTOR (corrector) 18, ANALOG 15 -> final 17
+  03:00  last hour    15        03h 15, 04h 15, 05h 16
+         peak 05h: card (wind dir +7%, speed +12%, humidity +9%) -> formula 15 -> PREDICTOR (corrector) 16, ANALOG 15 -> final 16
+  04:00  last hour    13        04h 13, 05h 14
+         peak 05h: card (wind dir +7%, speed +12%, humidity +9%) -> formula 13 -> PREDICTOR (corrector) 15, ANALOG 14 -> final 14
+  05:00  last hour    12        05h 13
+         peak 05h: card (wind dir +7%, speed +12%, humidity +9%) -> formula 12 -> PREDICTOR (corrector) 14, ANALOG 13 -> final 13
+  really: 00h 18, 01h 15, 02h 15, 03h 13, 04h 12, 05h 11
+
+Anabta Municipality, 06:00-12:00  (worst real hour 17)
+  06:00  last hour    11        06h 12, 07h 13, 08h 13, 09h 8, 10h 8, 11h 8
+         peak 08h: card (wind dir +2%, speed +12%, humidity -3%) -> formula 12 -> PREDICTOR (corrector) 13, ANALOG 12 -> final 13
+  07:00  last hour    10        07h 11, 08h 11, 09h 7, 10h 7, 11h 7
+         peak 08h: card (wind dir +2%, speed +12%, humidity -3%) -> formula 10 -> PREDICTOR (corrector) 12, ANALOG 10 -> final 11
+  08:00  last hour    16        08h 16, 09h 11, 10h 10, 11h 10
+         peak 08h: card (wind dir +2%, speed +12%, humidity -3%) -> formula 15 -> PREDICTOR (corrector) 16, ANALOG 16 -> final 16
+  09:00  last hour    17        09h 12, 10h 11, 11h 11
+         peak 09h: card (wind dir +3%, speed +2%, humidity -1%) -> formula 11 -> PREDICTOR (corrector) 11, ANALOG 12 -> final 12
+  10:00  last hour    10        10h 9, 11h 9
+         peak 11h: card (wind dir -9%, speed -10%, humidity -4%) -> formula 8 -> PREDICTOR (corrector) 8, ANALOG 10 -> final 9
+  11:00  last hour     7        11h 7
+         peak 11h: card (wind dir -9%, speed -10%, humidity -4%) -> formula 6 -> PREDICTOR (corrector) 7, ANALOG 7 -> final 7
+  really: 06h 10, 07h 16, 08h 17, 09h 10, 10h 7, 11h 8
+
+Anabta Municipality, 12:00-18:00  (worst real hour 13)
+  12:00  last hour     8        12h 8, 13h 8, 14h 7, 15h 7, 16h 8, 17h 11
+         peak 17h: card (wind dir -27%, speed +8%, humidity -5%) -> formula 9 -> PREDICTOR (corrector) 13, ANALOG 10 -> final 11
+  13:00  last hour     8        13h 9, 14h 8, 15h 8, 16h 8, 17h 12
+         peak 17h: card (wind dir -27%, speed +8%, humidity -5%) -> formula 9 -> PREDICTOR (corrector) 14, ANALOG 11 -> final 12
+  14:00  last hour     7        14h 7, 15h 7, 16h 7, 17h 11
+         peak 17h: card (wind dir -27%, speed +8%, humidity -5%) -> formula 8 -> PREDICTOR (corrector) 13, ANALOG 10 -> final 11
+  15:00  last hour     6        15h 6, 16h 7, 17h 9
+         peak 17h: card (wind dir -27%, speed +8%, humidity -5%) -> formula 8 -> PREDICTOR (corrector) 10, ANALOG 9 -> final 9
+  16:00  last hour     7        16h 8, 17h 12
+         peak 17h: card (wind dir -27%, speed +8%, humidity -5%) -> formula 10 -> PREDICTOR (corrector) 12, ANALOG 12 -> final 12
+  17:00  last hour     7        17h 9
+         peak 17h: card (wind dir -27%, speed +8%, humidity -5%) -> formula 8 -> PREDICTOR (corrector) 10, ANALOG 9 -> final 9
+  really: 12h 8, 13h 7, 14h 6, 15h 7, 16h 7, 17h 13
+
+Anabta Municipality, 18:00-00:00  (worst real hour 24)
+  18:00  last hour    13        18h 17, 19h 19, 20h 21, 21h 22, 22h 22, 23h 18
+         peak 21h: card (wind dir +11%, speed +7%, humidity +9%) -> formula 20 -> PREDICTOR (corrector) 23, ANALOG 20 -> final 22
+  19:00  last hour    24        19h 27, 20h 27, 21h 28, 22h 27, 23h 24
+         peak 21h: card (wind dir +11%, speed +7%, humidity +9%) -> formula 29 -> PREDICTOR (corrector) 28, ANALOG 29 -> final 28
+  20:00  last hour    16        20h 17, 21h 19, 22h 19, 23h 18
+         peak 21h: card (wind dir +11%, speed +7%, humidity +9%) -> formula 17 -> PREDICTOR (corrector) 19, ANALOG 20 -> final 19
+  21:00  last hour    19        21h 21, 22h 22, 23h 20
+         peak 22h: card (wind dir +11%, speed +6%, humidity +9%) -> formula 21 -> PREDICTOR (corrector) 22, ANALOG 22 -> final 22
+  22:00  last hour    19        22h 20, 23h 19
+         peak 22h: card (wind dir +11%, speed +6%, humidity +9%) -> formula 20 -> PREDICTOR (corrector) 20, ANALOG 20 -> final 20
+  23:00  last hour    18        23h 18
+         peak 23h: card (wind dir +8%, speed -3%, humidity +7%) -> formula 19 -> PREDICTOR (corrector) 19, ANALOG 17 -> final 18
+  really: 18h 24, 19h 16, 20h 19, 21h 19, 22h 18, 23h 16
+
+Ya'bad Municipality, 00:00-06:00  (worst real hour 8)
+  00:00  last hour    10        00h 10, 01h 10, 02h 11, 03h 11, 04h 11, 05h 12
+         peak 05h: card (wind dir +6%, speed +6%, humidity +20%) -> formula 10 -> PREDICTOR (corrector) 14, ANALOG 10 -> final 12
+  01:00  last hour     8        01h 8, 02h 9, 03h 9, 04h 10, 05h 10
+         peak 05h: card (wind dir +6%, speed +6%, humidity +20%) -> formula 8 -> PREDICTOR (corrector) 13, ANALOG 8 -> final 10
+  02:00  last hour     5        02h 6, 03h 7, 04h 7, 05h 9
+         peak 05h: card (wind dir +6%, speed +6%, humidity +20%) -> formula 6 -> PREDICTOR (corrector) 12, ANALOG 7 -> final 9
+  03:00  last hour     6        03h 7, 04h 7, 05h 7
+         peak 05h: card (wind dir +6%, speed +6%, humidity +20%) -> formula 6 -> PREDICTOR (corrector) 8, ANALOG 6 -> final 7
+  04:00  last hour     8        04h 9, 05h 10
+         peak 05h: card (wind dir +6%, speed +6%, humidity +20%) -> formula 8 -> PREDICTOR (corrector) 11, ANALOG 9 -> final 10
+  05:00  last hour     7        05h 8
+         peak 05h: card (wind dir +6%, speed +6%, humidity +20%) -> formula 7 -> PREDICTOR (corrector) 9, ANALOG 7 -> final 8
+  really: 00h 8, 01h 5, 02h 6, 03h 8, 04h 7, 05h 6
+
+Ya'bad Municipality, 06:00-12:00  (worst real hour 13)
+  06:00  last hour     6        06h 7, 07h 7, 08h 7, 09h 7, 10h 7, 11h 6
+         peak 07h: card (wind dir +3%, speed +5%, humidity +17%) -> formula 6 -> PREDICTOR (corrector) 8, ANALOG 7 -> final 7
+  07:00  last hour     6        07h 7, 08h 7, 09h 6, 10h 7, 11h 6
+         peak 08h: card (wind dir +3%, speed -3%, humidity +8%) -> formula 6 -> PREDICTOR (corrector) 8, ANALOG 6 -> final 7
+  08:00  last hour     7        08h 8, 09h 7, 10h 6, 11h 6
+         peak 08h: card (wind dir +3%, speed -3%, humidity +8%) -> formula 8 -> PREDICTOR (corrector) 9, ANALOG 7 -> final 8
+  09:00  last hour     7        09h 7, 10h 7, 11h 6
+         peak 09h: card (wind dir +2%, speed -3%, humidity +6%) -> formula 6 -> PREDICTOR (corrector) 7, ANALOG 7 -> final 7
+  10:00  last hour     9        10h 8, 11h 8
+         peak 10h: card (wind dir +2%, speed -7%, humidity +2%) -> formula 8 -> PREDICTOR (corrector) 9, ANALOG 8 -> final 8
+  11:00  last hour    13        11h 12
+         peak 11h: card (wind dir -0%, speed -6%, humidity -6%) -> formula 13 -> PREDICTOR (corrector) 11, ANALOG 12 -> final 12
+  really: 06h 6, 07h 7, 08h 7, 09h 9, 10h 13, 11h 9
+
+Ya'bad Municipality, 12:00-18:00  (worst real hour 8)
+  12:00  last hour     9        12h 9, 13h 9, 14h 9, 15h 9, 16h 9, 17h 11
+         peak 17h: card (wind dir -4%, speed +2%, humidity +0%) -> formula 9 -> PREDICTOR (corrector) 10, ANALOG 12 -> final 11
+  13:00  last hour     8        13h 8, 14h 8, 15h 8, 16h 8, 17h 10
+         peak 17h: card (wind dir -4%, speed +2%, humidity +0%) -> formula 9 -> PREDICTOR (corrector) 10, ANALOG 9 -> final 10
+  14:00  last hour     8        14h 8, 15h 8, 16h 8, 17h 10
+         peak 17h: card (wind dir -4%, speed +2%, humidity +0%) -> formula 9 -> PREDICTOR (corrector) 10, ANALOG 10 -> final 10
+  15:00  last hour     7        15h 7, 16h 8, 17h 9
+         peak 17h: card (wind dir -4%, speed +2%, humidity +0%) -> formula 8 -> PREDICTOR (corrector) 9, ANALOG 10 -> final 9
+  16:00  last hour     7        16h 7, 17h 9
+         peak 17h: card (wind dir -4%, speed +2%, humidity +0%) -> formula 8 -> PREDICTOR (corrector) 9, ANALOG 9 -> final 9
+  17:00  last hour     7        17h 9
+         peak 17h: card (wind dir -4%, speed +2%, humidity +0%) -> formula 8 -> PREDICTOR (corrector) 9, ANALOG 9 -> final 9
+  really: 12h 8, 13h 8, 14h 7, 15h 7, 16h 7, 17h 8
+
+Ya'bad Municipality, 18:00-00:00  (worst real hour 31)
+  18:00  last hour     8        18h 9, 19h 11, 20h 11, 21h 13, 22h 12, 23h 11
+         peak 21h: card (wind dir +7%, speed +6%, humidity +17%) -> formula 9 -> PREDICTOR (corrector) 15, ANALOG 11 -> final 13
+  19:00  last hour     7        19h 8, 20h 9, 21h 10, 22h 10, 23h 10
+         peak 21h: card (wind dir +7%, speed +6%, humidity +17%) -> formula 8 -> PREDICTOR (corrector) 11, ANALOG 10 -> final 10
+  20:00  last hour    10        20h 11, 21h 12, 22h 12, 23h 12
+         peak 21h: card (wind dir +7%, speed +6%, humidity +17%) -> formula 11 -> PREDICTOR (corrector) 13, ANALOG 11 -> final 12
+  21:00  last hour    17        21h 17, 22h 17, 23h 18
+         peak 23h: card (wind dir +3%, speed +2%, humidity +7%) -> formula 19 -> PREDICTOR (corrector) 18, ANALOG 17 -> final 18
+  22:00  last hour    11        22h 11, 23h 12
+         peak 23h: card (wind dir +3%, speed +2%, humidity +7%) -> formula 12 -> PREDICTOR (corrector) 12, ANALOG 11 -> final 12
+  23:00  last hour    31        23h 27
+         peak 23h: card (wind dir +3%, speed +2%, humidity +7%) -> formula 32 -> PREDICTOR (corrector) 25, ANALOG 28 -> final 27
+  really: 18h 7, 19h 10, 20h 17, 21h 11, 22h 31, 23h 23

@@ -1,0 +1,32 @@
+﻿way,group,answers,dirty answers,caught %,right %,F1,TSS,dirty quarters,warned before 1st unhealthy hour,warned before %,median warning time h,caught at some point %,false-alarm quarters,false-alarm quarters per sensor-week,quarters that flip-flopped,caught while clean %
+BEFORE: guess >= 35 (hard line),all answers,3172.0,342.0,54.0,70.0,0.61,0.51,,,,,,,,,
+BEFORE: guess >= 35 (hard line),early (clean when asked),2968.0,199.0,23.0,62.0,0.34,0.22,,,,,,,,,
+BEFORE: guess >= 35 (hard line),quarter start,532.0,83.0,39.0,70.0,0.5,0.35,,,,,,,,,
+BEFORE: guess >= 35 (hard line),per dirty quarter,,,,,,,84.0,27.0,32.0,0.0,90.0,21.0,1.1,39.0,
+BEFORE: guess >= 35 (hard line),orange 35-55 answers,278.0,,51.0,,,,,,,,,,,,22.0
+BEFORE: guess >= 35 (hard line),red 55+ answers,64.0,,67.0,,,,,,,,,,,,28.0
+NEW: warning level (chance + calm switching),all answers,3172.0,342.0,58.0,62.0,0.6,0.54,,,,,,,,,
+NEW: warning level (chance + calm switching),early (clean when asked),2968.0,199.0,31.0,48.0,0.37,0.28,,,,,,,,,
+NEW: warning level (chance + calm switching),quarter start,532.0,83.0,40.0,70.0,0.51,0.37,,,,,,,,,
+NEW: warning level (chance + calm switching),per dirty quarter,,,,,,,84.0,29.0,35.0,0.0,90.0,23.0,1.1,25.0,
+NEW: warning level (chance + calm switching),orange 35-55 answers,278.0,,56.0,,,,,,,,,,,,31.0
+NEW: warning level (chance + calm switching),red 55+ answers,64.0,,69.0,,,,,,,,,,,,31.0
+"NEW: warning level, no calm switching",all answers,3172.0,342.0,54.0,70.0,0.61,0.52,,,,,,,,,
+"NEW: warning level, no calm switching",early (clean when asked),2968.0,199.0,25.0,61.0,0.35,0.24,,,,,,,,,
+"NEW: warning level, no calm switching",quarter start,532.0,83.0,40.0,70.0,0.51,0.37,,,,,,,,,
+"NEW: warning level, no calm switching",per dirty quarter,,,,,,,84.0,28.0,33.0,0.0,90.0,23.0,1.1,41.0,
+"NEW: warning level, no calm switching",orange 35-55 answers,278.0,,51.0,,,,,,,,,,,,24.0
+"NEW: warning level, no calm switching",red 55+ answers,64.0,,67.0,,,,,,,,,,,,28.0
+NEW: watch or warning (any message),all answers,3172.0,342.0,76.0,41.0,0.54,0.63,,,,,,,,,
+NEW: watch or warning (any message),early (clean when asked),2968.0,199.0,59.0,28.0,0.38,0.48,,,,,,,,,
+NEW: watch or warning (any message),quarter start,532.0,83.0,69.0,43.0,0.53,0.52,,,,,,,,,
+NEW: watch or warning (any message),per dirty quarter,,,,,,,84.0,48.0,57.0,1.0,95.0,111.0,5.5,44.0,
+NEW: watch or warning (any message),orange 35-55 answers,278.0,,76.0,,,,,,,,,,,,61.0
+NEW: watch or warning (any message),red 55+ answers,64.0,,77.0,,,,,,,,,,,,48.0
+stays as now,all answers,3172.0,342.0,42.0,70.0,0.52,0.4,,,,,,,,,
+stays as now,early (clean when asked),2968.0,199.0,0.0,,0.0,0.0,,,,,,,,,
+stays as now,quarter start,532.0,83.0,27.0,65.0,0.38,0.24,,,,,,,,,
+stays as now,per dirty quarter,,,,,,,84.0,0.0,0.0,,93.0,12.0,0.6,38.0,
+stays as now,orange 35-55 answers,278.0,,39.0,,,,,,,,,,,,0.0
+stays as now,red 55+ answers,64.0,,55.0,,,,,,,,,,,,0.0
+range 10-90 %,real peak inside the range,,,66.0,,,,,,,,,,,,

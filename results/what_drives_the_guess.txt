@@ -1,0 +1,30 @@
+
+===== 1 hour(s) ahead — 3,166 test moments =====
+share of all pushing (how much each group moves the guess, on average):
+PM now            85.0
+past hours         7.0
+other sensors      3.0
+weather + card     5.0
+CAMS               1.0
+average push when turned bad (35+), air clean now (74 moments): PM now +70%, past hours -5%, other sensors +1%, weather + card +5%, CAMS +0%   | ordinary 16 -> final 29, real 40
+average push when already bad now (204 moments): PM now +162%, past hours -9%, other sensors +1%, weather + card +3%, CAMS +0%   | ordinary 18 -> final 41, real 38
+
+===== 3 hour(s) ahead — 3,143 test moments =====
+share of all pushing (how much each group moves the guess, on average):
+PM now            76.0
+past hours        10.0
+other sensors      3.0
+weather + card     9.0
+CAMS               2.0
+average push when turned bad (35+), air clean now (117 moments): PM now +42%, past hours -4%, other sensors +0%, weather + card +8%, CAMS +0%   | ordinary 16 -> final 27, real 42
+average push when already bad now (201 moments): PM now +157%, past hours -13%, other sensors +1%, weather + card +2%, CAMS +0%   | ordinary 19 -> final 41, real 32
+
+===== 6 hour(s) ahead — 3,119 test moments =====
+share of all pushing (how much each group moves the guess, on average):
+PM now            66.0
+past hours        13.0
+other sensors      4.0
+weather + card    13.0
+CAMS               4.0
+average push when turned bad (35+), air clean now (166 moments): PM now +15%, past hours -2%, other sensors +1%, weather + card +13%, CAMS +1%   | ordinary 16 -> final 21, real 42
+average push when already bad now (198 moments): PM now +135%, past hours -16%, other sensors +1%, weather + card -0%, CAMS +0%   | ordinary 18 -> final 36, real 18

@@ -23,6 +23,12 @@
     python run.py analog-test       the analog model ("most similar past evenings", card-guided)
     python run.py final-test        the final system (corrector + analog + CAMS), learn 80 % / test 20 %
     python run.py quarter-test      quarters of the day (00-06, 06-12, 12-18, 18-24), updated every hour
+    python run.py two-warnings-test  THE MAIN SYSTEM: spike (next 3 h) + exposure (6-h average) warnings, scored on Nov and Oct
+    python run.py update-weather    download the outdoor weather history again, up to today
+    python run.py quarter-day-test 2026-11-27   replay one day hour by hour (learned on everything before it)
+    python run.py quarter-swap-test  the quarter forecaster tested on October instead (learned on the rest)
+    python run.py quarter15-test    quarters on 15-minute detail: worst half hour, updates every 15 min
+    python run.py quarter-levels-test  the same without the hard 35 line: chances, watch/warning, calm switching
 
 Typical order the first time: fetch -> evaluate -> forecast-test -> train -> warn
 """
@@ -30,7 +36,7 @@ import argparse
 import logging
 import sys
 
-from airaware_ml.pipelines import (all_stations, analog_test, final_test, corrector_test, quarter_test, evaluate, fetch, fine_test, formula_model_test, forecast_test, network_evaluate,
+from airaware_ml.pipelines import (all_stations, analog_test, final_test, corrector_test, quarter_test, quarter_levels_test, quarter15_test, quarter_swap_test, quarter_day_test, update_weather, two_warnings_test, evaluate, fetch, fine_test, formula_model_test, forecast_test, network_evaluate,
                                    network_patterns, network_train, network_warn, pattern_finder, predictor_test, train, warn,
                                    wind_directions)
 
@@ -42,7 +48,12 @@ COMMANDS = {"fetch": fetch.run, "evaluate": evaluate.run, "forecast-test": forec
             "pattern-finder": pattern_finder.run, "predictor-test": predictor_test.run,
             "fine-test": fine_test.run, "corrector-test": corrector_test.run,
             "formula-model-test": formula_model_test.run, "analog-test": analog_test.run,
-            "final-test": final_test.run, "quarter-test": quarter_test.run}
+            "final-test": final_test.run, "quarter-test": quarter_test.run,
+            "quarter-levels-test": quarter_levels_test.run,
+            "quarter15-test": quarter15_test.run,
+            "quarter-swap-test": quarter_swap_test.run,
+            "quarter-day-test": quarter_day_test.run, "update-weather": update_weather.run,
+            "two-warnings-test": two_warnings_test.run}
 
 
 def main() -> None:
@@ -50,6 +61,7 @@ def main() -> None:
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=COMMANDS)
+    parser.add_argument("extra", nargs="*")             # e.g. the day for quarter-day-test
     COMMANDS[parser.parse_args().command]()
 
 

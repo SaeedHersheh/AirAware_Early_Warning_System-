@@ -40,13 +40,16 @@ def quarter_of(local: pd.Series) -> pd.Series:
 
 
 class QuarterForecaster:
-    def __init__(self):
+    def __init__(self, extra: list = None):
+        """extra: the corrector's extra inputs (default EXTRA; the 15-minute version adds the
+        shape of the hour, core/half_hour.SHAPE)."""
         self.systems = {}                 # hours ahead -> WarningSystem
+        self.extra = extra or EXTRA
 
     def fit(self, tables: dict, main_sensors: list) -> "QuarterForecaster":
         """tables: hours ahead -> learning table (core/predictor_table.build(..., ahead=N))."""
         for ahead, table in tables.items():
-            self.systems[ahead] = WarningSystem(physics=True, extra=EXTRA).fit(table, main_sensors)
+            self.systems[ahead] = WarningSystem(physics=True, extra=self.extra).fit(table, main_sensors)
             print(f"   learned the {ahead}-hour model on {len(table):,} moments", flush=True)
         return self
 
@@ -62,6 +65,12 @@ class QuarterForecaster:
                 "pm_now": table["pm_now"].to_numpy(),
                 "ahead": ahead,
                 "guess": g["combined"].to_numpy(),                # corrector x analog, middle
+                "corrector": g["corrector"].to_numpy(),           # the predictor: formula x learned correction
+                "analog": g["analog"].to_numpy(),                 # the 25 most similar past evenings
+                "formula": g["formula"].to_numpy(),               # the formula alone (before the correction)
+                "card_dir": table["card wind direction"].to_numpy(),   # the card for the target hour (%)
+                "card_speed": table["card wind speed"].to_numpy(),
+                "card_hum": table["card humidity"].to_numpy(),
                 "pm_later": table["pm_later"].to_numpy(),
             }))
         out = pd.concat(parts, ignore_index=True)

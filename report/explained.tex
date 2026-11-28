@@ -1,0 +1,264 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[sc]{mathpazo}
+\linespread{1.08}
+\usepackage[a4paper,margin=2.4cm,top=2.3cm,bottom=2.5cm]{geometry}
+\usepackage{booktabs,tabularx,array,float,microtype,xcolor,enumitem}
+\usepackage[labelfont=bf,labelsep=period,font=small]{caption}
+\usepackage{fancyhdr,titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+% ── House style (same as the other AirAware reports) ───────────
+\newcommand{\pmtf}{PM\textsubscript{2.5}}
+\newcommand{\ugm}{\,\textmu g/m\textsuperscript{3}}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{1em}{}[\vspace{2pt}\titlerule]
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape How the AirAware warning works}
+\fancyhead[R]{\small AirAware}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+\newtcolorbox{panel}[1]{enhanced,colback=white,colframe=black,boxrule=0.5pt,sharp corners,
+  attach boxed title to top left={xshift=4mm,yshift=-2.4mm},boxed title style={colback=white,colframe=black,
+  boxrule=0.5pt,sharp corners},coltitle=black,fonttitle=\bfseries\small,title=#1,top=3mm}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\begin{document}
+\thispagestyle{first}
+\begin{center}
+{\small\textsc{Explained simply}}\\[8pt]
+{\LARGE\bfseries How the AirAware Warning Works}\\[6pt]
+{\itshape One real evening, followed through every step --- with all the numbers}
+\end{center}
+\vspace{2pt}\hrule height 0.8pt\vspace{2pt}\hrule height 0.4pt\vspace{8pt}
+
+\noindent\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{2.6cm}X@{}}
+Prepared by & Saeed Hersheh, System \& Architecture Director, AirAware \\
+Date & 27 November 2026 \\
+Sensors & Hijjawi, Beit Iba (Nablus); Tulkarem Municipality, Anabta (Tulkarem); Ya'bad (Jenin) \\
+Full details & \textit{The Quarter Forecaster} (technical report)
+\end{tabularx}
+\vspace{6pt}\hrule\vspace{10pt}
+
+\begin{panel}{In short}
+The system warns people before the air turns \textbf{unhealthy} (\pmtf{} of \textbf{35\ugm} or more, the US EPA ``unhealthy for sensitive groups'' level). Every hour it guesses the air for the rest of the current quarter of the day and warns if any hour will reach 35. On a month it never saw it was \textbf{right 7 times out of 10} when it warned, and it beat ``just copy the current reading'' clearly (score 0.61 against 0.52). It warned about 1 in 3 bad evenings \emph{before} they turned bad --- something copying the reading can never do.
+\end{panel}
+
+\section{The question it answers}
+The day is cut into four \textbf{quarters}: 00:00--06:00, 06:00--12:00, 12:00--18:00, 18:00--24:00.
+
+Every hour, for each sensor, the system asks: \textbf{``Will any hour left in this quarter reach 35?''} At 19:00 that means: will 19:00, 20:00, 21:00, 22:00 or 23:00 be unhealthy? At 20:00 it asks again with the newest reading, and so on. Like a weather app that updates every hour.
+
+\section{The idea in one picture}
+\begin{center}
+\begin{tabular}{@{}r@{\quad}l@{}}\toprule
+\textbf{1. Simple guess} & ``Now, times how much the air usually grows by then'' \\
+$\downarrow$ & \\
+\textbf{2. The trees fix it} & ``Tonight the simple guess is too high / too low, because \ldots'' \\
+$\downarrow$ & \\
+\textbf{3. Memory checks it} & ``On evenings like this one, the air grew this much'' \\
+$\downarrow$ & \\
+\textbf{4. Final answer} & The middle of 2 and 3. If it is 35 or more: \textbf{warning} \\\bottomrule
+\end{tabular}
+\end{center}
+Steps 2 and 3 both use the sensor's \textbf{card} (Section~3). Step 2 is called the \emph{predictor}, step 3 the \emph{analog}.
+
+\section{The card: what makes each sensor dirty}
+From months of readings, a model learned how much each kind of weather pushes \pmtf{} up or down \emph{at each sensor}. Every sensor gets a \textbf{card}. Hijjawi's card, short version:
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{4.0cm}X@{}}\toprule
+Its normal level & 19.5\ugm \\
+Dirty winds & from the south-south-west ($+23\,\%$), from the south-east ($+14\,\%$) \\
+Clean winds & from the north ($-14\,\%$) and north-west ($-13\,\%$) \\
+Calm air / strong wind & $+24\,\%$ / $-23\,\%$ \\
+Dirtiest / cleanest hours & 22:00--00:00 / 09:00--11:00 \\\bottomrule
+\end{tabularx}\end{table}
+\textbf{Why it matters:} the same wind means different things at different sensors. So the models never read ``wind from 170\textdegree''; they read the card: ``this wind pushes Hijjawi up 23\,\%''. (The split between factors is done with \emph{Shapley values}, a fair way of sharing credit when several things act together.)
+
+\section{One real evening, every step}
+\textbf{Beit Iba, 17 November 2026, 19:00.} The question: what will the air be at \textbf{21:00}? The models learned only from days before 30 October, so they had never seen this evening.
+
+\subsection*{Step 0 --- what the system knows at 19:00}
+\begin{itemize}[leftmargin=*]
+\item The last hour (18:00--18:59) was \textbf{28.1} --- still OK (under 35).
+\item An hour before it was 23.7; three hours before, 13.4. \textbf{The air is going up.}
+\item The card for 21:00: a bit calm ($+7\,\%$), a bit damp ($+7\,\%$), wind from a slightly dirty side ($+5\,\%$). Everything pushes Beit Iba up a little.
+\item The ``lid'' is very low: the air cannot rise and escape (mixing height about 10\,m).
+\end{itemize}
+
+\subsection*{Step 1 --- the simple guess}
+Beit Iba is usually \textbf{11.3} at 18:00 and \textbf{16.1} at 21:00. So in the evening it usually grows $16.1 \div 11.3 = $ \textbf{1.43 times}.
+\[ 28.1 \times 1.43 = \mathbf{40.3} \]
+The simple guess says 40.3.
+
+\subsection*{Step 2 --- the trees fix the simple guess}
+\textbf{What the trees learned from.} 16{,}125 past moments. For each one we know the inputs (the card, how fast the air was rising, the lid, the other sensors, the regional haze) and \textbf{how wrong the simple guess turned out}. The trees learn one thing: \emph{when is the simple guess too high, and when too low?}
+
+A taste of what the past showed (evenings, 16:00--21:00):
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}X l@{}}\toprule
+On past evenings when \ldots & the real air came out \ldots \\\midrule
+it was \textbf{windy} & 15\,\% \textbf{cleaner} than the simple guess \\
+it was \textbf{very calm} & 29\,\% \textbf{dirtier} \\
+the lid was \textbf{high} (air could escape) & 10\,\% cleaner \\
+the air had \textbf{just jumped} a lot & 14\,\% cleaner (it tends to drop back) \\
+most other situations & almost the same as the simple guess \\\bottomrule
+\end{tabularx}\end{table}
+The model does not ``know'' what wind or a lid is. It only sees numbers, and keeps the ones that, in the past, separated ``too high'' from ``too low''.
+
+\textbf{How one tree works --- like a game of 20 questions.} Each tree asks a moment a few yes/no questions and, at the end, gives a small number to add. These are the \emph{real} questions tree 1 asked our evening:
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}c X l l@{}}\toprule
+& Question & Tonight & Answer \\\midrule
+1 & Is the air more than 2.35 times its last-3-days level? & 1.14 times & no \\
+2 & Is the simple guess above 9.1? & 40.3 & yes \\
+3 & Is the wind from a dirty side (card above $+3.8\,\%$)? & $+5.3\,\%$ & yes \\
+4 & Is the simple guess above 19.5? & 40.3 & yes \\
+5 & Did the temperature drop more than 5.7\textdegree{} since the afternoon? & 3.7\textdegree & no \\\midrule
+\multicolumn{4}{@{}l}{$\Rightarrow$ Tree 1 says: \textbf{take off a tiny bit} ($-0.0048$, about $-0.5\,\%$)} \\\bottomrule
+\end{tabularx}\end{table}
+Nobody told the tree to ask these questions --- it found, in the past data, that these splits separate ``too high'' from ``too low''.
+
+\textbf{200 trees, one after another.} The trees start from $-0.0096$ (``on a normal evening the simple guess is about 1\,\% too high''). Each next tree looks at what is \emph{still} wrong and adds its own small piece. Each piece is kept small on purpose (``learning rate'' 0.03), so no single tree takes over.
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}l r l@{}}\toprule
+After & Running total & Meaning \\\midrule
+1 tree & $-0.014$ & 1\,\% lower \\
+10 trees & $-0.048$ & 5\,\% lower \\
+50 trees & $-0.197$ & 18\,\% lower \\
+100 trees & $-0.336$ & 29\,\% lower \\
+\textbf{200 trees} & $\mathbf{-0.401}$ & \textbf{33\,\% lower} \\\bottomrule
+\end{tabular}\end{table}
+In plain words: \emph{``tonight the simple guess is too high --- the air already jumped (28 is high for 18:00), so less of the usual evening rise is left''.}
+
+\textbf{Why the numbers look like $-0.401$.} The trees work on a ``times'' scale (a logarithm), so they can add their pieces up. To turn it back: $e^{-0.401} = 0.67$, i.e.\ ``multiply by 0.67'' $=$ 33\,\% lower.
+
+\textbf{Five sets of trees (``bagging'').} We built 5 separate sets of 200 trees. Each set learned from a different random mix of the past days (some days twice, some left out). That way one strange night cannot fool all of them. Their answers: $-0.401$, $-0.403$, $-0.322$, $-0.343$, $-0.230$. \textbf{Average: $-0.340$}, i.e.\ $\times0.71$, about 29\,\% lower.
+
+\textbf{Careful on purpose.} The trees learned from only about 50 dirty nights, so we trust \textbf{half} of their advice (this worked best on the past days): half of $-0.340$ is $-0.170$, i.e.\ $\times0.84$. Then a small \textbf{$\times1.04$} fix, because this ``times'' math always comes out slightly low on average.
+\[ \text{The predictor} = 40.3 \times 0.84 \times 1.04 = \mathbf{35.3} \]
+
+\subsection*{Step 3 --- memory (the analog)}
+The analog has no rules. It looks through \textbf{Beit Iba's own past}, only at the same time of the evening (17:00--20:00), and finds the \textbf{25 moments that looked most like tonight} --- the same card pushes, the same lid, the same rising air. Then it looks at what happened next.
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}l r r r@{}}\toprule
+Similar past evening & Air then & 3 hours later & It grew by \\\midrule
+27 September, 19:00 & 8.6 & 15.6 & $+83\,\%$ \\
+6 October, 19:00 & 9.8 & 25.3 & $+159\,\%$ \\
+16 September, 18:00 & 11.3 & 18.3 & $+62\,\%$ \\
+28 October, 18:00 & 16.9 & 27.0 & $+60\,\%$ \\
+14 October, 19:00 & 15.5 & 17.8 & $+15\,\%$ \\
+24 October, 19:00 & 29.8 & 39.3 & $+32\,\%$ \\
+\ldots\ (25 in all) & & & \\\bottomrule
+\end{tabular}\end{table}
+The more similar an evening, the more it counts. On these 25 evenings the air grew by about \textbf{$+40\,\%$} on average.
+
+\begin{panel}{Why ``grew by 40\,\%'' means $\times$1.40}
+Growing by 40\,\% means keeping \emph{all} of it (100\,\%) and adding 40\,\% on top: $100\,\% + 40\,\% = 140\,\% = 1.40$.
+Check: $28.1 \times 0.40 = 11.2$ is only the \emph{extra}; $28.1 + 11.2 = 39.3$, the same as $28.1 \times 1.40$. Multiplying by 0.40 would \emph{shrink} the air from 28 to 11.
+\end{panel}
+\[ \text{The analog} = 28.1 \times 1.40 = \mathbf{39.2} \]
+(17 of the 25 past growths, applied to tonight's 28.1, would reach 35.)
+
+\subsection*{Step 4 --- the final answer}
+The middle of the two (on the ``times'' scale): $\sqrt{35.3 \times 39.2} = \mathbf{37.2}$.
+\begin{center}\large
+37.2 is 35 or more $\Rightarrow$ \textbf{WARNING at 19:00}, while the air was still 28.
+\end{center}
+\textbf{What really happened at 21:00: 40.6.} The warning was right, two hours early, and the number was off by only 3.4. Note: the predictor alone (35.3) would only just have warned --- the memory of similar evenings pulled the guess to where it should be. Using both makes it steadier.
+
+\begin{panel}{The whole evening in five lines}
+\begin{tabular}{@{}l l r@{}}
+28.1 now & & \\
+$\rightarrow$ simple guess & usual evening growth $\times1.43$ & 40.3 \\
+$\rightarrow$ the trees & ``too high, it already jumped'' ($\times0.84\times1.04$) & 35.3 \\
+$\rightarrow$ memory & ``evenings like this grew $+40\,\%$'' & 39.2 \\
+$\rightarrow$ middle of the two & & \textbf{37.2} $\Rightarrow$ \textbf{warning} \\
+really & & 40.6
+\end{tabular}
+\end{panel}
+
+\section{Every hour it looks again}
+The first guess of a quarter is the hardest (it looks up to 6 hours ahead). So every hour the system runs the same four steps again with the newest reading. One real evening, \textbf{Tulkarem Municipality, 15 November} --- read it one line at a time:
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}l c X l X@{}}\toprule
+Time & It just measured & Worst hour it expects later & It tells people & Worst hour that really came \\\midrule
+18:00 & 20 (OK) & 31 & OK & 98 (at 22:00) \\
+19:00 & 24 (OK) & \textbf{36} & \textbf{warning} & 98 \\
+20:00 & 28 (OK) & 37 & warning & 98 \\
+21:00 & \textbf{54} (bad) & 60 & warning & 98 \\
+22:00 & \textbf{78} (bad) & 78 & warning & 98 \\\bottomrule
+\end{tabularx}\end{table}
+At 19:00 it saw the air creeping up and \textbf{warned one hour before it turned bad}. Each hour after, its guesses moved closer to reality (it still said 78 when the peak was 98).
+
+How much the hourly updates help, over a whole test month (the question ``will this quarter turn bad?''):
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}l c c@{}}\toprule
+When & Score of the system & Score of ``copy the reading'' \\\midrule
+Start of the quarter & 0.50 & 0.38 \\
+After 1 hour & \textbf{0.68} & 0.58 \\
+After 2 hours & \textbf{0.80} & 0.74 \\\bottomrule
+\end{tabular}\end{table}
+
+\section{How good is it?}
+Tested honestly: the models learned only from the past, then the test month was replayed hour by hour as if live. The score is \textbf{F1} (0 = useless, 1 = perfect; it is high only if the system catches a lot \emph{and} is usually right).
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}X c c@{}}\toprule
+ & Test on November & Test on October \\\midrule
+\textbf{Score (F1)} --- the system & \textbf{0.61} & \textbf{0.62} \\
+Score --- ``copy the current reading'' & 0.52 & 0.55 \\
+When it warns, it is right & 7 times in 10 & 7 times in 10 \\
+Warnings while the air was still OK (``early''), score & 0.34 & 0.32 \\
+False-alarm quarters per sensor per week & about 1 & under 1 \\\bottomrule
+\end{tabularx}\end{table}
+\begin{itemize}[leftmargin=*]
+\item Two different months give almost the same score, so it is not luck.
+\item Every red quarter (55+) got a warning; about 4 in 10 of them \emph{before} the air turned bad.
+\item Compared with 2026 research: the gain over ``copy the reading'' is larger than in a 4-year Beijing study (9--24\,\% better guesses, against 3--12\,\%), and US official forecasts in a 2026 study did not beat ``copy the reading'' at all. (Different cities and sensors, so this is a guide, not a ranking.)
+\end{itemize}
+
+\section{Two more evenings, short}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}X c c@{}}\toprule
+ & \textbf{Hijjawi, 14 Nov, 18:00} & \textbf{Hijjawi, 19 Nov, 06:00} \\
+ & guessing 20:00 & guessing 08:00 (morning) \\\midrule
+Air now & 34.0 (just jumped from 14) & 29.5 (rising) \\
+Simple guess & $34.0\times1.45 = 49.4$ & $29.5\times0.97 = 28.5$ \\
+The trees say & ``a bit too high'': $\times0.95$ & ``too low'': $\times1.15$ \\
+Biggest reason inside the trees & the card: calm air + dirty wind, $+25\,\%$ & the card: calm south wind, $+30\,\%$ \\
+\textbf{Predictor} & \textbf{46.9} & \textbf{32.7} (would \emph{not} warn) \\
+\textbf{Memory (analog)} & \textbf{54.8} (similar evenings grew $+61\,\%$) & \textbf{44.3} (similar mornings grew $+50\,\%$) \\
+\textbf{Final (middle)} & \textbf{50.7 $\Rightarrow$ warning} & \textbf{38.1 $\Rightarrow$ warning} \\
+Really & 46.8 & 40.1 \\\bottomrule
+\end{tabularx}\end{table}
+The morning example shows why we keep both: the trees alone would have missed it; memory caught it.
+
+\section{What it is not good at --- honestly}
+\begin{itemize}[leftmargin=*]
+\item \textbf{It is careful about rises.} The newest reading carries most of the weight (66--85\,\%). On evenings that went from OK to bad, its guesses were about 1.6 times too low, and red nights were often called orange.
+\item \textbf{Sudden jumps} out of clean air (for example at 17:00), or smoke from a fire that starts after the forecast, cannot be seen coming.
+\item \textbf{On--off--on}: it follows the newest reading closely, so a short dip can switch the warning off too early.
+\item \textbf{Little history}: about four months and one dirty season. Scores can move by about $\pm0.1$.
+\end{itemize}
+\textbf{What would make it better:} real weather \emph{forecasts} for the coming hours, winter data with more dirty nights, and longer records from official monitors nearby.
+
+\section{Words used in this paper}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.6cm}X@{}}\toprule
+Unhealthy / 35 & \pmtf{} of 35\ugm{} or more in an hour: ``unhealthy for sensitive groups'' (US EPA) \\
+Card & Each sensor's list of how much each kind of weather pushes its air up or down \\
+Simple guess (formula) & Now $\times$ how much this sensor usually grows by that hour \\
+Trees / predictor & 200 small yes/no question-trees that learned when the simple guess is too high or low \\
+Bagging & Building 5 sets of trees on different random mixes of past days, then averaging \\
+Analog / memory & The 25 most similar past moments of the same sensor and what happened next \\
+``Times'' scale (log) & A way of writing ``$\times$1.40'' as a number that can be added; $e^{x}$ turns it back \\
+Stays as now & The do-nothing rule ``the air stays what it is now'' --- the bar to beat \\
+F1 & One score for ``catches a lot'' and ``is usually right'' together, 0 to 1 \\
+Early warning & A warning sent while the air was still under 35 \\
+Quarter & One of the four 6-hour parts of the day \\\bottomrule
+\end{tabularx}\end{table}
+\end{document}

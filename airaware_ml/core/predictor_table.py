@@ -44,12 +44,14 @@ import config
 
 
 def build(hourly: pd.DataFrame, pushes: pd.DataFrame, stations: pd.DataFrame = None,
-          ahead: int = None) -> pd.DataFrame:
+          ahead: int = None, target: str = "pm") -> pd.DataFrame:
     """hourly: the pattern finder's hourly table (core/factors.py).
     pushes: the pattern finder's pushes for the same hours (model/pattern_finder.weigh).
     stations: sensor positions (sensor_id, latitude, longitude) — needed for the upwind clue.
     ahead: how many hours ahead the answer is (default: config.PREDICT_HOURS_AHEAD = 3).
-           The quarter forecaster builds one table for each of 1..6 hours ahead."""
+           The quarter forecaster builds one table for each of 1..6 hours ahead.
+    target: what the answer is — "pm" (the hour's average) or "pm_half" (its worst half hour,
+            core/half_hour.py). The shape-of-the-hour inputs are copied when present."""
     ahead = ahead or config.PREDICT_HOURS_AHEAD
     data = hourly.join(pushes)
     clocks = {sid: full_clock(g) for sid, g in data.groupby("sensor_id")}
@@ -114,6 +116,11 @@ def build(hourly: pd.DataFrame, pushes: pd.DataFrame, stations: pd.DataFrame = N
         if sensor_id in upwind:
             r["upwind_dirty"] = upwind[sensor_id]
 
+        # The shape of the latest hour, from its 15-minute readings (core/half_hour.py).
+        for col in ("last15_vs_hour", "max15_vs_hour", "climb_in_hour"):
+            if col in g:
+                r[col] = g[col]
+
         # Fog check: very damp air at the target hour can inflate the reading.
         if "humidity" in g:
             r["humidity_later"] = later["humidity"]
@@ -123,7 +130,7 @@ def build(hourly: pd.DataFrame, pushes: pd.DataFrame, stations: pd.DataFrame = N
         r["card total"] = r[[f"card {f}" for f in config.PREDICT_PUSHES]].sum(axis=1, min_count=1)
         r["target_hour"] = later["hour"]
 
-        r["pm_later"] = later["pm"]
+        r["pm_later"] = later[target]
         r["orange"] = r["pm_later"] >= config.ORANGE_LINE
         r["rise_pct"] = 100 * (r["pm_later"] / r["pm_now"].clip(lower=1) - 1)
         rows.append(r)

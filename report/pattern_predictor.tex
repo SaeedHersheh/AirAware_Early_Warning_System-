@@ -244,6 +244,36 @@ No rules at all, only memory~[10,11]: for the same sensor, find the 25 past mome
 \subsection{Together}
 The two think differently (rules versus memory), so their mistakes differ. The final guess is the middle of the two (the geometric mean: 30 and 48 give 38). \textbf{Warning} (orange) when the guess is 35 or more; \textbf{watch} (yellow) at 28--35. If it is unhealthy now but the guess is under 35: ``unhealthy now, should ease by 21:00''. Early warnings (``may become unhealthy'') only at Hijjawi and Ya'bad, where they proved useful. If outdoor humidity will be 95\,\% or more, the message adds ``very damp: the reading may be high''. Reasons come from the card (``calm air, wind from a polluted side''), in English and Arabic.
 
+\subsection{A real example, step by step}
+\textbf{Beit Iba, 17 November, 19:00.} The hour 18:00--18:59 has just ended. Question: what will \pmtf{} be from 21:00 to 21:59? (The models learned only on days before 30 October; this evening was never seen. Script: \texttt{checks/worked\_example.py}.)
+
+\textbf{What the system knows at 19:00.}
+\begin{itemize}[leftmargin=*]
+\item \pmtf{} in the last hour \textbf{28.1} (still under 35); an hour before 23.7; three hours before 13.4 --- \emph{climbing} (19\,\% up in one hour, doubled in three).
+\item Now is 1.56 times today's own last 8 hours: \emph{the evening build-up has started}. The last 3 days averaged 24.6, so this is not an unusual week; the other sensors are a bit \emph{below} their usual (0.78).
+\item The card for 21:00 (with the weather coming): every factor pushes Beit Iba up a little --- wind speed $+7\,\%$, humidity $+7\,\%$ (90\,\% outdoor), time of day $+7\,\%$, wind direction $+5\,\%$.
+\item The night lid: mixing height down to about 10\,m, temperature 3.7\,\textdegree C below its afternoon peak. CAMS: no regional change, no desert dust.
+\end{itemize}
+
+\textbf{Step 1 --- the formula.} Beit Iba is usually 11.3 at 18:00 and 16.1 at 21:00, so it usually grows 1.4 times over these hours: $28.1\times16.1/11.3 = \mathbf{40.3}$.
+
+\textbf{Step 2 --- the correction.} Five corrector models (each learned on resampled days) say the formula is too high tonight: $\times0.67$, $\times0.67$, $\times0.72$, $\times0.71$, $\times0.79$, on average $\times0.71$ --- the reading has already jumped, so less of the usual evening rise is left. On the learning days, trusting \emph{half} of the correction worked best, and a small bias fix adds $\times1.04$: correction $=\times0.88$, so the \textbf{corrector says 35.3}. Inside it (each input set to an ordinary value instead): calm card winds $+6\,\%$, the inversion $+4\,\%$, the wind direction $+3\,\%$, damp air $+2\,\%$ pushed up; the quiet other sensors $-6\,\%$ and the build-up already done $-4\,\%$ pushed down.
+
+\textbf{Step 3 --- the analog model.} It searches Beit Iba's own past, only at 17:00--20:00, for the evenings that looked most like this one through the card. The closest:
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}X c c c c@{}}\toprule
+Past moment & \pmtf{} then & 3 hours later & Growth & Distance (0 = identical) \\\midrule
+27 Sep, 19:00 & 8.6 & 15.6 & $+83\,\%$ & 0.58 \\
+6 Oct, 19:00 & 9.8 & 25.3 & $+159\,\%$ & 0.86 \\
+16 Sep, 18:00 & 11.3 & 18.3 & $+62\,\%$ & 0.87 \\
+28 Oct, 18:00 & 16.9 & 27.0 & $+60\,\%$ & 0.87 \\
+14 Oct, 19:00 & 15.5 & 17.8 & $+15\,\%$ & 0.90 \\
+24 Oct, 19:00 & 29.8 & 39.3 & $+32\,\%$ & 0.99 \\\bottomrule
+\end{tabularx}\end{table}
+Over the 25 closest evenings (closer ones count more), \pmtf{} typically grew $+40\,\%$: $28.1\times1.40 = $ \textbf{the analog says 39.2}. 17 of the 25, applied to tonight, would reach 35 (a 70\,\% chance).
+
+\textbf{Step 4 --- together.} The middle of the two: $\sqrt{35.3\times39.2} = \mathbf{37.2}$ --- over 35, so \textbf{warning} at 19:00, while the air was still 28. \textbf{Really: 40.6} --- the warning was right, two hours ahead, and the number was off by 3.4\ugm. The corrector alone (35.3) would only just have warned; the analog's memory of similar evenings pulled the guess up to where it should be.
+
 \subsection{The honest test}
 The first 80\,\% of the days (19 July -- 29 October) are for learning, the last 20\,\% (30 October -- 26 November) for testing. \textbf{A}: learn once before the test, never update. \textbf{B}: before every test week, learn everything before it (real use). The question is the strict one: ``will \emph{this exact hour}, 3 hours from now, average 35 or more?''
 \begin{table}[H]\centering\small
